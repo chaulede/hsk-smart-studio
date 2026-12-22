@@ -2033,7 +2033,7 @@
     <div>
       <div class="flex justify-between items-center gap-2" style="margin-bottom:4px">
         <label class="small muted" style="font-weight:700">Active Lesson</label>
-        <button id="btn-sync-gh" class="btn btn-sm" style="padding:2px 8px;font-size:.75rem" onclick="loadGitHubLessonsIndex(true)" title="Refresh .md / .txt lessons from GitHub lessons/ folder">Sync GitHub</button>
+        <button id="btn-sync-gh" class="btn btn-sm" style="padding:2px 8px;font-size:.75rem" onclick="syncAllGitHubLessons({ autoOpenNew: false })" title="Refresh .md / .txt lessons from GitHub lessons/ folder">Sync GitHub</button>
       </div>
       <select id="course-select" class="input" onchange="switchCourse(this.value)"></select>
       <div id="gh-load-status" class="small muted mt-1 hidden"></div>
@@ -8229,7 +8229,18 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         resizePointerCanvas();
         bindPointerEvents();
         renderDialogue();
-        loadGitHubLessonsIndex(false).catch(() => {});
+        // v29: Auto-sync all GitHub lessons/ content on page open (no manual Sync click needed!)
+        if (typeof syncAllGitHubLessons === 'function') {
+          window.__lastAutoSyncPromise = new Promise((resolve) => {
+            setTimeout(() => {
+              syncAllGitHubLessons({ silent: true, preserveActiveIfValid: true, autoOpenNew: false })
+                .then(resolve)
+                .catch(() => resolve({ synced: 0, entries: [], opened: '' }));
+            }, 30);
+          });
+        } else {
+          loadGitHubLessonsIndex(true).catch(() => {});
+        }
 
         // Drag-and-drop wiring on OCR dropzone
         const dz = document.getElementById('ocr-dropzone');
@@ -8840,6 +8851,8 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     async function syncAllGitHubLessons(opts) {
       if (ghSyncBusy) return { synced: 0, entries: [], opened: '' };
       const autoOpenNew = !(opts && opts.autoOpenNew === false);
+      const silent = !!(opts && opts.silent);
+      const preserveActiveIfValid = !!(opts && opts.preserveActiveIfValid);
       ghSyncBusy = true;
       setSyncBtnState('⟳ Syncing…', true);
       if (typeof setGhStatus === 'function') setGhStatus('Checking GitHub lessons/…');
@@ -8852,7 +8865,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         if (!entries.length) {
           setSyncBtnState('⟳ Sync', false);
           if (typeof setGhStatus === 'function') setGhStatus('No lessons found in GitHub lessons/.');
-          if (typeof showToast === 'function') showToast('Sync: could not reach GitHub or lessons/ is empty');
+          if (!silent && typeof toast === 'function') toast('Sync: could not reach GitHub or lessons/ is empty');
           ghSyncBusy = false;
           return { synced: 0, entries: [], opened: '' };
         }
@@ -8881,11 +8894,24 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         // v26: Decide which lesson to open immediately using REAL state.activeCourseId & courses[]!
         const activeNow = String(state.activeCourseId || '');
         let openedStem = '';
-        if (autoOpenNew && newStems.length > 0) {
+        let urlLessonParam = '';
+        try {
+          const sp = new URLSearchParams(String(window.location && window.location.search || ''));
+          urlLessonParam = (sp.get('lesson') || '').trim();
+        } catch (e) {}
+        if (urlLessonParam) {
+          const hit = entries.find(x => x.stem.toLowerCase() === urlLessonParam.toLowerCase() || x.filename.toLowerCase() === urlLessonParam.toLowerCase());
+          if (hit && ghOfflineMap[hit.stem] && isCoursePopulated(ghOfflineMap[hit.stem])) openedStem = hit.stem;
+        }
+        if (!openedStem && autoOpenNew && newStems.length > 0) {
           openedStem = newStems[newStems.length - 1];
-        } else if (activeNow.startsWith('gh-') || activeNow.startsWith('gh:')) {
+        }
+        if (!openedStem && (activeNow.startsWith('gh-') || activeNow.startsWith('gh:'))) {
           const curStem = activeNow.slice(3);
           if (ghOfflineMap[curStem] && isCoursePopulated(ghOfflineMap[curStem])) openedStem = curStem;
+        }
+        if (!openedStem && preserveActiveIfValid && !isCoursePopulated(cur()) && syncedCourses.length > 0) {
+          openedStem = syncedCourses[0].ghStem;
         }
 
         if (openedStem && ghOfflineMap[openedStem]) {
@@ -8912,7 +8938,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         const detailStr = syncedCourses.map(sc => `${sc.ghStem}: ${(sc.dialogue||[]).length}句/${(sc.vocab||[]).length}词`).join(' · ');
         const msg = `Synced ${syncedCourses.length} lessons (${detailStr})`;
         if (typeof setGhStatus === 'function') setGhStatus(msg);
-        if (typeof showToast === 'function') showToast(msg);
+        if (typeof toast === 'function') toast(msg); else if (typeof showToast === 'function') showToast(msg);
         setSyncBtnState('⟳ Sync ✓', false);
         setTimeout(() => { if (!ghSyncBusy) setSyncBtnState('⟳ Sync', false); }, 2500);
         ghSyncBusy = false;
@@ -8920,7 +8946,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       } catch (err) {
         setSyncBtnState('⟳ Sync', false);
         if (typeof setGhStatus === 'function') setGhStatus('Sync failed — offline copy kept.');
-        if (typeof showToast === 'function') showToast('Sync failed — check network connection');
+        if (!silent && typeof toast === 'function') toast('Sync failed — check network connection');
         ghSyncBusy = false;
         return { synced: 0, entries: [], opened: '', error: String(err && err.message || err) };
       }
