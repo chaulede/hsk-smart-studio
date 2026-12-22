@@ -1700,6 +1700,259 @@
       vertical-align: bottom;
     }
 
+  
+    /* =====================================================================
+       v21 ONLINE TEACHING & SCREEN-SHARE READABILITY POLISH
+       Optimized for Zoom / Preply / ClassIn video compression & tablets
+       ===================================================================== */
+    :root {
+      --muted-readable: #334155;
+      --ruby-indigo: #3730A3;
+    }
+
+    /* Compact sticky top bar so more lesson content fits above the fold */
+    .topbar { padding: 7px 14px; }
+    .topbar-inner { max-width: 1680px; width: 98vw; gap: 8px; }
+
+    /* Teach Mode safe bottom clearance so floating Teacher Dock NEVER covers the last line */
+    body.teach-mode #panel-dialogue,
+    body.teach-mode #panel-hanzi,
+    body.teach-mode #panel-grammar,
+    body.teach-mode #panel-speaking,
+    body.teach-mode .stage {
+      padding-bottom: 92px !important;
+    }
+
+    /* Module 1: Dialogue — Crisp Ruby Pinyin + Larger Hanzi + Clear Dark-Slate EN */
+    .ruby-dlg-list { gap: 14px; }
+    .ruby-dlg-card {
+      padding: 16px 22px;
+      border-width: 1.5px;
+      border-color: #DCE2EE;
+    }
+    .ruby-line { row-gap: 10px; line-height: 2.35; }
+    .d-ruby rb {
+      font-size: 2.1rem;
+      font-weight: 600;
+      color: #0F172A;
+    }
+    .d-ruby rt {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #3730A3;
+      letter-spacing: 0.01em;
+    }
+    .ruby-punct { font-size: 2rem; color: #0F172A; }
+    .ruby-hl {
+      border-bottom-width: 2.5px;
+      border-bottom-color: #4F46E5;
+      padding: 2px 6px 2px;
+    }
+    .ruby-hl .d-ruby rb { color: #312E81; }
+    .ruby-en {
+      font-size: 1.06rem;
+      color: #334155;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+    .sp-pill {
+      font-size: 0.9rem;
+      padding: 6px 13px;
+      min-width: 72px;
+    }
+    .ruby-play-btn {
+      width: 42px;
+      height: 42px;
+      font-size: 1.1rem;
+      border-width: 1.5px;
+    }
+    .vocab-hl {
+      font-weight: 700;
+      border-bottom: 2px dashed rgba(201, 75, 52, 0.45);
+    }
+
+    /* Big Screen scaling boost */
+    body.big-screen .topbar-inner { width: 98vw; }
+    body.big-screen .d-ruby rb { font-size: 2.55rem; }
+    body.big-screen .d-ruby rt { font-size: 0.96rem; }
+    body.big-screen .ruby-punct { font-size: 2.4rem; }
+    body.big-screen .ruby-en { font-size: 1.16rem; }
+    .ruby-slide-wrap .d-ruby rb { font-size: clamp(2.6rem, 3.8vw, 3.4rem); }
+    .ruby-slide-wrap .d-ruby rt { font-size: clamp(0.95rem, 1.35vw, 1.2rem); }
+
+    /* Global readable English & gloss text (no faint gray washed out by Zoom) */
+    .en, .gloss-en, .en-note, .tip {
+      color: #334155;
+      font-size: 1.04rem;
+    }
+    .muted { color: #475569; }
+
+    /* Module 2: Characters — Larger selector pills, component boxes, flashcards & quiz tiles */
+    .hz-chip {
+      min-width: 56px;
+      width: auto;
+      height: 58px;
+      padding: 0 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .fc-grid {
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .fc-card { padding: 18px 16px 20px; min-height: 168px; border-width: 1.5px; }
+    .fc-zh { font-size: 2.75rem; font-weight: 800; color: #0F172A; }
+    .fc-py { font-size: 1.16rem; font-weight: 700; color: #3730A3; }
+    .fc-en { font-size: 1.06rem; color: #334155; font-weight: 500; }
+    .match-item, .reorder-chip {
+      font-size: 1.18rem;
+      padding: 10px 15px;
+    }
+    .gloss-zh { font-size: 1.55rem; color: #0F172A; }
+    .gloss-py { font-size: 0.96rem; color: #3730A3; font-weight: 700; }
+
+    /* Module 3: Grammar — Bigger formulas, examples & sentence builder */
+    .formula-pill { font-size: 1.3rem !important; font-weight: 800; }
+    .builder-tile, .sb-tile { font-size: 1.25rem; padding: 10px 14px; }
+
+    /* Module 4: Speaking — Huge 60s timer & readable prompt */
+    .pic-timer-badge {
+      font-size: 2.6rem;
+      padding: 6px 20px;
+      border-width: 2px;
+      color: #0F172A;
+    }
+    #pic-speak-stage div { font-size: 1.45rem; }
+
+    /* Prevent accidental horizontal overflow on split-screen / tablet */
+    html, body { max-width: 100vw; overflow-x: hidden; }
+
+  
+    /* =====================================================================
+       v22 CONTENT-AWARE DISPLAY ADAPTER (data-density + line-short/long)
+       ===================================================================== */
+    html[data-density="spacious"] .ruby-dlg-list { gap: 18px; }
+    html[data-density="spacious"] .ruby-dlg-card { padding: 20px 26px; }
+    html[data-density="spacious"] .d-ruby rb { font-size: 2.45rem; }
+    html[data-density="spacious"] .d-ruby rt { font-size: 0.94rem; }
+    html[data-density="spacious"] .ruby-punct { font-size: 2.3rem; }
+    html[data-density="spacious"] .hz-chip { min-width: 64px; height: 64px; font-size: 1.65rem; }
+    html[data-density="spacious"] .fc-zh { font-size: 3.1rem; }
+
+    html[data-density="compact"] .ruby-dlg-list { gap: 9px; }
+    html[data-density="compact"] .ruby-dlg-card { padding: 11px 16px; }
+    html[data-density="compact"] .ruby-line { row-gap: 6px; line-height: 2.05; }
+    html[data-density="compact"] .d-ruby rb { font-size: 1.82rem; }
+    html[data-density="compact"] .d-ruby rt { font-size: 0.78rem; }
+    html[data-density="compact"] .ruby-punct { font-size: 1.72rem; }
+    html[data-density="compact"] .ruby-en { font-size: 0.96rem; margin-top: 5px; }
+    html[data-density="compact"] .hz-chip { min-width: 48px; height: 50px; font-size: 1.32rem; }
+
+    /* =====================================================================
+       v23 UNIFORM LESSON-LEVEL SIZING & RUBY HIGHLIGHT BASELINE FIX
+       Every turn in a lesson shares the EXACT same Hanzi, <rt>, and EN size.
+       Density is applied uniformly at course level via html[data-density].
+       ===================================================================== */
+    .ruby-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      row-gap: 10px;
+      column-gap: 0;
+      line-height: 1.25;
+      color: #0F172A;
+    }
+    html[data-density="compact"] .ruby-line {
+      row-gap: 7px;
+      line-height: 1.22;
+    }
+    .word-nowrap {
+      display: inline-flex;
+      align-items: flex-end;
+      white-space: nowrap;
+      vertical-align: bottom;
+      font-size: inherit;
+      line-height: inherit;
+    }
+    .ruby-hl {
+      display: inline-flex;
+      align-items: flex-end;
+      white-space: nowrap;
+      vertical-align: bottom;
+      box-sizing: border-box;
+      padding: 2px 5px 0;
+      margin: 0 3px -2px;
+      border-bottom: 2px dashed #4F46E5;
+      border-radius: 7px;
+      background: #EEF0FF;
+      color: #312E81;
+      font-size: inherit;
+      line-height: inherit;
+    }
+    .ruby-hl .d-ruby,
+    .word-nowrap .d-ruby {
+      vertical-align: bottom;
+    }
+    .ruby-hl .d-ruby rb,
+    .word-nowrap .d-ruby rb {
+      color: #312E81;
+      line-height: 1.12;
+    }
+    .word-nowrap .d-ruby rb {
+      color: #0F172A;
+    }
+    .vocab-hl {
+      font-size: 1em;
+      line-height: inherit;
+      vertical-align: baseline;
+      padding: 0 3px;
+      margin: 0 2px;
+      font-weight: 700;
+      border-bottom: 2px dashed rgba(201, 75, 52, 0.45);
+    }
+    /* Crisp top clearance for Dialogue card header below sticky topbar */
+    .ruby-card-head {
+      padding-top: 2px;
+      margin-bottom: 12px !important;
+      gap: 10px;
+    }
+    #panel-dialogue .card {
+      scroll-margin-top: 88px;
+    }
+    .topbar {
+      margin-bottom: 6px;
+    }
+
+
+    /* =====================================================================
+       v24 SLIDE VIEW SINGLE-LINE AUTO-FIT (Zero orphan wrap!)
+       ===================================================================== */
+    .slide-center {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .slide-zh,
+    .slide-py {
+      max-width: 100%;
+      white-space: nowrap;
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+      box-sizing: border-box;
+    }
+    .slide-zh.slide-wrap-ok,
+    .slide-py.slide-wrap-ok {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .slide-zh .vocab-hl {
+      padding: 0 4px;
+      margin: 0 1px;
+      font-size: 1em;
+      line-height: inherit;
+      vertical-align: baseline;
+    }
   </style>
 </head>
 <body>
@@ -2272,7 +2525,6 @@
       '然': 'rán',
       '偷': 'tōu',
       '副': 'fù',
-      '手': 'shǒu',
       '套': 'tào',
       '第': 'dì',
       '夜': 'yè',
@@ -2943,6 +3195,19 @@
       '的': { py:'de', radical:'白', struct:'Left-Right', type:'Pictophonetic', parts:[{g:'白',r:'meaning',lbl:'white / clear'},{g:'勺',r:'phonetic',lbl:'ladle (sháo)'}], mem:'Think of a clear target marker (白+勺) attaching a description to a noun — the most common structural particle in Chinese (我的, 好的).', words:['我的','好的'], look:{c:'地',p:'de / dì',d:'的 links nouns (红的花); 地 links adverbs to verbs (快地跑).'} },
       '一': { py:'yī', radical:'一', struct:'Single', type:'Ideograph', parts:[{g:'一',r:'radical',lbl:'one horizontal stroke'}], mem:'A single horizontal stroke laid flat — the purest ideograph in Chinese, meaning one, first, or whole.', words:['一个','一起'], look:{c:'二',p:'èr',d:'一 has 1 stroke; 二 has 2 strokes.'} },
       '好': { py:'hǎo', radical:'女', struct:'Left-Right', type:'Compound Ideograph', parts:[{g:'女',r:'radical',lbl:'woman / mother'},{g:'子',r:'meaning',lbl:'child'}], mem:'A mother (女) holding her child (子) — the classic picture of what is good, well, and warm.', words:['你好','好吃'], look:{c:'如',p:'rú',d:'好 has 子 (child) on the right; 如 has 口 (mouth) on the right.'} },
+      '服': { py:'fú', radical:'月', struct:'Left-Right', type:'Compound Ideograph', parts:[{g:'月',r:'radical',lbl:'body / flesh'},{g:'𠬝',r:'meaning',lbl:'hand / kneel to submit'}], mem:'Originally a person kneeling under a hand (𠬝) beside a body (月) — submitting to serve, later also meaning clothes worn on the body (衣服).', words:['服务','衣服'], look:{c:'报',p:'bào',d:'服 has 月 (body/flesh) on the left; 报 has 扌 (hand) on the left.'} },
+      '务': { py:'wù', radical:'力', struct:'Top-Bottom', type:'Compound Ideograph', parts:[{g:'夂',r:'meaning',lbl:'walk / pursue'},{g:'力',r:'radical',lbl:'strength / effort'}], mem:'Putting foot forward (夂) and applying strength (力) together means handling a task, duty, or service (服务).', words:['服务','任务'], look:{c:'冬',p:'dōng',d:'务 has 力 (effort) underneath 夂; 冬 has 冫 (ice) underneath 夂.'} },
+      '员': { py:'yuán', radical:'口', struct:'Top-Bottom', type:'Compound Ideograph', parts:[{g:'口',r:'radical',lbl:'mouth / person'},{g:'贝',r:'meaning',lbl:'cowrie / value'}], mem:'Count a person by mouth (口) or valued role (贝) — a staff member or worker (服务员, 会员).', words:['服务员','会员'], look:{c:'圆',p:'yuán',d:'员 is bare (member); 圆 wraps 员 inside 囗 (enclosure) to mean round.'} },
+      '双': { py:'shuāng', radical:'又', struct:'Left-Right', type:'Compound Ideograph', parts:[{g:'又',r:'radical',lbl:'hand (right)'},{g:'又',r:'meaning',lbl:'hand (paired)'}], mem:'Two hands (又 + 又) side by side — a natural picture of a pair (一双筷子, 一双鞋).', words:['一双','双手'], look:{c:'对',p:'duì',d:'双 has two 又; 对 has 又 + 寸.'} },
+      '筷': { py:'kuài', radical:'⺮', struct:'Top-Bottom', type:'Pictophonetic', parts:[{g:'⺮',r:'radical',lbl:'bamboo'},{g:'快',r:'phonetic',lbl:'fast (kuài)'}], mem:'Bamboo (⺮) sticks that sound like 快 (fast) — chopsticks for picking up food quickly!', words:['筷子','一双筷子'], look:{c:'快',p:'kuài',d:'筷 adds bamboo ⺮ on top for chopsticks; 快 has 忄 (heart) for fast/happy.'} },
+      '子': { py:'zi', radical:'子', struct:'Single', type:'Pictograph', parts:[{g:'子',r:'radical',lbl:'child with outstretched arms'}], mem:'Picture of a swaddled baby with arms raised — means child, or acts as a friendly noun suffix (筷子, 勺子).', words:['筷子','儿子'], look:{c:'字',p:'zì',d:'子 is bare (child); 字 puts a roof 宀 over 子 (a character born under a roof).'} },
+      '勺': { py:'sháo', radical:'勹', struct:'Single', type:'Pictograph', parts:[{g:'勹',r:'radical',lbl:'curved ladle bowl'},{g:'丶',r:'meaning',lbl:'drop of soup inside'}], mem:'A curved scoop (勹) holding a little drop of soup (丶) inside — literally a spoon or ladle (勺子).', words:['勺子','汤勺'], look:{c:'匀',p:'yún',d:'勺 has one dot (spoon); 匀 has two strokes (even/uniform).'} },
+      '碗': { py:'wǎn', radical:'石', struct:'Left-Right', type:'Pictophonetic', parts:[{g:'石',r:'radical',lbl:'stone / ceramic'},{g:'宛',r:'phonetic',lbl:'curved / hollow (wǎn)'}], mem:'A hollow, curved (宛) vessel made of ceramic/stone (石) — a bowl for rice or soup!', words:['一碗','饭碗'], look:{c:'晚',p:'wǎn',d:'碗 has 石 (stone/ceramic, bowl); 晚 has 日 (sun, evening/late).'} },
+      '上': { py:'shàng', radical:'一', struct:'Single', type:'Simple Ideograph', parts:[{g:'一',r:'radical',lbl:'base line'},{g:'上',r:'meaning',lbl:'mark pointing above line'}], mem:'A line pointing up above the baseline (一) — immediately means up, on top, or right away (马上).', words:['马上','上课'], look:{c:'下',p:'xià',d:'上 points above the line; 下 points below the line.'} },
+      '情': { py:'qíng', radical:'忄', struct:'Left-Right', type:'Pictophonetic', parts:[{g:'忄',r:'radical',lbl:'heart / emotion'},{g:'青',r:'phonetic',lbl:'green / clear (qīng)'}], mem:'Heart (忄) + sound 青 (qīng → qíng) — feelings, mood, and warm hospitality (热情).', words:['热情','心情'], look:{c:'请',p:'qǐng',d:'情 has 忄 (heart, feeling); 请 has 讠 (speech, please); 清 has 氵 (water, clear).'} },
+      '尝': { py:'cháng', radical:'小', struct:'Top-Bottom', type:'Pictophonetic', parts:[{g:'龸',r:'phonetic',lbl:'top crown (shàng)'},{g:'云',r:'meaning',lbl:'simplified form component'}], mem:'Top crown (龸) over 云 — imagine leaning over a steaming dish to taste (尝) a bite!', words:['尝尝','品尝'], look:{c:'常',p:'cháng',d:'尝 ends with 云 (to taste); 常 ends with 巾 (often/usual).'} },
+      '记': { py:'jì', radical:'讠', struct:'Left-Right', type:'Pictophonetic', parts:[{g:'讠',r:'radical',lbl:'speech / words'},{g:'己',r:'phonetic',lbl:'self (jǐ → jì)'}], mem:'Words (讠) written for yourself (己) so you never forget — to remember or jot down (记住, 笔记).', words:['记住','笔记'], look:{c:'认',p:'rèn',d:'记 has 己 (self, remember); 认 has 人 (person, recognize).'} },
+      '用': { py:'yòng', radical:'用', struct:'Single', type:'Pictograph', parts:[{g:'用',r:'radical',lbl:'wooden bucket / useful tool'}], mem:'Once pictured a sturdy wooden bucket with crossbars — an everyday tool you can use (有用, 使用).', words:['有用','使用'], look:{c:'角',p:'jiǎo',d:'用 has a flat top (use); 角 has a pointed top (horn/corner).'} },
     };
 
     /* General fallback radical dictionary (~55 common HSK radicals) for ANY future uploaded lesson */
@@ -3001,7 +3266,25 @@
       '立': { en: 'stand / establish', chars: '立站童章端' },
       '斤': { en: 'axe / measure', chars: '新近断所听' },
       '子': { en: 'child / seed', chars: '字学孩孙孔存' },
-      '王': { en: 'jade / king', chars: '玩班现理珠球' }
+      '王': { en: 'jade / king', chars: '玩班现理珠球' },
+      '又': { en: 'right hand / again', chars: '' },
+      '夂': { en: 'go / walk slowly', chars: '' },
+      '⺮': { en: 'bamboo', chars: '' },
+      '己': { en: 'self', chars: '' },
+      '云': { en: 'cloud / say', chars: '' },
+      '龸': { en: 'top crown component', chars: '' },
+      '𠬝': { en: 'hand / submit', chars: '' },
+      '勹': { en: 'wrap / curved ladle', chars: '' },
+      '犭': { en: 'animal / dog', chars: '' },
+      '苗': { en: 'sprout / seedling (miáo)', chars: '' },
+      '相': { en: 'look / mutual (xiāng)', chars: '' },
+      '曷': { en: 'why / sound (hé)', chars: '' },
+      '余': { en: 'surplus / sound (yú)', chars: '' },
+      '快': { en: 'fast (kuài)', chars: '' },
+      '宛': { en: 'curved / hollow (wǎn)', chars: '' },
+      '青': { en: 'blue-green / clear (qīng)', chars: '' },
+      '白': { en: 'white / clear', chars: '' },
+      '勺': { en: 'spoon / ladle (sháo)', chars: '' },
     };
     const CHAR_TO_RADICAL = {};
     Object.entries(RADICAL_HINTS).forEach(([rad, info]) => {
@@ -3796,7 +4079,7 @@
     }
     function saveApiKey(v) { state.apiKey = String(v || '').trim(); savePrefs(); }
     function applyZoom() {
-      const z = Math.max(0.85, Math.min(1.80, Math.round(state.zoom * 20) / 20));
+      const z = Math.max(0.85, Math.min(1.90, Math.round(state.zoom * 20) / 20));
       state.zoom = z;
       document.documentElement.style.setProperty('--zoom', String(z));
       const el = document.getElementById('zoom-val');
@@ -4611,7 +4894,9 @@
       };
       if (hadBlank) ensurePinyinProLoaded();
       const sep = showChunks ? '<span class="ruby-chunk-sep">|</span>' : '';
-      return `<div class="ruby-line ${showPy ? '' : 'no-py'}">${segs.map(renderSeg).join(sep)}</div>`;
+      const hzTotal = (String(rawText || '').match(/[\u4e00-\u9fff]/g) || []).length;
+      const lenCls = ''; // v23: uniform lesson-level sizing across all turns
+      return `<div class="ruby-line${showPy ? '' : ' no-py'}">${segs.map(renderSeg).join(sep)}</div>`;
     }
 
     function renderDialogue() {
@@ -4670,11 +4955,11 @@
         const glossRowHtml = (lineHasZh && showTr && state.showWordGloss) ? renderWordGlossStrip(d.chunks, vocab, c.extraLex || {}, true) : '';
         const sandhiBadges = (d.sandhiNotes || []).map(n => `<span class="badge badge-v">${esc(n.rule)}</span>`).join(' ');
         const sandhiHtml = (lineHasZh && state.useSandhi && sandhiBadges && showPy) ? `<div class="small muted mt-2">${sandhiBadges}</div>` : '';
-        const pySlideHtml = (lineHasZh && showPy && pyRaw) ? `<div class="py-text" style="font-size:clamp(1.22rem,2.1vw,1.65rem);font-weight:700">${colorPy(pyRaw, d.sandhiNotes || [])}</div>` : '';
+        const pySlideHtml = (lineHasZh && showPy && pyRaw) ? `<div id="slide-py-el" class="py-text slide-py" style="font-size:clamp(1.22rem,2.1vw,1.65rem);font-weight:700;white-space:nowrap">${colorPy(pyRaw, d.sandhiNotes || [])}</div>` : '';
         const trSlideHtml = (lineHasZh && showTr && trText) ? `<div class="muted" style="font-size:clamp(1.05rem,1.5vw,1.28rem);max-width:1060px;line-height:1.42">${esc(trText)}</div>` : '';
         const slideBodyHtml = isBlind
           ? `<button class="btn btn-soft" style="padding:14px 26px;font-size:1.1rem" onclick="state.revealedItems['${rk}']=true;renderDialogue()">Audio Only · Click to reveal text</button>`
-          : `${pySlideHtml}<div class="zh-text" style="font-size:clamp(2.1rem,4.0vw,3.15rem);font-weight:800;line-height:1.38">${highlightVocab(d.chunks)}</div>${trSlideHtml}${glossRowHtml}${sandhiHtml}`;
+          : `${pySlideHtml}<div id="slide-zh-el" class="zh-text slide-zh" style="font-size:clamp(2.1rem,4.0vw,3.15rem);font-weight:800;line-height:1.32;white-space:nowrap">${highlightVocab(d.chunks)}</div>${trSlideHtml}${glossRowHtml}${sandhiHtml}`;
         const listenJump = (c.listeningQuestions || []).length
           ? `<button class="btn btn-sm" onclick="document.getElementById('slide-mcq-section')?.scrollIntoView({behavior:'smooth'})">Listening (${c.listeningQuestions.length})</button>`
           : '';
@@ -4719,7 +5004,7 @@
             <div>
               ${sceneHtml}
               <div class="card">
-                <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
+                <div class="flex justify-between items-center flex-wrap gap-2 mb-2 ruby-card-head">
                   <strong style="color:var(--ink);font-size:1.05rem">${esc(c.title)}</strong>
                   <div class="flex items-center gap-2">
                     <span class="ruby-hint">点击句子跟读 · 点击高亮词看拆字</span>
@@ -8734,6 +9019,446 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           }
         }
       };
+    }
+
+  
+    /* =====================================================================
+       v20 UNIVERSAL AUTOMATIC DECOMPOSITION ENGINE (Make Me a Hanzi IDS)
+       Lazily fetches makemeahanzi dictionary.txt (9,500+ chars) once on
+       demand when a lesson contains characters missing from HANZI_DB.
+       Clean offline fallback to HANZI_DB + RADICAL_HINTS if offline/blocked.
+       ===================================================================== */
+    const MMH_DICT = Object.create(null);
+    let mmhLoaded = false;
+    let mmhLoading = false;
+
+    const IDS_STRUCT_MAP = {
+      '⿰': 'Left-Right',
+      '⿱': 'Top-Bottom',
+      '⿲': 'Left-Middle-Right',
+      '⿳': 'Top-Middle-Bottom',
+      '⿴': 'Enclosed',
+      '⿵': 'Semi-Enclosed (Top)',
+      '⿶': 'Semi-Enclosed (Bottom)',
+      '⿷': 'Semi-Enclosed (Left)',
+      '⿸': 'Semi-Enclosed (Top-Left)',
+      '⿹': 'Semi-Enclosed (Top-Right)',
+      '⿺': 'Semi-Enclosed (Bottom-Left)',
+      '⿻': 'Overlay'
+    };
+
+    function parseIDS(ids) {
+      const s = String(ids || '').trim();
+      if (!s || s === '？' || s === '?') return { struct: 'Single', parts: [] };
+      const first = Array.from(s)[0];
+      const struct = IDS_STRUCT_MAP[first];
+      if (!struct) return { struct: 'Single', parts: [] };
+      const rest = Array.from(s).slice(1);
+      // Extract top-level operand glyphs from IDS string (supports nested operators cleanly)
+      const arity = ch => (ch === '⿲' || ch === '⿳') ? 3 : (IDS_STRUCT_MAP[ch] ? 2 : 0);
+      const readNode = (idx) => {
+        if (idx >= rest.length) return { glyphs: [], next: idx };
+        const ch = rest[idx];
+        const a = arity(ch);
+        if (!a) return { glyphs: (ch === '？' || ch === '?') ? [] : [ch], next: idx + 1 };
+        let cur = idx + 1;
+        const collected = [];
+        for (let k = 0; k < a; k++) {
+          const sub = readNode(cur);
+          collected.push(...sub.glyphs);
+          cur = sub.next;
+        }
+        return { glyphs: collected, next: cur };
+      };
+      const out = [];
+      let p = 0;
+      const topNeed = arity(first);
+      for (let t = 0; t < topNeed && p < rest.length; t++) {
+        const ch = rest[p];
+        if (arity(ch)) {
+          const sub = readNode(p);
+          const joined = sub.glyphs.slice(0, 2).join('');
+          if (joined) out.push(joined);
+          p = sub.next;
+        } else {
+          if (ch !== '？' && ch !== '?') out.push(ch);
+          p++;
+        }
+      }
+      return { struct, parts: out };
+    }
+
+    function applyMakeMeAHanziEntry(ch, entry) {
+      if (!entry || typeof entry !== 'object') return null;
+      const parsed = parseIDS(entry.decomposition || '');
+      const rad = entry.radical || '';
+      const ety = entry.etymology || {};
+      const sem = ety.semantic || '';
+      const pho = ety.phonetic || '';
+      const hint = ety.hint || '';
+      const def = entry.definition || '';
+      const py = (typeof lookupSingleCharPy === 'function' ? lookupSingleCharPy(ch) : '') || (CHAR_PY_MAP && CHAR_PY_MAP[ch]) || '';
+      const words = (typeof cur === 'function' && cur().vocab || []).filter(v => (v.word || '').includes(ch)).map(v => v.word).slice(0, 3);
+
+      const parts = [];
+      if (parsed.parts.length > 0) {
+        parsed.parts.forEach(g => {
+          let r = 'meaning';
+          let lbl = (RADICAL_HINTS && RADICAL_HINTS[g] && RADICAL_HINTS[g].en) || '';
+          if (g === pho || (pho && g.includes(pho))) {
+            r = 'phonetic';
+            lbl = lbl ? `sound · ${lbl}` : 'sound clue';
+          } else if (g === rad || g === sem) {
+            r = 'radical';
+            lbl = lbl || (hint ? hint : 'meaning radical');
+          } else if (!lbl) {
+            lbl = 'component';
+          }
+          parts.push({ g, r, lbl });
+        });
+      } else {
+        parts.push({ g: ch, r: 'picto', lbl: def || (RADICAL_HINTS[rad]?.en) || 'single component' });
+      }
+
+      const typeLabel = ety.type
+        ? ety.type.charAt(0).toUpperCase() + ety.type.slice(1)
+        : (parsed.struct === 'Single' ? 'Pictograph / Single' : 'Compound Character');
+      const mem = hint
+        ? `${hint}${def ? ` (${def})` : ''}`
+        : (def ? `Meaning: ${def}${rad ? ` · Radical ${rad}${RADICAL_HINTS[rad] ? ' (' + RADICAL_HINTS[rad].en + ')' : ''}` : ''}.` : `Composed of ${parsed.parts.join(' + ') || ch}.`);
+
+      return {
+        char: ch,
+        py,
+        radical: rad,
+        struct: parsed.struct,
+        type: typeLabel,
+        parts,
+        mem,
+        words,
+        look: null,
+        source: 'mmh'
+      };
+    }
+
+    async function ensureMakeMeAHanziLoaded() {
+      if (mmhLoaded || mmhLoading) return mmhLoaded;
+      if (typeof fetch !== 'function') return false;
+      mmhLoading = true;
+      try {
+        const res = await fetch('https://cdn.jsdelivr.net/gh/skishore/makemeahanzi@master/dictionary.txt');
+        if (!res || !res.ok) { mmhLoading = false; return false; }
+        const text = await res.text();
+        if (!text) { mmhLoading = false; return false; }
+        const lines = text.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line || line[0] !== '{') continue;
+          try {
+            const obj = JSON.parse(line);
+            if (obj && obj.character) MMH_DICT[obj.character] = obj;
+          } catch (e) {}
+        }
+        mmhLoaded = true;
+        mmhLoading = false;
+        if (typeof renderHanzi === 'function' && state.tab === 'hanzi') {
+          try { renderHanzi(); } catch (e) {}
+        }
+        return true;
+      } catch (e) {
+        mmhLoading = false;
+        return false;
+      }
+    }
+
+    // Wrap getHanziInfo() -> HANZI_DB first, then Make Me a Hanzi (9,500+ chars), then RADICAL_HINTS fallback!
+    if (typeof getHanziInfo === 'function') {
+      const _origGetHanziInfoV19 = getHanziInfo;
+      getHanziInfo = function(ch) {
+        if (HANZI_DB && HANZI_DB[ch]) return Object.assign({ char: ch }, HANZI_DB[ch]);
+        if (MMH_DICT[ch]) {
+          const built = applyMakeMeAHanziEntry(ch, MMH_DICT[ch]);
+          if (built) return built;
+        } else if (!mmhLoaded && !mmhLoading && /[\u4e00-\u9fff]/.test(String(ch || ''))) {
+          ensureMakeMeAHanziLoaded();
+        }
+        return _origGetHanziInfoV19.apply(this, arguments);
+      };
+    }
+
+  
+    /* =====================================================================
+       v20.1 PROACTIVE PER-UPLOAD AUTOMATIC DECOMPOSITION PIPELINE
+       Runs automatically on EVERY upload, paste, or GitHub Sync!
+       Caches resolved Make Me a Hanzi IDS entries in hsk_studio_ids_cache_v1
+       so future opens are instant even offline.
+       ===================================================================== */
+    const STORE_IDS_CACHE = 'hsk_studio_ids_cache_v1';
+    let idsCache = {};
+    try {
+      const rawIds = safeStorageGet(STORE_IDS_CACHE);
+      if (rawIds) idsCache = JSON.parse(rawIds) || {};
+      Object.keys(idsCache).forEach(ch => {
+        if (idsCache[ch] && !MMH_DICT[ch]) MMH_DICT[ch] = idsCache[ch];
+      });
+    } catch (e) { idsCache = {}; }
+
+    function saveIdsCache() {
+      try { safeStorageSet(STORE_IDS_CACHE, JSON.stringify(idsCache)); } catch (e) {}
+    }
+
+    async function autoDecomposeCourseChars(course, opts) {
+      if (!course || typeof getHanziChars !== 'function') return { total: 0, resolved: 0, missing: 0 };
+      const charSet = new Set();
+      (Array.isArray(course.hanziList) ? course.hanziList : []).forEach(ch => { if (/[\u4e00-\u9fff]/.test(ch)) charSet.add(ch); });
+      (Array.isArray(course.vocab) ? course.vocab : []).forEach(v => { for (const ch of String(v && v.word || '')) if (/[\u4e00-\u9fff]/.test(ch)) charSet.add(ch); });
+      const chars = Array.from(charSet);
+      if (!chars.length) return { total: 0, resolved: 0, missing: 0 };
+      const needFetch = chars.filter(ch => !(HANZI_DB && HANZI_DB[ch]) && !MMH_DICT[ch]);
+      if (needFetch.length > 0 && !mmhLoaded) {
+        if (opts && opts.toast && typeof showToast === 'function') {
+          showToast(`Decomposing ${needFetch.length} chars…`);
+        }
+        await ensureMakeMeAHanziLoaded();
+      }
+      let resolved = 0;
+      let cacheChanged = false;
+      chars.forEach(ch => {
+        if (HANZI_DB && HANZI_DB[ch]) {
+          resolved++;
+        } else if (MMH_DICT[ch]) {
+          resolved++;
+          if (!idsCache[ch]) { idsCache[ch] = MMH_DICT[ch]; cacheChanged = true; }
+        }
+      });
+      if (cacheChanged) saveIdsCache();
+      if (opts && opts.toast && typeof showToast === 'function' && needFetch.length > 0) {
+        showToast(`✓ Decomposed ${resolved}/${chars.length} chars`);
+      }
+      if (typeof renderHanzi === 'function' && state.tab === 'hanzi') {
+        try { renderHanzi(); } catch (e) {}
+      }
+      return { total: chars.length, resolved, missing: chars.length - resolved, newlyFetched: needFetch.length };
+    }
+
+    // Hook into sanitizeAndVerifyCourse() so EVERY uploaded, pasted, or GitHub-synced lesson
+    // automatically decomposes ALL its characters in the background!
+    if (typeof sanitizeAndVerifyCourse === 'function') {
+      const _origSanitizeV19 = sanitizeAndVerifyCourse;
+      sanitizeAndVerifyCourse = function(course, opts) {
+        const rep = _origSanitizeV19.apply(this, arguments);
+        try {
+          if (course && typeof getHanziChars === 'function') {
+            const cs = new Set();
+            (Array.isArray(course.hanziList) ? course.hanziList : []).forEach(ch => { if (/[\u4e00-\u9fff]/.test(ch)) cs.add(ch); });
+            (Array.isArray(course.vocab) ? course.vocab : []).forEach(v => { for (const ch of String(v && v.word || '')) if (/[\u4e00-\u9fff]/.test(ch)) cs.add(ch); });
+            const chars = Array.from(cs);
+            const missingInLocal = chars.filter(ch => !(HANZI_DB && HANZI_DB[ch]) && !MMH_DICT[ch]);
+            if (missingInLocal.length > 0) {
+              autoDecomposeCourseChars(course, { toast: !!(opts && opts.toast) });
+            }
+          }
+        } catch (e) {}
+        return rep;
+      };
+    }
+
+  
+    /* =====================================================================
+       v22 CONTENT-AWARE DISPLAY ADAPTER
+       Analyzes every uploaded, pasted, synced, or switched lesson and
+       automatically tunes density tier, zoom, and starting module.
+       ===================================================================== */
+    function analyzeCourseDensity(course) {
+      const c = course || {};
+      const lines = Array.isArray(c.dialogue) ? c.dialogue : [];
+      const vocab = Array.isArray(c.vocab) ? c.vocab : [];
+      const charSet = new Set();
+      (Array.isArray(c.hanziList) ? c.hanziList : []).forEach(ch => { if (/[\u4e00-\u9fff]/.test(ch)) charSet.add(ch); });
+      vocab.forEach(v => { for (const ch of String(v && v.word || '')) if (/[\u4e00-\u9fff]/.test(ch)) charSet.add(ch); });
+
+      const lens = lines.map(d => (String(d && (d.chunks || d.zh) || '').match(/[\u4e00-\u9fff]/g) || []).length).filter(n => n > 0);
+      const dialogueCount = lines.length;
+      const maxLineLen = lens.length ? Math.max(...lens) : 0;
+      const avgLineLen = lens.length ? (lens.reduce((a, b) => a + b, 0) / lens.length) : 0;
+      const vocabCount = vocab.length;
+      const hanziCount = charSet.size;
+      const grammarCount = (c.grammar && Array.isArray(c.grammar.modes)) ? c.grammar.modes.length : 0;
+      const speakingCount = (c.speaking && ((Array.isArray(c.speaking.lv2) ? c.speaking.lv2.length : 0) + (Array.isArray(c.speaking.replies) ? c.speaking.replies.length : 0) + (c.speaking.lv1 ? 1 : 0))) || 0;
+
+      let density = 'balanced';
+      let suggestedZoom = 1.25;
+      if (dialogueCount >= 14 || maxLineLen >= 48 || hanziCount >= 40 || vocabCount >= 24) {
+        density = 'compact';
+        suggestedZoom = 1.15;
+      } else if ((dialogueCount > 0 && avgLineLen <= 14 && hanziCount <= 18) || (dialogueCount === 0 && hanziCount > 0 && hanziCount <= 18)) {
+        density = 'spacious';
+        suggestedZoom = 1.35;
+      }
+
+      let bestTab = 'dialogue';
+      if (dialogueCount > 0) bestTab = 'dialogue';
+      else if (vocabCount > 0 || hanziCount > 0) bestTab = 'hanzi';
+      else if (grammarCount > 0) bestTab = 'grammar';
+      else if (speakingCount > 0) bestTab = 'speaking';
+
+      return { dialogueCount, maxLineLen, avgLineLen: Math.round(avgLineLen * 10) / 10, vocabCount, hanziCount, grammarCount, speakingCount, density, suggestedZoom, bestTab };
+    }
+
+    function applySmartLayoutForCourse(course, opts) {
+      if (!course) return null;
+      const profile = analyzeCourseDensity(course);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.setAttribute) {
+        document.documentElement.setAttribute('data-density', profile.density);
+      }
+      const forceZoom = !(opts && opts.preserveZoom);
+      if (forceZoom && typeof applyZoom === 'function') {
+        state.zoom = profile.suggestedZoom;
+        state.bigScreen = false;
+        applyZoom();
+      }
+      const pickTab = !!(opts && opts.selectBestTab);
+      if (pickTab && typeof switchTab === 'function' && profile.bestTab !== state.tab) {
+        switchTab(profile.bestTab);
+      }
+      const label = profile.density === 'spacious' ? 'Spacious (short lesson)' : (profile.density === 'compact' ? 'Compact (long lesson)' : 'Balanced');
+      const tabSuffix = (pickTab && profile.bestTab !== 'dialogue') ? ` · opened ${profile.bestTab}` : '';
+      const msg = `Auto-layout: ${label} · ${Math.round(state.zoom * 100)}%${tabSuffix}`;
+      if (opts && opts.toast && typeof showToast === 'function') showToast(msg);
+      return Object.assign({}, profile, { message: msg });
+    }
+
+    // Hook into commitDraft() (user upload/paste) & selectCourse() (lesson switching)
+    if (typeof commitDraft === 'function') {
+      const _origCommitV21 = commitDraft;
+      commitDraft = function() {
+        const prev = state.activeId;
+        _origCommitV21.apply(this, arguments);
+        if (state.activeId !== prev) {
+          applySmartLayoutForCourse(cur(), { selectBestTab: true, toast: true });
+        }
+      };
+    }
+    if (typeof selectCourse === 'function') {
+      const _origSelectCourseV21 = selectCourse;
+      selectCourse = function() {
+        _origSelectCourseV21.apply(this, arguments);
+        applySmartLayoutForCourse(cur(), { selectBestTab: false, preserveZoom: false, toast: false });
+      };
+    }
+    // Apply once on startup for the active lesson
+    try { applySmartLayoutForCourse(cur(), { selectBestTab: false, preserveZoom: true, toast: false }); } catch (e) {}
+
+
+    // =========================================================================
+    // v24 SLIDE VIEW SINGLE-LINE AUTO-FIT
+    // =========================================================================
+    function computeSlideAutoFitSizes(text, availWidthPx, opts) {
+      const s = String(text || '').trim();
+      const hzCount = (s.match(/[\u4e00-\u9fff]/g) || []).length;
+      const nonHzLen = s.replace(/[\u4e00-\u9fff]/g, '').length;
+      const hlCount = (opts && opts.hlCount) || 0;
+      const isPy = !!(opts && opts.isPy);
+      const minRem = isPy ? 0.78 : 1.15;
+      const maxRem = isPy ? 1.60 : 3.10;
+      const basePx = 16 * (state.zoom ? Math.min(1.15, Math.max(0.85, state.zoom / 1.25)) : 1);
+      const safeW = Math.max(320, availWidthPx || 960);
+
+      // Estimate character width in em (Hanzi ~1.04em, Pinyin/ASCII/punct ~0.58em, highlight padding ~0.55em each)
+      const emUnits = isPy
+        ? Math.max(1, s.length * 0.56)
+        : Math.max(1, hzCount * 1.06 + nonHzLen * 0.52 + hlCount * 0.45);
+      const idealPx = (safeW * 0.96) / emUnits;
+      const idealRem = Math.round(Math.min(maxRem, Math.max(minRem, idealPx / 16)) * 100) / 100;
+
+      // Extraordinarily long paragraph (60+ Hanzi) or still wider than safeW at minRem -> graceful wrap
+      const minPxWidth = emUnits * (minRem * 16);
+      const allowWrap = (!isPy && hzCount >= 60) || (minPxWidth > safeW * 1.04);
+
+      return { rem: idealRem, allowWrap, hzCount, minRem, maxRem };
+    }
+
+    function fitSlideTextToOneLine(zhElOverride, pyElOverride, availWidthOverride) {
+      if (typeof state === 'undefined' || state.dlgMode !== 'slide') return null;
+      const zhEl = zhElOverride || (typeof document !== 'undefined' ? document.getElementById('slide-zh-el') : null);
+      const pyEl = pyElOverride || (typeof document !== 'undefined' ? document.getElementById('slide-py-el') : null);
+      if (!zhEl && !pyEl) return null;
+
+      let containerW = availWidthOverride || 0;
+      if (!containerW && zhEl && zhEl.parentElement && zhEl.parentElement.clientWidth) {
+        containerW = zhEl.parentElement.clientWidth - 16;
+      }
+      if (!containerW) {
+        const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1280;
+        containerW = Math.min(1120, Math.max(360, vw - 120));
+      }
+
+      const result = { containerW };
+
+      const applyOne = (el, isPy) => {
+        if (!el) return null;
+        const txt = String(el.textContent || el.innerText || '').trim();
+        const hlCount = (el.querySelectorAll ? el.querySelectorAll('.vocab-hl').length : 0);
+        const est = computeSlideAutoFitSizes(txt, containerW, { isPy, hlCount });
+
+        if (el.classList) el.classList.remove('slide-wrap-ok');
+        el.style.whiteSpace = 'nowrap';
+        el.style.fontSize = est.rem + 'rem';
+
+        // In a real browser with live layout metrics, refine via scrollWidth > clientWidth
+        if (typeof el.scrollWidth === 'number' && el.scrollWidth > 0 && el.clientWidth > 0) {
+          let cur = est.rem;
+          while (el.scrollWidth > containerW && cur > est.minRem) {
+            cur = Math.round(Math.max(est.minRem, cur - 0.06) * 100) / 100;
+            el.style.fontSize = cur + 'rem';
+          }
+          if (el.scrollWidth > containerW || est.allowWrap) {
+            el.style.whiteSpace = 'normal';
+            if (el.classList) el.classList.add('slide-wrap-ok');
+            return { rem: cur, whiteSpace: 'normal', allowWrap: true };
+          }
+          return { rem: cur, whiteSpace: 'nowrap', allowWrap: false };
+        }
+
+        // Headless / mock DOM fallback
+        if (est.allowWrap) {
+          el.style.fontSize = est.minRem + 'rem';
+          el.style.whiteSpace = 'normal';
+          if (el.classList) el.classList.add('slide-wrap-ok');
+          return { rem: est.minRem, whiteSpace: 'normal', allowWrap: true };
+        }
+        return { rem: est.rem, whiteSpace: 'nowrap', allowWrap: false };
+      };
+
+      result.zh = applyOne(zhEl, false);
+      result.py = applyOne(pyEl, true);
+      return result;
+    }
+
+    // Wrap renderDialogue so Slide View auto-fits after every render
+    if (typeof renderDialogue === 'function') {
+      const _origRenderDialogueV23 = renderDialogue;
+      renderDialogue = function() {
+        _origRenderDialogueV23.apply(this, arguments);
+        if (state.dlgMode === 'slide') {
+          fitSlideTextToOneLine();
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => fitSlideTextToOneLine());
+          }
+        }
+      };
+    }
+    if (typeof applyZoom === 'function') {
+      const _origApplyZoomV23 = applyZoom;
+      applyZoom = function() {
+        _origApplyZoomV23.apply(this, arguments);
+        if (state.dlgMode === 'slide') fitSlideTextToOneLine();
+      };
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', () => {
+        if (typeof state !== 'undefined' && state.dlgMode === 'slide') fitSlideTextToOneLine();
+      });
     }
 
   </script>
