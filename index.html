@@ -4367,8 +4367,7 @@
       if (!c) return false;
       const dlg = Array.isArray(c.dialogue) ? c.dialogue.length : 0;
       const voc = Array.isArray(c.vocab) ? c.vocab.length : 0;
-      const grm = (c.grammar && Array.isArray(c.grammar.modes)) ? c.grammar.modes.length : 0;
-      return dlg > 0 || voc > 0 || grm > 0;
+      return dlg > 0 || voc > 0;
     }
 
     async function loadAndSwitchGitHubLesson(filename, forceRefresh) {
@@ -4377,13 +4376,13 @@
       const ghId = 'gh-' + entry.stem;
       const existing = courses.find(c => c.id === ghId);
       // v26: ONLY reuse cached GitHub course if it actually has content & not forced
-      if (!forceRefresh && existing && isCoursePopulated(existing)) {
+      if (!forceRefresh && existing && isCoursePopulated(existing) && (existing.dialogue || []).length > 0) {
         switchCourse(existing.id);
         return existing;
       }
       // Also check populated offline map copy before hitting network (when not forced)
       const offlineHit = (typeof ghOfflineMap !== 'undefined' && ghOfflineMap) ? ghOfflineMap[entry.stem] : null;
-      if (!forceRefresh && offlineHit && isCoursePopulated(offlineHit)) {
+      if (!forceRefresh && offlineHit && isCoursePopulated(offlineHit) && (offlineHit.dialogue || []).length > 0) {
         offlineHit.id = ghId;
         offlineHit.source = 'github';
         offlineHit.filename = entry.filename;
@@ -8690,7 +8689,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         try {
           const dMd = parseHskMarkdownText(txt, stem);
           if (dMd) candidates.push({ name: 'md', draft: dMd, score: scoreDraft(dMd) });
-        } catch (e) {}
+        } catch (e) { if (typeof console !== 'undefined') console.warn('[HSK Studio] md parse error:', e); }
       }
       if (typeof parseStructuredLessonText === 'function') {
         try {
@@ -8849,7 +8848,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           if (!prevStems.has(e.stem)) newStems.push(e.stem);
         }
 
-        if (typeof populateCourseSelect === 'function') populateCourseSelect();
+        if (typeof populateCourseSelect === 'function') syncCourseSelect();
         refreshActiveLessonDropdownOfflineBadges();
 
         // v26: Decide which lesson to open immediately using REAL state.activeCourseId & courses[]!
@@ -8883,9 +8882,8 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           refreshActiveLessonDropdownOfflineBadges();
         }
 
-        const msg = openedStem
-          ? `Synced ${syncedCourses.length} lessons · ${openedStem} ready (offline ✓)`
-          : `Synced ${syncedCourses.length} lessons (offline ✓)`;
+        const detailStr = syncedCourses.map(sc => `${sc.ghStem}: ${(sc.dialogue||[]).length}句/${(sc.vocab||[]).length}词`).join(' · ');
+        const msg = `Synced ${syncedCourses.length} lessons (${detailStr})`;
         if (typeof setGhStatus === 'function') setGhStatus(msg);
         if (typeof showToast === 'function') showToast(msg);
         setSyncBtnState('⟳ Sync ✓', false);
