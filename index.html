@@ -8632,26 +8632,56 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     }
 
     function parseRawLessonToCourse(rawText, filename) {
-      const stem = String(filename || '').replace(/\.(md|txt)$/i, '').trim() || 'GitHub Lesson';
-      let draft = null;
-      if (typeof isStructuredLessonFormat === 'function' && isStructuredLessonFormat(rawText) && typeof parseStructuredLessonText === 'function') {
-        draft = parseStructuredLessonText(rawText, stem);
-      } else if (typeof parseLessonText === 'function') {
-        draft = parseLessonText(rawText, stem);
-      } else if (typeof parseMarkdownToDraft === 'function') {
-        draft = parseMarkdownToDraft(rawText, stem);
-      } else if (typeof parseStructuredLessonText === 'function') {
-        draft = parseStructuredLessonText(rawText, stem);
+      const fname = (filename && typeof filename === 'object') ? (filename.filename || filename.name || '') : String(filename || '');
+      const stem = fname.replace(/\.(md|txt)$/i, '').trim() || 'GitHub Lesson';
+      const txt = String(rawText || '').trim();
+      if (!txt) return null;
+
+      // v25: Score both Markdown & Structured parsers and pick the richest result!
+      // Fixes GitHub Sync returning "No dialogue lines" for Markdown .txt/.md lessons.
+      const scoreDraft = (d) => {
+        if (!d) return -1;
+        const dlg = Array.isArray(d.dialogue) ? d.dialogue.length : 0;
+        const voc = Array.isArray(d.vocab) ? d.vocab.length : 0;
+        const grm = (d.grammar && Array.isArray(d.grammar.modes)) ? d.grammar.modes.length : (Array.isArray(d.grammar) ? d.grammar.length : 0);
+        const mcq = Array.isArray(d.listeningQuestions) ? d.listeningQuestions.length : 0;
+        const qa = Array.isArray(d.readingQuestions) ? d.readingQuestions.length : 0;
+        return dlg * 10 + voc * 3 + grm * 2 + mcq + qa;
+      };
+
+      const candidates = [];
+      if (typeof parseHskMarkdownText === 'function') {
+        try {
+          const dMd = parseHskMarkdownText(txt, stem);
+          if (dMd) candidates.push({ name: 'md', draft: dMd, score: scoreDraft(dMd) });
+        } catch (e) {}
       }
-      if (!draft) return null;
-      if (!draft.title) draft.title = stem;
+      if (typeof parseStructuredLessonText === 'function') {
+        try {
+          const dSt = parseStructuredLessonText(txt, stem);
+          if (dSt) candidates.push({ name: 'structured', draft: dSt, score: scoreDraft(dSt) });
+        } catch (e) {}
+      }
+      if (!candidates.length && typeof parseLessonText === 'function') {
+        try {
+          const dLt = parseLessonText(txt, stem);
+          if (dLt) candidates.push({ name: 'lesson', draft: dLt, score: scoreDraft(dLt) });
+        } catch (e) {}
+      }
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.score - a.score);
+      const draft = candidates[0].draft;
+      if (!draft.title || draft.title === 'Imported HSK Lesson') draft.title = stem;
       const course = typeof buildCourseFromDraft === 'function' ? buildCourseFromDraft(draft) : draft;
       course.id = 'gh:' + stem;
       course.isGitHub = true;
-      course.ghFile = filename;
+      course.ghFile = fname || (stem + '.txt');
       course.ghStem = stem;
       course.ghOfflineReady = true;
-      if (!course.title) course.title = stem;
+      if (!course.title || course.title === 'Imported HSK Lesson') course.title = stem;
+      if (typeof sanitizeAndVerifyCourse === 'function') {
+        try { sanitizeAndVerifyCourse(course, { silent: true }); } catch (e) {}
+      }
       return course;
     }
 
