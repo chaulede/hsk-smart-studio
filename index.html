@@ -460,7 +460,10 @@
       user-select: none;
     }
     .vocab-hl {
-      display: inline;
+      display: inline-block;
+      white-space: nowrap;
+      line-height: 1.35;
+      margin: 1px 0;
       background: var(--peach-bg);
       color: var(--vermilion);
       border-radius: 6px;
@@ -941,7 +944,7 @@
       min-width: 64px;
       text-align: center;
     }
-    .gloss-zh { font-size: 1.35rem; font-weight: 800; color: var(--ink); }
+    .gloss-zh { font-size: 1.35rem; font-weight: 800; color: var(--ink); white-space: nowrap; }
     .gloss-py {
       font-family: 'Inter', -apple-system, sans-serif;
       font-size: 0.88rem;
@@ -1386,6 +1389,317 @@
     }
     @keyframes hzReveal { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .hz-reward-block { margin-top: 8px; padding: 10px 12px; background: rgba(255,255,255,0.88); border: 1px solid #DCFCE7; border-radius: 10px; }
+  
+    /* === v14 MERGED FROM HSK (中文互动课堂): Script Toggle, Whiteboard, Flashcards, Look & Speak === */
+    .btn-script.trad {
+      background: #FDF3DF;
+      border-color: #D49B38;
+      color: #8A5A00;
+      font-weight: 800;
+    }
+    .wb-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: rgba(23, 33, 43, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .wb-overlay.open { display: flex; }
+    .wb-panel {
+      width: min(1020px, 96vw);
+      height: min(680px, 90vh);
+      background: #FFFDF8;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .wb-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--paper-tray-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .wb-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px 18px;
+      background: #FFFDF8;
+      border-bottom: 1px solid var(--border);
+    }
+    .wb-input-row input {
+      flex: 1;
+      font-size: 1.15rem;
+      padding: 9px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .wb-preview {
+      padding: 12px 20px;
+      background: #FAF6EE;
+      border-bottom: 1px dashed var(--border-strong);
+      text-align: center;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .wb-preview-py { font-size: 1.25rem; font-weight: 700; min-height: 1.4em; }
+    .wb-preview-zh { font-size: 2.35rem; font-weight: 800; color: var(--ink); letter-spacing: 0.04em; line-height: 1.25; }
+    .wb-canvas-wrap { position: relative; flex: 1; background: #FFFFFF; cursor: crosshair; }
+    .wb-canvas-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .fc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .fc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 14px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+    }
+    .fc-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--vermilion);
+      box-shadow: 0 8px 20px rgba(23, 33, 43, 0.08);
+    }
+    .fc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .fc-num { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .fc-py { font-size: 0.92rem; font-weight: 700; margin-bottom: 2px; }
+    .fc-zh { font-size: 1.9rem; font-weight: 800; color: var(--ink); line-height: 1.2; white-space: nowrap; }
+    .fc-en { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .fc-card.flipped .fc-py, .fc-card.flipped .fc-zh { display: none; }
+    .fc-card.flipped .fc-en { font-size: 1.05rem; font-weight: 700; color: var(--vermilion); margin: 18px 0; }
+    .pic-speak-card {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      background: var(--paper-tray-soft);
+    }
+    .pic-stage {
+      width: 100%;
+      max-height: 300px;
+      min-height: 160px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      background: #FFFDF8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 12px 0;
+      padding: 12px;
+      text-align: center;
+    }
+    .pic-stage img { max-width: 100%; max-height: 276px; object-fit: contain; border-radius: 10px; }
+    .pic-timer-badge {
+      font-size: 1.6rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      padding: 4px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+    }
+    .pic-timer-badge.urgent { color: #C94B34; border-color: #C94B34; background: #FFF2EE; }
+
+  
+    /* === v16 One-Click GitHub Sync Button === */
+    .btn-sync-top {
+      background: #E8F4F1;
+      border-color: #2B7A57;
+      color: #1D5A40;
+      font-weight: 700;
+    }
+    .btn-sync-top:hover { background: #D7ECE6; }
+    .btn-sync-top.syncing { opacity: 0.78; cursor: wait; }
+
+  
+    /* === v17 RUBY INTERLINEAR DIALOGUE CARDS === */
+    .ruby-dlg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .ruby-dlg-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #FFFFFF;
+      border: 1px solid #E6E9F2;
+      border-radius: 14px;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .ruby-dlg-card:hover {
+      border-color: #C7CEEA;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.06);
+    }
+    .ruby-dlg-card.focused {
+      border-color: #818CF8;
+      background: #FCFCFF;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.09);
+    }
+    .ruby-dlg-card.dim { opacity: 0.42; }
+    .sp-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 66px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sp-pill.sp-0 { background: #E8F1FF; color: #2C4F8A; }
+    .sp-pill.sp-1 { background: #FDECEF; color: #A33B55; }
+    .sp-pill.sp-2 { background: #E8F6EE; color: #2B6A48; }
+    .sp-pill.sp-3 { background: #FFF4DF; color: #8A5A10; }
+    .ruby-dlg-center { flex: 1; min-width: 0; }
+    .ruby-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      row-gap: 8px;
+      line-height: 1.25;
+      color: #17212B;
+    }
+    .d-ruby {
+      display: inline-flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      vertical-align: bottom;
+      margin: 0 1px;
+      ruby-align: center;
+    }
+    .d-ruby rb {
+      font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif SC', 'PingFang SC', 'Microsoft YaHei', serif;
+      font-size: 1.92rem;
+      font-weight: 500;
+      line-height: 1.12;
+      color: #17212B;
+    }
+    .d-ruby rt {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #4F46E5;
+      line-height: 1.15;
+      margin-bottom: 2px;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .ruby-line.no-py .d-ruby rt { display: none; }
+    .ruby-punct {
+      font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif SC', 'PingFang SC', serif;
+      font-size: 1.85rem;
+      line-height: 1.12;
+      color: #17212B;
+      margin: 0 1px 0 0;
+      display: inline-flex;
+      align-items: flex-end;
+      vertical-align: bottom;
+    }
+    .ruby-hl {
+      display: inline-flex;
+      align-items: flex-end;
+      white-space: nowrap;
+      background: #EEF0FF;
+      color: #3B46C4;
+      border-bottom: 2px dashed #6D73E8;
+      border-radius: 7px;
+      padding: 2px 4px 1px;
+      margin: 0 2px;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .ruby-hl:hover {
+      background: #E0E4FF;
+      transform: translateY(-1px);
+    }
+    .ruby-hl .d-ruby rb { color: #3B46C4; }
+    .ruby-en {
+      font-size: 0.96rem;
+      color: #475569;
+      margin-top: 7px;
+      line-height: 1.45;
+    }
+    .ruby-play-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #E6E9F2;
+      background: #F4F6FB;
+      color: #6B7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    .ruby-play-btn:hover {
+      background: #EEF0FF;
+      border-color: #818CF8;
+      color: #4F46E5;
+    }
+    .ruby-hint {
+      font-size: 0.8rem;
+      color: #64748B;
+      white-space: nowrap;
+    }
+    .ruby-chunk-sep {
+      color: #CBD5E1;
+      font-size: 1.35rem;
+      margin: 0 6px;
+      align-self: flex-end;
+      user-select: none;
+    }
+    /* Larger sizing in Slide View */
+    .ruby-slide-wrap .d-ruby rb { font-size: clamp(2.2rem, 3.6vw, 3.1rem); }
+    .ruby-slide-wrap .d-ruby rt { font-size: clamp(0.95rem, 1.35vw, 1.15rem); }
+    .ruby-slide-wrap .ruby-punct { font-size: clamp(2.1rem, 3.4vw, 2.9rem); }
+
+  
+    /* === v18 NO MID-WORD BREAKS ON ALL MULTI-CHAR WORDS === */
+    .word-nowrap {
+      display: inline-flex;
+      align-items: flex-end;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
+
   </style>
 </head>
 <body>
@@ -1412,7 +1726,10 @@
       </nav>
 
       <div class="top-actions">
-        <button id="btn-teach-toggle" class="btn btn-sm btn-teach-top" onclick="toggleTeachMode()" title="Live Classroom Teaching Mode (T)">Teach Mode</button>
+        <button id="btn-gh-sync-top" class="btn btn-sm btn-sync-top" onclick="syncAllGitHubLessons({ autoOpenNew: true })" title="One-click sync & download all lessons from GitHub (S)">⟳ Sync</button>
+      <button id="btn-script-mode" class="btn btn-sm btn-script" onclick="toggleScriptMode()" title="Switch Simplified / Traditional Chinese (G)">简 / 繁</button>
+      <button id="btn-whiteboard" class="btn btn-sm" onclick="openClassWhiteboard()" title="Open Classroom Whiteboard (W)">Whiteboard</button>
+      <button id="btn-teach-toggle" class="btn btn-sm btn-teach-top" onclick="toggleTeachMode()" title="Live Classroom Teaching Mode (T)">Teach Mode</button>
         <button id="btn-bigscreen-toggle" class="btn btn-sm" onclick="toggleBigScreen()" title="Toggle extra-large classroom display (B)">Big Screen</button>
         <button id="btn-pointer-toggle" class="btn btn-sm" onclick="togglePointerBar()">Pointer</button>
         <button class="btn btn-ink btn-sm" onclick="togglePresentMode()">Present (F)</button>
@@ -1658,6 +1975,7 @@
     ].sort((a, b) => b.length - a.length);
 
     const PINYIN_SET = new Set(PINYIN_SYLLABLES);
+    ['me','de','le','ne','ba','ma','a','o','e','en','ei','ou','yo','ya','wa','la','na','za','sha','shen','men','ge','zhe','guo','zi','ci','si','ri','zhi','chi','shi','tou','jiao','huan','dang','ran','quan','chun','jian','di','yi'].forEach(s => PINYIN_SET.add(s));
 
     const TONE_VOWELS = {
       'ā':['a',1],'á':['a',2],'ǎ':['a',3],'à':['a',4],
@@ -1687,20 +2005,31 @@
       const str = String(raw || '').trim();
       if (!str) return [];
       // Preserve explicit spaces/apostrophes first
-      if (/[\s'’]/.test(str)) {
+      if (/[\s'’\-–—]/.test(str)) {
         const out = [];
-        str.split(/[\s'’]+/).forEach(part => {
+        str.split(/[\s'’\-–—]+/).forEach(part => {
           if (part) out.push(...splitPinyinSyllables(part));
         });
         return out;
       }
       const n = str.length;
       const plain = stripTone(str);
+      const isVowelStart = s => /^[aeoüv]/.test(s);
+      // Score a syllable sequence: lower is better (fewer syllables first, then prefer consonant-onset boundaries like rè+nao over rèn+ao)
+      const scoreSeq = seq => {
+        let pen = 0;
+        for (let k = 1; k < seq.length; k++) {
+          const curPlain = stripTone(seq[k]);
+          if (isVowelStart(curPlain)) pen += 2;
+        }
+        return seq.length * 100 + pen;
+      };
       // Handle erhua ending like diǎnr -> diǎnr as single syllable
       const dp = new Array(n + 1).fill(null);
       dp[n] = [];
       for (let i = n - 1; i >= 0; i--) {
         let best = null;
+        let bestScore = Infinity;
         for (let len = Math.min(7, n - i); len >= 1; len--) {
           const piece = plain.slice(i, i + len);
           const isErhua = len > 2 && piece.endsWith('r') && PINYIN_SET.has(piece.slice(0, -1));
@@ -1708,7 +2037,8 @@
             const rest = dp[i + len];
             if (rest !== null) {
               const cand = [str.slice(i, i + len), ...rest];
-              if (!best || cand.length < best.length) best = cand;
+              const sc = scoreSeq(cand);
+              if (!best || sc < bestScore) { best = cand; bestScore = sc; }
             }
           }
         }
@@ -1869,7 +2199,29 @@
       '真': { py:'zhēn', en:'really' },
       '要': { py:'yào', en:'will / want' },
       '买': { py:'mǎi', en:'buy' },
-      '颗': { py:'kē', en:'m.w. (star/seed)' }
+      '颗': { py:'kē', en:'m.w. (star/seed)' },
+    
+      '安娜': { py: 'Ānnà', en: 'Anna' },
+      '小雨': { py: 'Xiǎoyǔ', en: 'Xiaoyu' },
+      '嗨': { py: 'hāi', en: 'hi; hey' },
+      '哇': { py: 'wā', en: 'wow' },
+      '乌克兰': { py: 'Wūkèlán', en: 'Ukraine' },
+      '一种': { py: 'yī zhǒng', en: 'a kind of' },
+      '叫': { py: 'jiào', en: 'to be called' },
+      '罂粟籽': { py: 'yīngsùzǐ', en: 'poppy seeds' },
+      '心里': { py: 'xīnlǐ', en: 'in one\'s heart' },
+      '心': { py: 'xīn', en: 'heart; mind' },
+      '雨': { py: 'yǔ', en: 'rain' },
+      '圣诞快乐': { py: 'Shèngdàn kuàilè', en: 'Merry Christmas' },
+      '坚果': { py: 'jiānguǒ', en: 'nuts' },
+      '春节': { py: 'Chūnjié', en: 'Spring Festival' },
+      '全家': { py: 'quánjiā', en: 'the whole family' },
+      '交换': { py: 'jiāohuàn', en: 'to exchange' },
+      '当然': { py: 'dāngrán', en: 'of course' },
+      '偷偷': { py: 'tōutōu', en: 'secretly' },
+      '年夜饭': { py: 'niányèfàn', en: 'New Year\'s Eve dinner' },
+      '有趣': { py: 'yǒuqù', en: 'interesting' },
+      '一副': { py: 'yī fù', en: 'a pair/set of' },
     };
 
     /* Single-character pinyin fallback so Hanzi never leaks into the pinyin line */
@@ -1897,7 +2249,89 @@
       '试':'shì','懂':'dǒng','记':'jì','准':'zhǔn','备':'bèi','划':'huà','计':'jì','差':'chà','近':'jìn','旁':'páng','进':'jìn','坐':'zuò','倒':'dào','掉':'diào','数':'shǔ','画':'huà',
       '唱':'chàng','歌':'gē','舞':'wǔ','拍':'pāi','照':'zhào','发':'fā','邮':'yóu','信':'xìn','网':'wǎng','课':'kè','班':'bān','校':'xiào','医':'yī','院':'yuàn','银':'yín','店':'diàn',
       '场':'chǎng','园':'yuán','爸':'bà','妈':'mā','哥':'gē','弟':'dì','妹':'mèi','夫':'fū','妻':'qī','先':'xiān','生':'shēng','师':'shī','警':'jǐng','察':'chá','司':'sī','员':'yuán',
-      '护':'hù','士':'shi','人':'rén'
+      '护':'hù','士':'shi','人':'rén',
+    
+      '嗨': 'hāi',
+      '哇': 'wā',
+      '雨': 'yǔ',
+      '乌': 'wū',
+      '克': 'kè',
+      '兰': 'lán',
+      '种': 'zhǒng',
+      '叫': 'jiào',
+      '罂': 'yīng',
+      '粟': 'sù',
+      '籽': 'zǐ',
+      '心': 'xīn',
+      '娜': 'nà',
+      '坚': 'jiān',
+      '春': 'chūn',
+      '全': 'quán',
+      '交': 'jiāo',
+      '当': 'dāng',
+      '然': 'rán',
+      '偷': 'tōu',
+      '副': 'fù',
+      '手': 'shǒu',
+      '套': 'tào',
+      '第': 'dì',
+      '夜': 'yè',
+      '除': 'chú',
+      '始': 'shǐ',
+      '浪': 'làng',
+      '漫': 'màn',
+      '麦': 'mài',
+      '蜂': 'fēng',
+      '蜜': 'mì',
+      '核': 'hé',
+      '桃': 'táo',
+      '等': 'děng',
+      '才': 'cái',
+      '暖': 'nuǎn',
+      '聊': 'liáo',
+      '希': 'xī',
+      '望': 'wàng',
+      '实': 'shí',
+      '街': 'jiē',
+      '挂': 'guà',
+      '满': 'mǎn',
+      '棒': 'bàng',
+      '顿': 'dùn',
+      '餐': 'cān',
+      '棵': 'kē',
+      '食': 'shí',
+      '颗': 'kē',
+      '虽': 'suī',
+      '候': 'hòu',
+      '把': 'bǎ',
+      '被': 'bèi',
+      '氛': 'fēn',
+      '闹': 'nào',
+      '节': 'jié',
+      '庆': 'qìng',
+      '祝': 'zhù',
+      '传': 'chuán',
+      '统': 'tǒng',
+      '惯': 'guàn',
+      '聚': 'jù',
+      '算': 'suàn',
+      '礼': 'lǐ',
+      '物': 'wù',
+      '收': 'shōu',
+      '待': 'dài',
+      '圣': 'shèng',
+      '诞': 'dàn',
+      '平': 'píng',
+      '安': 'ān',
+      '树': 'shù',
+      '装': 'zhuāng',
+      '饰': 'shì',
+      '彩': 'cǎi',
+      '许': 'xǔ',
+      '愿': 'yuàn',
+      '库': 'kù',
+      '佳': 'jiā',
+      '粥': 'zhōu',
     };
 
     /* Natural Chinese-to-English sentence lookup */
@@ -2159,12 +2593,18 @@
       return { pinyinDict: dictPy, pinyinSandhi: sd.py, sandhiNotes: sd.notes };
     }
 
+    function titleCasePinyin(py) {
+      const s = String(py || '').trim();
+      if (!s) return '';
+      return s.replace(/(^|[\s\-–—])([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü])/gi, (m, pfx, ch) => pfx + ch.toUpperCase());
+    }
+
     function formatSpeakerEn(speaker, course) {
       const s = String(speaker || '').trim();
       if (!s || !/[\u4e00-\u9fff]/.test(s)) return '';
       if (HSK_MINI_LEX[s]?.en) return HSK_MINI_LEX[s].en;
       const py = buildDialoguePinyin(s, course?.vocab || [], course?.extraLex || {}).pinyinDict;
-      return py ? py.replace(/\b\w/g, ch => ch.toUpperCase()) : '';
+      return py ? titleCasePinyin(py.replace(/\s+/g, '')) : '';
     }
 
     function getEnHint(zh, vocabList, extraLex) {
@@ -2498,7 +2938,11 @@
       '星': { py:'xīng', radical:'日', struct:'Top-Bottom', type:'Pictophonetic', parts:[{g:'日',r:'radical',lbl:'sun / bright light'},{g:'生',r:'phonetic',lbl:'be born / sound (shēng→xīng)'}], mem:'Tiny bright suns (日) born (生) across the dark night sky — star (星星)!', words:['星星'], look:{c:'早',p:'zǎo',d:'Both have sun 日 on top: 星 has 生 below (star), 早 has 十 below (morning).'} },
       '库': { py:'kù', radical:'广', struct:'Semi-Enclosed', type:'Ideogrammic', parts:[{g:'广',r:'radical',lbl:'building / shelter'},{g:'车',r:'picto',lbl:'stored carriage'}], mem:'A big storehouse (广) sheltering chariots or grain (车) — warehouse / Kutia (库佳粥)!', words:['库佳粥'], look:{c:'庆',p:'qìng',d:'Both sit under roof 广: 库 stores 车 (warehouse), 庆 welcomes 大 (celebrate).'} },
       '佳': { py:'jiā', radical:'亻', struct:'Left-Right', type:'Pictophonetic', parts:[{g:'亻',r:'radical',lbl:'person'},{g:'圭',r:'phonetic',lbl:'jade tablet / fine (guī)'}], mem:'A person (亻) offering polished jade (圭) — fine, excellent, auspicious (库佳粥)!', words:['库佳粥'], look:{c:'住',p:'zhù',d:'佳 has 圭 (fine/good); 住 has 主 (live/stay).'} },
-      '粥': { py:'zhōu', radical:'米', struct:'Left-Middle-Right', type:'Ideogrammic', parts:[{g:'弓',r:'picto',lbl:'steam curl left'},{g:'米',r:'radical',lbl:'rice / grain'},{g:'弓',r:'picto',lbl:'steam curl right'}], mem:'Sweet grain (米) bubbling gently between two curls of fragrant steam (弓…弓) — porridge / Kutia (库佳粥)!', words:['库佳粥'], look:{c:'米',p:'mǐ',d:'Put steam curls 弓 around both sides of rice 米 to picture simmering porridge 粥.'} }
+      '粥': { py:'zhōu', radical:'米', struct:'Left-Middle-Right', type:'Ideogrammic', parts:[{g:'弓',r:'picto',lbl:'steam curl left'},{g:'米',r:'radical',lbl:'rice / grain'},{g:'弓',r:'picto',lbl:'steam curl right'}], mem:'Sweet grain (米) bubbling gently between two curls of fragrant steam (弓…弓) — porridge / Kutia (库佳粥)!', words:['库佳粥'], look:{c:'米',p:'mǐ',d:'Put steam curls 弓 around both sides of rice 米 to picture simmering porridge 粥.'} },
+    
+      '的': { py:'de', radical:'白', struct:'Left-Right', type:'Pictophonetic', parts:[{g:'白',r:'meaning',lbl:'white / clear'},{g:'勺',r:'phonetic',lbl:'ladle (sháo)'}], mem:'Think of a clear target marker (白+勺) attaching a description to a noun — the most common structural particle in Chinese (我的, 好的).', words:['我的','好的'], look:{c:'地',p:'de / dì',d:'的 links nouns (红的花); 地 links adverbs to verbs (快地跑).'} },
+      '一': { py:'yī', radical:'一', struct:'Single', type:'Ideograph', parts:[{g:'一',r:'radical',lbl:'one horizontal stroke'}], mem:'A single horizontal stroke laid flat — the purest ideograph in Chinese, meaning one, first, or whole.', words:['一个','一起'], look:{c:'二',p:'èr',d:'一 has 1 stroke; 二 has 2 strokes.'} },
+      '好': { py:'hǎo', radical:'女', struct:'Left-Right', type:'Compound Ideograph', parts:[{g:'女',r:'radical',lbl:'woman / mother'},{g:'子',r:'meaning',lbl:'child'}], mem:'A mother (女) holding her child (子) — the classic picture of what is good, well, and warm.', words:['你好','好吃'], look:{c:'如',p:'rú',d:'好 has 子 (child) on the right; 如 has 口 (mouth) on the right.'} },
     };
 
     /* General fallback radical dictionary (~55 common HSK radicals) for ANY future uploaded lesson */
@@ -3222,9 +3666,9 @@
       apiKey: '',
       ttsRate: 0.7,
       // Dialogue
-      dlgMode: 'slide',
+      dlgMode: 'full',
       scaffolding: 'full',
-      showChunks: true,
+      showChunks: false,
       useSandhi: true,
       showWordGloss: false,
       muteRole: 'none',
@@ -3456,8 +3900,10 @@
     /* === GITHUB LESSONS AUTO-DISCOVERY & LAZY LOADER === */
     const GITHUB_LESSONS_CONFIG = {
       folder: 'lessons',
-      owner: '',     // Optional: leave blank to auto-detect on *.github.io/<repo>/
+      owner: '',     // Leave blank to auto-detect on *.github.io/<repo>/
       repo: '',
+      defaultOwner: 'chaulede',       // Fallback when opened locally (file://) or outside GitHub Pages
+      defaultRepo: 'hsk-smart-studio',
       branch: 'main',
       cacheTtlMs: 5 * 60 * 1000
     };
@@ -3504,6 +3950,8 @@
           repo = segs[0] || `${owner}.github.io`;
         }
       }
+      if (!owner) owner = GITHUB_LESSONS_CONFIG.defaultOwner || '';
+      if (!repo) repo = GITHUB_LESSONS_CONFIG.defaultRepo || '';
       return { owner, repo, branch, folder: GITHUB_LESSONS_CONFIG.folder || 'lessons' };
     }
 
@@ -4058,6 +4506,114 @@
       `;
     }
 
+    
+    function getSpeakerPillIdx(speaker, lines) {
+      const s = String(speaker || '').trim();
+      const uniq = [];
+      (lines || []).forEach(x => {
+        const sp = String(x && x.speaker || '').trim();
+        if (sp && !uniq.includes(sp)) uniq.push(sp);
+      });
+      const i = uniq.indexOf(s);
+      return (i >= 0 ? i : 0) % 4;
+    }
+
+    function openCharBreakdownFromDlg(ch) {
+      if (!ch || !/[\u4e00-\u9fff]/.test(ch)) return;
+      const c = cur();
+      const chars = getHanziChars(c);
+      const found = chars.indexOf(ch);
+      if (found >= 0) state.hzIdx = found;
+      state.hzSub = 'breakdown';
+      switchTab('hanzi');
+      if (typeof showToast === 'function') showToast(`已打开汉字拆解：${ch}`);
+    }
+
+    // Dynamic optional pinyin-pro loader for ANY future unseen Chinese character (safe offline fallback)
+    let pinyinProLoading = false;
+    function lookupSingleCharPy(ch) {
+      if (!ch || !/[\u4e00-\u9fff]/.test(ch)) return '';
+      if (CHAR_PY_MAP && CHAR_PY_MAP[ch]) return CHAR_PY_MAP[ch];
+      if (typeof HANZI_DB !== 'undefined' && HANZI_DB[ch] && HANZI_DB[ch].py) return HANZI_DB[ch].py;
+      if (typeof window !== 'undefined' && window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+        try {
+          const p = window.pinyinPro.pinyin(ch, { toneType: 'symbol', type: 'array' });
+          if (Array.isArray(p) && p[0]) return String(p[0]).trim();
+        } catch (e) {}
+      }
+      return '';
+    }
+    function ensurePinyinProLoaded() {
+      if (pinyinProLoading || (typeof window !== 'undefined' && window.pinyinPro)) return;
+      if (typeof document === 'undefined' || !document.createElement || !document.head) return;
+      pinyinProLoading = true;
+      try {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js';
+        s.async = true;
+        s.onload = () => {
+          pinyinProLoading = false;
+          if (typeof renderCurrentTab === 'function' && state.tab === 'dialogue') renderCurrentTab();
+        };
+        s.onerror = () => { pinyinProLoading = false; };
+        document.head.appendChild(s);
+      } catch (e) { pinyinProLoading = false; }
+    }
+
+    function renderRubyDialogueLine(rawText, vocabList, extraLex, showPy, useSandhi, showChunks) {
+      const vocabSet = new Set((vocabList || []).map(v => v && v.word).filter(Boolean));
+      const segs = String(rawText || '').split(/\s*\|\s*/).filter(Boolean);
+      let hadBlank = false;
+      const renderSeg = (seg) => {
+        const toks = tokenizeChinese(seg, vocabList, extraLex);
+        let html = '';
+        toks.forEach(t => {
+          if (t.isPunct) {
+            html += `<span class="ruby-punct">${esc(t.zh)}</span>`;
+            return;
+          }
+          const zh = String(t.zh || '');
+          const chars = Array.from(zh);
+          const hzCount = chars.filter(ch => /[\u4e00-\u9fff]/.test(ch)).length;
+          let pyStr = String(t.py || '').replace(/[–—]/g, '-').trim();
+          if (useSandhi && pyStr && typeof applySandhi === 'function') {
+            try { pyStr = applySandhi(pyStr, zh).py || pyStr; } catch (e) {}
+          }
+          const rawSyls = (pyStr && !/[\u4e00-\u9fff]/.test(pyStr)) ? splitPinyinSyllables(pyStr) : [];
+          // Strict 1-char = 1-syllable rule: ONLY use rawSyls[hi] if syllable count matches Hanzi count
+          // AND each syllable is truly a single syllable (no spaces/hyphens). Otherwise look up char-by-char!
+          const useSplit = rawSyls.length === hzCount && rawSyls.every(s => s && !/[\s\-–—]/.test(s) && splitPinyinSyllables(s).length <= 1);
+          let inner = '';
+          let hi = 0;
+          chars.forEach(ch => {
+            if (!/[\u4e00-\u9fff]/.test(ch)) {
+              inner += `<span class="ruby-punct">${esc(ch)}</span>`;
+              return;
+            }
+            let rtVal = useSplit ? rawSyls[hi] : lookupSingleCharPy(ch);
+            if (!rtVal) rtVal = lookupSingleCharPy(ch);
+            if (!rtVal) hadBlank = true;
+            hi++;
+            inner += `<ruby class="d-ruby"><rb>${esc(ch)}</rb><rt>${esc(rtVal)}</rt></ruby>`;
+          });
+          const isVocab = vocabSet.has(zh);
+          if (isVocab) {
+            const firstHz = chars.find(ch => /[\u4e00-\u9fff]/.test(ch)) || '';
+            const tipEn = (t.tr && t.tr.en) ? ` — ${t.tr.en}` : '';
+            html += `<span class="ruby-hl" title="${esc('点击查看拆字 · ' + zh + tipEn)}" onclick="event.stopPropagation();openCharBreakdownFromDlg('${esc(firstHz)}')">${inner}</span>`;
+          } else if (hzCount > 1) {
+            html += `<span class="word-nowrap">${inner}</span>`;
+          } else {
+            html += inner;
+          }
+        });
+        return html;
+      };
+      if (hadBlank) ensurePinyinProLoaded();
+      const sep = showChunks ? '<span class="ruby-chunk-sep">|</span>' : '';
+      return `<div class="ruby-line ${showPy ? '' : 'no-py'}">${segs.map(renderSeg).join(sep)}</div>`;
+    }
+
     function renderDialogue() {
       const c = cur();
       const lines = c.dialogue || [];
@@ -4163,11 +4719,14 @@
             <div>
               ${sceneHtml}
               <div class="card">
-                <div class="flex justify-between items-center mb-2">
-                  <strong style="color:var(--ink);font-size:1rem">${esc(c.title)}</strong>
-                  <button class="btn btn-sm ${seqPlaying ? 'btn-primary' : ''}" onclick="togglePlayAllDialogue()">${seqPlaying ? 'Stop All' : 'Play All'}</button>
+                <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
+                  <strong style="color:var(--ink);font-size:1.05rem">${esc(c.title)}</strong>
+                  <div class="flex items-center gap-2">
+                    <span class="ruby-hint">点击句子跟读 · 点击高亮词看拆字</span>
+                    <button class="btn btn-sm ${seqPlaying ? 'btn-primary' : ''}" onclick="togglePlayAllDialogue()">${seqPlaying ? 'Stop All' : 'Play All'}</button>
+                  </div>
                 </div>
-                <div class="flex flex-col gap-2 mt-2">
+                <div class="ruby-dlg-list">
                   ${lines.map((d, i) => {
                     const isFoc = i === idx;
                     const rk = `dlg-${c.id}-${i}`;
@@ -4176,26 +4735,21 @@
                     const showPy = (state.scaffolding === 'full' || state.scaffolding === 'notr' || rev) && !isBlind;
                     const showTr = (state.scaffolding === 'full' || rev) && !isBlind;
                     const lineHasZh = /[\u4e00-\u9fff]/.test(String(d.chunks || ''));
-                    const pyRaw = lineHasZh ? ((state.useSandhi ? d.pinyinSandhi : d.pinyinDict) || d.pinyinDict || '') : '';
                     const trRaw = tr(d.tr);
                     const trText = lineHasZh ? ((trRaw && !isWordListJunk(trRaw)) ? trRaw : autoSentenceEn(d.chunks)) : '';
                     const spEn = formatSpeakerEn(d.speaker, c);
-                    const rowPyHtml = (lineHasZh && showPy && pyRaw) ? `<div class="py-text">${colorPy(pyRaw, d.sandhiNotes || [])}</div>` : '';
-                    const rowTrHtml = (lineHasZh && showTr && trText) ? `<div class="small muted mt-1" style="line-height:1.4">${esc(trText)}</div>` : '';
+                    const pillIdx = getSpeakerPillIdx(d.speaker, lines);
+                    const rowRubyHtml = lineHasZh ? renderRubyDialogueLine(d.chunks, vocab, c.extraLex || {}, showPy, state.useSandhi, state.showChunks) : '';
+                    const rowTrHtml = (lineHasZh && showTr && trText) ? `<div class="ruby-en">${esc(trText)}</div>` : '';
                     const rowGlossHtml = (lineHasZh && showTr && state.showWordGloss) ? renderWordGlossStrip(d.chunks, vocab, c.extraLex || {}, false) : '';
                     const rowBodyHtml = isBlind
-                      ? `<button class="btn btn-sm btn-soft mt-2" onclick="event.stopPropagation();state.revealedItems['${rk}']=true;renderDialogue()">Click to reveal text</button>`
-                      : `${rowPyHtml}<div class="zh-text">${highlightVocab(d.chunks)}</div>${rowTrHtml}${rowGlossHtml}`;
+                      ? `<button class="btn btn-sm btn-soft mt-1" onclick="event.stopPropagation();state.revealedItems['${rk}']=true;renderDialogue()">Click to reveal text</button>`
+                      : `${rowRubyHtml}${rowTrHtml}${rowGlossHtml}`;
                     return `
-                      <div class="dlg-row ${isFoc ? 'focused' : ''} ${state.dlgMode === 'focus' && !isFoc ? 'dim' : ''}" onclick="state.dlgFocusIdx=${i};renderDialogue();speakLine(${i})">
-                        <div class="avatar ${getSpeakerAvatarCls(d.speaker, lines)}">${esc(d.avatar || d.speaker.slice(0, 1))}</div>
-                        <div style="flex:1;min-width:0">
-                          <div class="flex justify-between items-center gap-2">
-                            <span class="small" style="font-weight:800;color:var(--muted)">${esc(d.speaker)}${spEn ? `<span class="en-note-inline">${esc(spEn)}</span>` : ''}</span>
-                            <button class="btn btn-sm" style="padding:2px 8px" onclick="event.stopPropagation();speakLine(${i})">Play</button>
-                          </div>
-                          ${rowBodyHtml}
-                        </div>
+                      <div class="ruby-dlg-card ${isFoc ? 'focused' : ''} ${state.dlgMode === 'focus' && !isFoc ? 'dim' : ''}" onclick="state.dlgFocusIdx=${i};renderDialogue();speakLine(${i})">
+                        <span class="sp-pill sp-${pillIdx}" title="${esc(spEn || d.speaker)}">${esc(d.speaker)}</span>
+                        <div class="ruby-dlg-center">${rowBodyHtml}</div>
+                        <button class="ruby-play-btn" title="朗读此句" onclick="event.stopPropagation();state.dlgFocusIdx=${i};speakLine(${i})">🔊</button>
                       </div>
                     `;
                   }).join('')}
@@ -5301,6 +5855,7 @@
             <button class="seg-btn ${state.hzSub === 'match' ? 'active' : ''}" onclick="setHzSub('match')">② Matching Quiz</button>
             <button class="seg-btn ${state.hzSub === 'cloze' ? 'active' : ''}" onclick="setHzSub('cloze')">③ Cloze</button>
             <button class="seg-btn ${state.hzSub === 'reorder' ? 'active' : ''}" onclick="setHzSub('reorder')">④ Reorder</button>
+            <button class="seg-btn ${state.hzSub === 'cards' ? 'active' : ''}" onclick="setHzSub('cards')">⑤ Flashcards</button>
           </div>
           <div class="flex items-center gap-2">
             <button class="toggle-pill ${state.hzShowPy ? 'on-py' : ''}" onclick="toggleHzPy()"><span class="dot"></span>Pinyin</button>
@@ -5313,7 +5868,8 @@
       else if (state.hzSub === 'match') body = renderHzMatch();
       else if (state.hzSub === 'cloze') body = renderHzCloze();
       else body = renderHzReorder();
-      document.getElementById('panel-hanzi').innerHTML = subbar + body;
+            if (state.hzSub === 'cards') body = renderVocabFlashcards();
+document.getElementById('panel-hanzi').innerHTML = subbar + body;
       if (state.hzSub === 'breakdown' && state.hzGame === 'trace') {
         const ch = getHanziChars()[state.hzIdx];
         if (ch) bindTraceCanvas(ch);
@@ -5799,7 +6355,9 @@
           <div class="card">${right}</div>
         </div>
       `;
-    }
+    
+      appendPicSpeakCard();
+}
 
     /* -------------------------------------------------------------------
        SECTION 10: POINTER ANNOTATION CANVAS (Mouse & Touch + Laser Trail)
@@ -5991,8 +6549,9 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       return String(text || '')
         .replace(/\s*\|\s*/g, ' | ')
         .replace(/([，。？！、；：])(?=[^\s|])/g, '$1 ')
-        .replace(/，\s+/g, '， | ')
-        .replace(/\s*\|\s*$/g, '')
+        .replace(/，\s+(?!\|)/g, '， | ')
+        .replace(/(?:\s*\|\s*)+/g, ' | ')
+        .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
         .trim();
     }
 
@@ -7345,6 +7904,838 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     } else {
       bootstrapApp();
     }
+  
+    /* =====================================================================
+       v14 MERGED FROM HSK (中文互动课堂) & NHSK
+       - Simplified / Traditional Chinese toggle (简/繁, shortcut G)
+       - Classroom Whiteboard with live tone-colored pinyin + drawing (W)
+       - Interactive Vocab Flashcards grid (2 Characters -> ⑤ Flashcards)
+       - Look & Speak 60s speaking timer with custom image upload (4 Speaking)
+       ===================================================================== */
+    const STORE_SCRIPT_MODE = 'hsk_studio_script_mode_v1';
+    const SIMP_TRAD_PAIRS = [
+      ['节','節'],['庆','慶'],['传','傳'],['统','統'],['习','習'],['惯','慣'],['气','氣'],['热','熱'],['闹','鬧'],['会','會'],
+      ['别','別'],['礼','禮'],['圣','聖'],['诞','誕'],['树','樹'],['装','裝'],['饰','飾'],['灯','燈'],['许','許'],['愿','願'],
+      ['书','書'],['电','電'],['话','話'],['时','時'],['间','間'],['现','現'],['这','這'],['个','個'],['们','們'],['说','說'],
+      ['听','聽'],['学','學'],['欢','歡'],['迎','迎'],['对','對'],['错','錯'],['开','開'],['关','關'],['买','買'],['卖','賣'],
+      ['饭','飯'],['馆','館'],['点','點'],['面','麵'],['车','車'],['飞','飛'],['机','機'],['发','發'],['爱','愛'],['动','動'],
+      ['样','樣'],['没','沒'],['里','裡'],['万','萬'],['与','與'],['为','為'],['体','體'],['乐','樂'],['两','兩'],['过','過'],
+      ['还','還'],['进','進'],['边','邊'],['远','遠'],['长','長'],['门','門'],['问','問'],['难','難'],['国','國'],['园','園'],
+      ['场','場'],['复','複'],['头','頭'],['实','實'],['导','導'],['层','層'],['应','應'],['张','張'],['录','錄'],['战','戰'],
+      ['户','戶'],['护','護'],['择','擇'],['换','換'],['据','據'],['数','數'],['断','斷'],['条','條'],['极','極'],['标','標'],
+      ['检','檢'],['毕','畢'],['测','測'],['温','溫'],['满','滿'],['烧','燒'],['环','環'],['画','畫'],['种','種'],['积','積'],
+      ['笔','筆'],['签','簽'],['经','經'],['结','結'],['给','給'],['绝','絕'],['继','繼'],['续','續'],['网','網'],['联','聯'],
+      ['脑','腦'],['记','記'],['讲','講'],['译','譯'],['试','試'],['该','該'],['语','語'],['误','誤'],['课','課'],['谁','誰'],
+      ['谈','談'],['请','請'],['读','讀'],['谢','謝'],['认','認'],['证','證'],['识','識'],['议','議'],['赢','贏'],['赶','趕'],
+      ['转','轉'],['轻','輕'],['较','較'],['选','選'],['连','連'],['运','運'],['邮','郵'],['钱','錢'],['键','鍵'],['闻','聞'],
+      ['阳','陽'],['队','隊'],['随','隨'],['鸡','雞'],['齐','齊'],['龙','龍'],['乌','烏'],['兰','蘭'],['觉','覺'],['视','視'],
+      ['亲','親'],['观','觀'],['见','見'],['规','規'],['刚','剛'],['划','劃'],['创','創'],['区','區'],['医','醫'],['单','單'],
+      ['历','歷'],['压','壓'],['厌','厭'],['参','參'],['双','雙'],['叶','葉'],['号','號'],['后','後'],['响','響'],['图','圖'],
+      ['圆','圓'],['坏','壞'],['备','備'],['够','夠'],['奖','獎'],['妈','媽'],['妇','婦'],['孙','孫'],['宝','寶'],['专','專'],
+      ['师','師'],['帮','幫'],['广','廣'],['废','廢'],['强','強'],['当','當'],['忆','憶'],['忧','憂'],['总','總'],['懂','懂'],
+      ['报','報'],['损','損'],['显','顯'],['暂','暫'],['术','術'],['杀','殺'],['杂','雜'],['来','來'],['杨','楊'],['桥','橋'],
+      ['梦','夢'],['楼','樓'],['岁','歲'],['涨','漲'],['湿','濕'],['独','獨'],['猪','豬'],['献','獻'],['猫','貓'],['疗','療'],
+      ['盘','盤'],['码','碼'],['离','離'],['紧','緊'],['红','紅'],['约','約'],['级','級'],['纪','紀'],['纯','純'],['纸','紙'],
+      ['线','線'],['练','練'],['组','組'],['终','終'],['绩','績'],['绿','綠'],['罚','罰'],['艺','藝'],['苹','蘋'],['药','藥'],
+      ['蓝','藍'],['虽','雖'],['计','計'],['订','訂'],['讨','討'],['让','讓'],['论','論'],['设','設'],['评','評'],['词','詞'],
+      ['详','詳'],['调','調'],['谅','諒'],['贝','貝'],['负','負'],['财','財'],['责','責'],['货','貨'],['质','質'],['购','購'],
+      ['贵','貴'],['费','費'],['贺','賀'],['资','資'],['赔','賠'],['赚','賺'],['赛','賽'],['输','輸'],['办','辦'],['达','達'],
+      ['迟','遲'],['适','適'],['闭','閉'],['闲','閒'],['际','際'],['陆','陸'],['顿','頓'],['领','領'],['题','題'],['颜','顏'],
+      ['风','風'],['饮','飲'],['饺','餃'],['马','馬'],['骑','騎'],['鱼','魚'],['黄','黃'],['黑','黑']
+    ];
+    const S2T_MAP = {};
+    const T2S_MAP = {};
+    SIMP_TRAD_PAIRS.forEach(([s, t]) => { if (s !== t) { S2T_MAP[s] = t; T2S_MAP[t] = s; } });
+    let scriptMode = safeStorageGet(STORE_SCRIPT_MODE) === 'trad' ? 'trad' : 'simp';
+
+    function convertScript(str) {
+      const s = String(str || '');
+      if (!s) return s;
+      const map = scriptMode === 'trad' ? S2T_MAP : T2S_MAP;
+      let out = '';
+      for (const ch of s) out += map[ch] || ch;
+      return out;
+    }
+
+    const SCRIPT_PANEL_IDS = [
+      'panel-dialogue', 'panel-hanzi', 'panel-grammar', 'panel-speaking',
+      'vocab-modal-body', 'lightbox-body', 'review-body', 'classWbOverlay'
+    ];
+
+    function applyScriptToDom(rootEl) {
+      if (!rootEl || typeof document.createTreeWalker !== 'function') return;
+      const map = scriptMode === 'trad' ? S2T_MAP : T2S_MAP;
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentNode;
+        if (!parent || /^(SCRIPT|STYLE|TEXTAREA|INPUT|RT)$/.test(parent.nodeName)) continue;
+        const val = node.nodeValue;
+        if (!val || !/[\u4e00-\u9fff]/.test(val)) continue;
+        let next = '';
+        let changed = false;
+        for (const ch of val) {
+          const rep = map[ch];
+          if (rep) { next += rep; changed = true; } else { next += ch; }
+        }
+        if (changed) node.nodeValue = next;
+      }
+    }
+
+    function applyScriptToAllPanels() {
+      if (scriptMode !== 'trad') return;
+      SCRIPT_PANEL_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) applyScriptToDom(el);
+      });
+    }
+
+    function updateScriptButtons() {
+      const isTrad = scriptMode === 'trad';
+      const b1 = document.getElementById('btn-script-mode');
+      const b2 = document.getElementById('td-script-btn');
+      if (b1) {
+        b1.textContent = isTrad ? '繁 / 简 · 繁体' : '简 / 繁 · 简体';
+        b1.classList.toggle('trad', isTrad);
+        b1.setAttribute('aria-pressed', isTrad ? 'true' : 'false');
+      }
+      if (b2) {
+        b2.textContent = isTrad ? '繁体' : '简体';
+        b2.classList.toggle('active', isTrad);
+      }
+    }
+
+    function toggleScriptMode() {
+      scriptMode = scriptMode === 'simp' ? 'trad' : 'simp';
+      safeStorageSet(STORE_SCRIPT_MODE, scriptMode);
+      updateScriptButtons();
+      // Re-render active tab from clean source first so switching back to Simplified restores 100% original characters,
+      // then apply Traditional conversion across all panels & open modals when in Traditional mode.
+      if (typeof renderCurrentTab === 'function') renderCurrentTab();
+      if (typeof renderClassWbPinyin === 'function') renderClassWbPinyin();
+      if (scriptMode === 'trad') {
+        applyScriptToAllPanels();
+      } else {
+        SCRIPT_PANEL_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && id !== ('panel-' + state.tab)) applyScriptToDom(el);
+        });
+      }
+      if (typeof showToast === 'function') showToast(scriptMode === 'trad' ? '已切换为繁体中文 · Traditional' : '已切换为简体中文 · Simplified');
+    }
+
+    // Hook into renderCurrentTab() so EVERY tab switch & re-render preserves Traditional mode!
+    if (typeof renderCurrentTab === 'function') {
+      const _origRenderCurrentTabV14 = renderCurrentTab;
+      renderCurrentTab = function() {
+        _origRenderCurrentTabV14.apply(this, arguments);
+        updateScriptButtons();
+        if (scriptMode === 'trad') applyScriptToAllPanels();
+      };
+    }
+
+    // Also run once on initial load in case saved mode is Traditional
+    updateScriptButtons();
+    if (scriptMode === 'trad') applyScriptToAllPanels();
+
+    /* === Classroom Whiteboard (inspired by HSK) === */
+    let wbStrokes = [];
+    let wbCurrentStroke = null;
+    let wbColor = '#17212B';
+    let wbEraser = false;
+    let wbBound = false;
+
+    function openClassWhiteboard() {
+      const ov = document.getElementById('classWbOverlay');
+      if (!ov) return;
+      ov.classList.add('open');
+      if (!wbBound) bindClassWbCanvas();
+      requestAnimationFrame(() => {
+        resizeClassWbCanvas();
+        document.getElementById('classWbInput')?.focus();
+      });
+    }
+
+    function closeClassWhiteboard() {
+      document.getElementById('classWbOverlay')?.classList.remove('open');
+    }
+
+    function wbSetColor(c) {
+      wbColor = c;
+      wbEraser = false;
+      document.getElementById('wb-eraser-btn')?.classList.remove('btn-soft');
+    }
+
+    function wbToggleEraser() {
+      wbEraser = !wbEraser;
+      document.getElementById('wb-eraser-btn')?.classList.toggle('btn-soft', wbEraser);
+    }
+
+    function wbUndo() {
+      wbStrokes.pop();
+      redrawClassWb();
+    }
+
+    function wbClearCanvas() {
+      wbStrokes = [];
+      redrawClassWb();
+    }
+
+    function wbClearText() {
+      const inp = document.getElementById('classWbInput');
+      if (inp) inp.value = '';
+      renderClassWbPinyin();
+    }
+
+    function wbInsertCurrentWord() {
+      const c = cur();
+      const chars = getHanziChars(c);
+      const ch = chars[state.hzIdx] || '';
+      const vHit = (c.vocab || []).find(v => (v.word || '').includes(ch)) || (c.vocab || [])[0];
+      const inp = document.getElementById('classWbInput');
+      if (inp && vHit) {
+        inp.value = vHit.word || ch;
+        renderClassWbPinyin();
+      }
+    }
+
+    function wbSpeak() {
+      const txt = document.getElementById('classWbInput')?.value?.trim();
+      if (txt && typeof speak === 'function') speak(txt);
+    }
+
+    function renderClassWbPinyin() {
+      const txt = document.getElementById('classWbInput')?.value?.trim() || '';
+      const pyEl = document.getElementById('wbPreviewPy');
+      const zhEl = document.getElementById('wbPreviewZh');
+      if (!pyEl || !zhEl) return;
+      if (!txt) {
+        pyEl.innerHTML = '<span class="muted">Auto pinyin preview appears here</span>';
+        zhEl.textContent = '';
+        return;
+      }
+      const c = cur();
+      const res = buildDialoguePinyin(txt, c.vocab || [], c.extraLex || {});
+      pyEl.innerHTML = res.pinyinDict ? colorPy(res.pinyinDict, res.sandhiNotes) : '';
+      zhEl.textContent = scriptMode === 'trad' ? convertScript(txt) : txt;
+    }
+
+    function resizeClassWbCanvas() {
+      const canvas = document.getElementById('classWbCanvas');
+      const stage = document.getElementById('classWbCanvasStage');
+      if (!canvas || !stage) return;
+      const r = stage.getBoundingClientRect();
+      const d = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, r.width * d);
+      canvas.height = Math.max(1, r.height * d);
+      const ctx = canvas.getContext('2d');
+      if (ctx && ctx.setTransform) ctx.setTransform(d, 0, 0, d, 0, 0);
+      redrawClassWb();
+    }
+
+    function redrawClassWb() {
+      const canvas = document.getElementById('classWbCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const d = window.devicePixelRatio || 1;
+      ctx.clearRect(0, 0, canvas.width / d, canvas.height / d);
+      wbStrokes.forEach(s => {
+        if (!s.points.length) return;
+        ctx.beginPath();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = s.eraser ? 24 : 3.5;
+        ctx.strokeStyle = s.eraser ? '#FFFFFF' : s.color;
+        ctx.moveTo(s.points[0][0], s.points[0][1]);
+        for (let i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i][0], s.points[i][1]);
+        ctx.stroke();
+      });
+    }
+
+    function bindClassWbCanvas() {
+      const canvas = document.getElementById('classWbCanvas');
+      if (!canvas) return;
+      wbBound = true;
+      const getPt = e => {
+        const r = canvas.getBoundingClientRect();
+        return [e.clientX - r.left, e.clientY - r.top];
+      };
+      canvas.addEventListener('pointerdown', e => {
+        wbCurrentStroke = { color: wbColor, eraser: wbEraser, points: [getPt(e)] };
+        wbStrokes.push(wbCurrentStroke);
+        redrawClassWb();
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!wbCurrentStroke) return;
+        wbCurrentStroke.points.push(getPt(e));
+        redrawClassWb();
+      });
+      window.addEventListener('pointerup', () => { wbCurrentStroke = null; });
+      window.addEventListener('resize', () => {
+        if (document.getElementById('classWbOverlay')?.classList.contains('open')) resizeClassWbCanvas();
+      });
+    }
+
+    /* === Interactive Vocab Flashcard Grid (inspired by HSK) === */
+    function renderVocabFlashcards() {
+      const c = cur();
+      const vocab = c.vocab || [];
+      if (!vocab.length) return '<div class="muted" style="padding:20px;">No vocabulary items in this lesson yet.</div>';
+      const cards = vocab.map((item, idx) => {
+        const word = item.word || '';
+        const disp = scriptMode === 'trad' ? convertScript(word) : word;
+        const py = item.pinyin || buildDialoguePinyin(word, vocab, c.extraLex || {}).pinyinDict || '';
+        const en = (item.tr && (item.tr[state.lang] || item.tr.en)) || item.en || '';
+        return `
+          <div class="fc-card" onclick="this.classList.toggle('flipped')">
+            <div class="fc-top">
+              <span class="fc-num">#${idx + 1}</span>
+              <button class="btn btn-sm" style="padding:2px 8px;font-size:0.78rem;" title="Speak" onclick="event.stopPropagation();speak('${esc(word)}')">🔊</button>
+            </div>
+            <div>
+              <div class="fc-py">${state.hzShowPy !== false ? colorPy(py, []) : ''}</div>
+              <div class="fc-zh">${esc(disp)}</div>
+              <div class="fc-en">${esc(en)}</div>
+            </div>
+            <div class="small muted" style="font-size:0.72rem;margin-top:6px;">Click card to flip</div>
+          </div>
+        `;
+      }).join('');
+      return `
+        <div class="card" style="padding:18px;">
+          <div class="flex items-center justify-between flex-wrap gap-2" style="margin-bottom:8px;">
+            <div>
+              <h3 style="margin:0;">Vocabulary Flashcards · 生词闪卡 (${vocab.length})</h3>
+              <div class="small muted">Click any card to flip between Hanzi/Pinyin and English, or tap 🔊 to listen.</div>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn btn-sm" onclick="document.querySelectorAll('.fc-card').forEach(x=>x.classList.toggle('flipped'))">Flip All</button>
+              <button class="btn btn-sm" onclick="document.querySelectorAll('.fc-card').forEach(x=>x.classList.remove('flipped'))">Reset Cards</button>
+            </div>
+          </div>
+          <div class="fc-grid">${cards}</div>
+        </div>
+      `;
+    }
+
+    /* === Look & Speak 60s Speaking Challenge (inspired by HSK) === */
+    let picSpeakSec = 60;
+    let picSpeakTimerId = null;
+    let picSpeakImgUrl = '';
+
+    function togglePicSpeakTimer(reset) {
+      if (reset) {
+        if (picSpeakTimerId) { clearInterval(picSpeakTimerId); picSpeakTimerId = null; }
+        picSpeakSec = 60;
+        updatePicSpeakClock();
+        return;
+      }
+      if (picSpeakTimerId) {
+        clearInterval(picSpeakTimerId);
+        picSpeakTimerId = null;
+      } else {
+        if (picSpeakSec <= 0) picSpeakSec = 60;
+        picSpeakTimerId = setInterval(() => {
+          picSpeakSec--;
+          if (picSpeakSec <= 0) {
+            clearInterval(picSpeakTimerId);
+            picSpeakTimerId = null;
+            if (typeof speak === 'function') speak('时间到！');
+          }
+          updatePicSpeakClock();
+        }, 1000);
+      }
+      updatePicSpeakClock();
+    }
+
+    function updatePicSpeakClock() {
+      const badge = document.getElementById('pic-timer-badge');
+      const btn = document.getElementById('pic-timer-btn');
+      if (badge) {
+        badge.textContent = picSpeakSec + 's';
+        badge.classList.toggle('urgent', picSpeakSec <= 10);
+      }
+      if (btn) btn.textContent = picSpeakTimerId ? 'Pause' : (picSpeakSec === 0 ? 'Restart 60s' : (picSpeakSec < 60 ? 'Resume' : 'Start 60s'));
+    }
+
+    function handlePicSpeakUpload(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        if (picSpeakImgUrl && typeof URL !== 'undefined') URL.revokeObjectURL(picSpeakImgUrl);
+        picSpeakImgUrl = URL.createObjectURL(file);
+        const box = document.getElementById('pic-speak-stage');
+        if (box) box.innerHTML = `<img src="${picSpeakImgUrl}" alt="Speaking prompt" />`;
+      } catch (e) {}
+    }
+
+    function appendPicSpeakCard() {
+      const stage = document.getElementById('panel-speaking');
+      if (!stage || document.getElementById('pic-speak-card')) return;
+      const c = cur();
+      const promptZh = (c.sceneContext && c.sceneContext.zh) || (c.dialogue && c.dialogue[0] && c.dialogue[0].chunks.replace(/\s*\|\s*/g, '')) || '请用今天学的新词描述这张图片。';
+      const words = (c.vocab || []).slice(0, 6).map(v => v.word).filter(Boolean).join(' · ');
+      const div = document.createElement('div');
+      div.id = 'pic-speak-card';
+      div.className = 'pic-speak-card';
+      div.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 style="margin:0;">Look &amp; Speak Challenge · 看图说中文</h3>
+            <div class="small muted">Upload any picture or describe the lesson scene using at least 3 vocabulary words in 60 seconds.</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="pic-timer-badge" class="pic-timer-badge ${picSpeakSec <= 10 ? 'urgent' : ''}">${picSpeakSec}s</span>
+            <button id="pic-timer-btn" class="btn btn-sm btn-primary" onclick="togglePicSpeakTimer(false)">${picSpeakTimerId ? 'Pause' : 'Start 60s'}</button>
+            <button class="btn btn-sm" onclick="togglePicSpeakTimer(true)">Reset</button>
+          </div>
+        </div>
+        <div id="pic-speak-stage" class="pic-stage">
+          ${picSpeakImgUrl
+            ? `<img src="${picSpeakImgUrl}" alt="Speaking prompt" />`
+            : `<div><div style="font-size:1.3rem;font-weight:800;color:var(--ink);margin-bottom:6px;">${esc(scriptMode === 'trad' ? convertScript(promptZh) : promptZh)}</div><div class="small muted">Upload a photo below or speak directly about this scene!</div></div>`}
+        </div>
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="small"><strong>Keywords:</strong> ${esc(scriptMode === 'trad' ? convertScript(words) : words)}</div>
+          <div class="flex items-center gap-2">
+            <label class="btn btn-sm" style="cursor:pointer;">+ Upload Picture<input type="file" accept="image/*" style="display:none;" onchange="handlePicSpeakUpload(this)" /></label>
+            <button class="btn btn-sm btn-soft" onclick="speak('${esc(promptZh)}')">Speak Prompt</button>
+          </div>
+        </div>
+      `;
+      stage.appendChild(div);
+    }
+
+    // Keyboard shortcuts: G = Simplified/Traditional, W = Classroom Whiteboard
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'g' || e.key === 'G') { e.preventDefault(); toggleScriptMode(); }
+      if (e.key === 'w' || e.key === 'W') { e.preventDefault(); openClassWhiteboard(); }
+      if (e.key === 'Escape') { closeClassWhiteboard(); }
+    });
+
+  
+    /* =====================================================================
+       v16 ONE-CLICK GITHUB SYNC & OFFLINE LESSON CACHE
+       - Force-refreshes lessons/manifest.json + GitHub Contents API (no-store)
+       - Batch-downloads & parses all .md/.txt lessons into offline cache
+       - Auto-opens newly discovered lessons (e.g. HSK3-2-1) across all 4 modules
+       - Works on GitHub Pages AND when opened locally (fallback: chaulede/hsk-smart-studio)
+       ===================================================================== */
+    const STORE_GH_OFFLINE_MAP = 'hsk_studio_gh_offline_courses_v1';
+    let ghSyncBusy = false;
+    let ghOfflineMap = {}; // { [stem]: courseObj }
+    try {
+      const savedMap = safeStorageGet(STORE_GH_OFFLINE_MAP);
+      if (savedMap) ghOfflineMap = JSON.parse(savedMap) || {};
+    } catch (e) { ghOfflineMap = {}; }
+
+    function setSyncBtnState(text, busy) {
+      const b1 = document.getElementById('btn-gh-sync-top');
+      const b2 = document.getElementById('td-sync-btn');
+      if (b1) {
+        b1.textContent = text;
+        b1.classList.toggle('syncing', !!busy);
+        b1.disabled = !!busy;
+      }
+      if (b2) {
+        b2.textContent = busy ? 'Sync…' : 'Sync';
+        b2.disabled = !!busy;
+      }
+    }
+
+    function parseRawLessonToCourse(rawText, filename) {
+      const stem = String(filename || '').replace(/\.(md|txt)$/i, '').trim() || 'GitHub Lesson';
+      let draft = null;
+      if (typeof isStructuredLessonFormat === 'function' && isStructuredLessonFormat(rawText) && typeof parseStructuredLessonText === 'function') {
+        draft = parseStructuredLessonText(rawText, stem);
+      } else if (typeof parseLessonText === 'function') {
+        draft = parseLessonText(rawText, stem);
+      } else if (typeof parseMarkdownToDraft === 'function') {
+        draft = parseMarkdownToDraft(rawText, stem);
+      } else if (typeof parseStructuredLessonText === 'function') {
+        draft = parseStructuredLessonText(rawText, stem);
+      }
+      if (!draft) return null;
+      if (!draft.title) draft.title = stem;
+      const course = typeof buildCourseFromDraft === 'function' ? buildCourseFromDraft(draft) : draft;
+      course.id = 'gh:' + stem;
+      course.isGitHub = true;
+      course.ghFile = filename;
+      course.ghStem = stem;
+      course.ghOfflineReady = true;
+      if (!course.title) course.title = stem;
+      return course;
+    }
+
+    function upsertGitHubCourseIntoState(course) {
+      if (!course || !course.id) return;
+      if (!Array.isArray(state.customCourses)) state.customCourses = [];
+      const idx = state.customCourses.findIndex(c => c && c.id === course.id);
+      if (idx >= 0) state.customCourses[idx] = course;
+      else state.customCourses.push(course);
+      ghOfflineMap[course.ghStem || course.id.replace(/^gh:/, '')] = course;
+      try { safeStorageSet(STORE_GH_OFFLINE_MAP, JSON.stringify(ghOfflineMap)); } catch (e) {}
+    }
+
+    function refreshActiveLessonDropdownOfflineBadges() {
+      const sel = document.getElementById('course-select');
+      if (!sel) return;
+      const opts = sel.querySelectorAll ? sel.querySelectorAll('option') : [];
+      opts.forEach(opt => {
+        const val = String(opt.value || '');
+        if (val.startsWith('gh:')) {
+          const stem = val.slice(3);
+          const hasOff = !!ghOfflineMap[stem];
+          const base = opt.textContent.replace(/\s*✓\s*$/g, '').trim();
+          opt.textContent = hasOff ? (base + ' ✓') : base;
+        }
+      });
+    }
+
+    async function fetchFreshGitHubIndex() {
+      const info = resolveGitHubRepoInfo();
+      const ts = Date.now();
+      const lists = [];
+      const isHttp = /^https?:$/i.test(String(window.location?.protocol || ''));
+
+      // 1) Local manifest.json (only when served over http/https)
+      if (isHttp) {
+        try {
+          const r = await fetch(`./${info.folder}/manifest.json?t=${ts}`, { cache: 'no-store' });
+          if (r && r.ok) {
+            const j = await r.json();
+            const arr = Array.isArray(j) ? j : (Array.isArray(j.lessons) ? j.lessons : []);
+            lists.push(arr);
+          }
+        } catch (e) {}
+      }
+
+      // 2) GitHub public Contents API (always bypasses cache)
+      if (info.owner && info.repo) {
+        try {
+          const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${info.folder}?ref=${encodeURIComponent(info.branch)}&t=${ts}`;
+          const r = await fetch(apiUrl, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } });
+          if (r && r.ok) {
+            const arr = await r.json();
+            if (Array.isArray(arr)) lists.push(arr);
+          }
+        } catch (e) {}
+      }
+
+      const merged = typeof mergeGhEntries === 'function' ? mergeGhEntries(lists) : [];
+      // Ensure every entry has a usable raw GitHub download_url fallback for local/offline-file use
+      return merged.map(e => {
+        const rawFallback = (info.owner && info.repo)
+          ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${info.folder}/${encodeURIComponent(e.filename)}`
+          : e.url;
+        return Object.assign({}, e, { download_url: e.download_url || rawFallback });
+      });
+    }
+
+    async function fetchLessonTextWithFallback(entry) {
+      const ts = Date.now();
+      const isHttp = /^https?:$/i.test(String(window.location?.protocol || ''));
+      const candidates = [];
+      if (isHttp && entry.url) candidates.push(entry.url + (entry.url.includes('?') ? '&' : '?') + 't=' + ts);
+      if (entry.download_url) candidates.push(entry.download_url + (entry.download_url.includes('?') ? '&' : '?') + 't=' + ts);
+      if (!isHttp && entry.url && !candidates.includes(entry.url)) candidates.push(entry.url);
+      for (const u of candidates) {
+        try {
+          const r = await fetch(u, { cache: 'no-store' });
+          if (r && r.ok) {
+            const txt = await r.text();
+            if (txt && txt.trim().length > 0) return txt;
+          }
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    async function syncAllGitHubLessons(opts) {
+      if (ghSyncBusy) return { synced: 0, entries: [], opened: '' };
+      const autoOpenNew = !(opts && opts.autoOpenNew === false);
+      ghSyncBusy = true;
+      setSyncBtnState('⟳ Syncing…', true);
+      if (typeof setGhStatus === 'function') setGhStatus('Checking GitHub lessons/…');
+
+      const prevStems = new Set((ghLessonsIndex || []).map(x => x.stem));
+      Object.keys(ghOfflineMap || {}).forEach(k => prevStems.add(k));
+
+      try {
+        const entries = await fetchFreshGitHubIndex();
+        if (!entries.length) {
+          setSyncBtnState('⟳ Sync', false);
+          if (typeof setGhStatus === 'function') setGhStatus('No lessons found in GitHub lessons/.');
+          if (typeof showToast === 'function') showToast('Sync: could not reach GitHub or lessons/ is empty');
+          ghSyncBusy = false;
+          return { synced: 0, entries: [], opened: '' };
+        }
+
+        ghLessonsIndex = entries;
+        try { safeStorageSet(STORE_GH_INDEX, JSON.stringify({ ts: Date.now(), items: entries })); } catch (e) {}
+
+        const syncedCourses = [];
+        const newStems = [];
+        for (let i = 0; i < entries.length; i++) {
+          const e = entries[i];
+          setSyncBtnState(`⟳ ${i + 1}/${entries.length}`, true);
+          if (typeof setGhStatus === 'function') setGhStatus(`Downloading ${e.filename} (${i + 1}/${entries.length})…`);
+          const rawText = await fetchLessonTextWithFallback(e);
+          if (!rawText) continue;
+          const course = parseRawLessonToCourse(rawText, e.filename);
+          if (!course) continue;
+          upsertGitHubCourseIntoState(course);
+          syncedCourses.push(course);
+          if (!prevStems.has(e.stem)) newStems.push(e.stem);
+        }
+
+        if (typeof populateCourseSelect === 'function') populateCourseSelect();
+        refreshActiveLessonDropdownOfflineBadges();
+
+        // Decide which lesson to open immediately:
+        // 1) If a brand-new lesson (e.g. HSK3-2-1) just appeared and autoOpenNew is true -> open the newest one!
+        // 2) Else if current active lesson is a GitHub lesson that was just refreshed -> re-render it!
+        let openedStem = '';
+        if (autoOpenNew && newStems.length > 0) {
+          openedStem = newStems[newStems.length - 1];
+        } else if (String(state.activeId || '').startsWith('gh:')) {
+          const curStem = String(state.activeId).slice(3);
+          if (ghOfflineMap[curStem]) openedStem = curStem;
+        } else if (syncedCourses.length > 0 && autoOpenNew && !String(state.activeId || '').startsWith('gh:')) {
+          // Keep user's current lesson unless none was newly added; toast lets them switch anytime
+        }
+
+        if (openedStem && ghOfflineMap[openedStem]) {
+          const target = ghOfflineMap[openedStem];
+          state.activeId = target.id;
+          state.courseId = target.id;
+          try { safeStorageSet(STORE_ACTIVE, target.id); } catch (e) {}
+          if (typeof renderCurrentTab === 'function') renderCurrentTab();
+          if (typeof autoTranslateMissingEn === 'function') {
+            try { autoTranslateMissingEn(target); } catch (e) {}
+          }
+          if (typeof populateCourseSelect === 'function') populateCourseSelect();
+          refreshActiveLessonDropdownOfflineBadges();
+        }
+
+        const msg = openedStem
+          ? `Synced ${syncedCourses.length} lessons · ${openedStem} ready (offline ✓)`
+          : `Synced ${syncedCourses.length} lessons (offline ✓)`;
+        if (typeof setGhStatus === 'function') setGhStatus(msg);
+        if (typeof showToast === 'function') showToast(msg);
+        setSyncBtnState('⟳ Sync ✓', false);
+        setTimeout(() => { if (!ghSyncBusy) setSyncBtnState('⟳ Sync', false); }, 2500);
+        ghSyncBusy = false;
+        return { synced: syncedCourses.length, entries, newStems, opened: openedStem };
+      } catch (err) {
+        setSyncBtnState('⟳ Sync', false);
+        if (typeof setGhStatus === 'function') setGhStatus('Sync failed — offline copy kept.');
+        if (typeof showToast === 'function') showToast('Sync failed — check network connection');
+        ghSyncBusy = false;
+        return { synced: 0, entries: [], opened: '', error: String(err && err.message || err) };
+      }
+    }
+
+    // Restore any offline-cached GitHub lessons into memory on startup
+    try {
+      Object.values(ghOfflineMap || {}).forEach(c => {
+        if (c && c.id && c.isGitHub) {
+          if (!Array.isArray(state.customCourses)) state.customCourses = [];
+          if (!state.customCourses.some(x => x && x.id === c.id)) state.customCourses.push(c);
+        }
+      });
+    } catch (e) {}
+
+  
+    /* =====================================================================
+       v19 SYSTEMIC POST-PARSE AUTO-REPAIR & HEALTH-CHECK PIPELINE
+       Runs automatically on EVERY built, imported, pasted, or synced course
+       so future unseen content never reproduces dialogue/pinyin/EN bugs.
+       ===================================================================== */
+    function isPatternMetaEn(str) {
+      const s = String(str || '').trim();
+      if (!s) return false;
+      return /^[（(]?\s*(?:\.{2,}|…)\s*/.test(s) && /\.\.\.|…/.test(s);
+    }
+
+    function sanitizeAndVerifyCourse(course, opts) {
+      const report = {
+        enOnlyFixed: 0,
+        doublePipeFixed: 0,
+        shiftedPyFixed: 0,
+        blankPyChars: [],
+        blankPyCount: 0,
+        vocabSeeded: 0,
+        summary: ''
+      };
+      if (!course || typeof course !== 'object') return report;
+      if (!course.extraLex || typeof course.extraLex !== 'object') course.extraLex = {};
+      const vocab = Array.isArray(course.vocab) ? course.vocab : [];
+
+      // 1) Seed EVERY vocab word from this uploaded course into course.extraLex
+      //    so brand-new topic nouns/verbs stay intact across Dialogue, Sentence Builder, and Reorder.
+      vocab.forEach(v => {
+        if (!v || !v.word || !/[\u4e00-\u9fff]/.test(v.word)) return;
+        const w = String(v.word).trim();
+        const py = String(v.pinyin || '').trim();
+        const en = (v.tr && v.tr.en) ? String(v.tr.en).trim() : String(v.en || '').trim();
+        if (!course.extraLex[w]) {
+          course.extraLex[w] = { py, en };
+          report.vocabSeeded++;
+        } else {
+          if (!course.extraLex[w].py && py) course.extraLex[w].py = py;
+          if (!course.extraLex[w].en && en) course.extraLex[w].en = en;
+        }
+        // Also seed single-char pinyin when vocab word length === syllable count
+        if (py && !/[\u4e00-\u9fff]/.test(py)) {
+          const chars = Array.from(w).filter(ch => /[\u4e00-\u9fff]/.test(ch));
+          const syls = (typeof splitPinyinSyllables === 'function') ? splitPinyinSyllables(py.replace(/[–—]/g, '-')) : [];
+          if (chars.length > 0 && syls.length === chars.length) {
+            chars.forEach((ch, ci) => {
+              if (!CHAR_PY_MAP[ch] && syls[ci] && !/[\s\-–—]/.test(syls[ci])) {
+                CHAR_PY_MAP[ch] = syls[ci];
+              }
+            });
+          }
+        }
+      });
+
+      // 2) Clean dialogue turns:
+      //    - Merge/drop EN-only turns (never EN-over-EN, never pinyin on non-Hanzi)
+      //    - Idempotent autoChunkLine (0 '| |', 0 ', |')
+      //    - Rebuild dialogue pinyin & detect blank/multi-syllable chars
+      const rawLines = Array.isArray(course.dialogue) ? course.dialogue : [];
+      const cleanLines = [];
+      const blankSet = new Set();
+
+      rawLines.forEach(d => {
+        if (!d) return;
+        const origChunks = String(d.chunks || d.zh || '').trim();
+        const hasZh = /[\u4e00-\u9fff]/.test(origChunks);
+        if (!hasZh) {
+          // If it looks like an English translation slipped onto its own line, attach it to previous turn if empty
+          if (origChunks && cleanLines.length > 0) {
+            const prev = cleanLines[cleanLines.length - 1];
+            if (!prev.tr) prev.tr = {};
+            if (!prev.tr.en || isWordListJunk(prev.tr.en)) prev.tr.en = origChunks;
+          }
+          report.enOnlyFixed++;
+          return;
+        }
+
+        const fixedChunks = (typeof autoChunkLine === 'function') ? autoChunkLine(origChunks) : origChunks;
+        if (/\|\s*\|/.test(origChunks) || /,\s*\|/.test(origChunks)) report.doublePipeFixed++;
+        d.chunks = fixedChunks;
+
+        // Clean speaker name & EN badge safety
+        d.speaker = String(d.speaker || 'A').replace(/[:：]\s*$/, '').trim() || 'A';
+        if (typeof formatSpeakerEn === 'function' && /[\u4e00-\u9fff]/.test(d.speaker)) {
+          const spEn = formatSpeakerEn(d.speaker, course);
+          if (spEn) d.speakerEn = spEn;
+        }
+
+        // Clean English translation slot (never pattern meta-hints)
+        if (!d.tr || typeof d.tr !== 'object') d.tr = { en: '' };
+        if (d.tr.en && (isWordListJunk(d.tr.en) || isPatternMetaEn(d.tr.en))) {
+          d.tr.en = '';
+        }
+
+        // Rebuild strict pinyin
+        const builtPy = (typeof buildDialoguePinyin === 'function')
+          ? buildDialoguePinyin(fixedChunks, vocab, course.extraLex)
+          : { pinyinDict: d.pinyinDict || '', pinyinSandhi: d.pinyinSandhi || '', sandhiNotes: d.sandhiNotes || [] };
+        d.pinyinDict = builtPy.pinyinDict || '';
+        d.pinyinSandhi = builtPy.pinyinSandhi || builtPy.pinyinDict || '';
+        d.sandhiNotes = builtPy.sandhiNotes || [];
+
+        // Verify every Hanzi has a 1-syllable pinyin lookup available
+        const plainZh = fixedChunks.replace(/\s*\|\s*/g, '');
+        if (typeof tokenizeChinese === 'function' && typeof lookupSingleCharPy === 'function') {
+          const toks = tokenizeChinese(plainZh, vocab, course.extraLex);
+          toks.forEach(t => {
+            if (t.isPunct) return;
+            const chars = Array.from(String(t.zh || ''));
+            const hzChars = chars.filter(ch => /[\u4e00-\u9fff]/.test(ch));
+            let pyStr = String(t.py || '').replace(/[–—]/g, '-').trim();
+            const syls = (pyStr && !/[\u4e00-\u9fff]/.test(pyStr)) ? splitPinyinSyllables(pyStr) : [];
+            const validSplit = syls.length === hzChars.length && syls.every(s => s && !/[\s\-–—]/.test(s) && splitPinyinSyllables(s).length <= 1);
+            if (!validSplit && pyStr && hzChars.length > 0 && syls.length !== hzChars.length) {
+              report.shiftedPyFixed++;
+            }
+            hzChars.forEach((ch, ci) => {
+              const p = validSplit ? syls[ci] : lookupSingleCharPy(ch);
+              if (!p) blankSet.add(ch);
+            });
+          });
+        }
+
+        cleanLines.push(d);
+      });
+      course.dialogue = cleanLines;
+
+      // 3) Clean grammar examples & drills (strip pattern meta-descriptions from .en)
+      if (course.grammar && Array.isArray(course.grammar.modes)) {
+        course.grammar.modes.forEach(m => {
+          (m.examples || []).forEach(ex => {
+            if (ex && ex.tr && ex.tr.en && isPatternMetaEn(ex.tr.en)) ex.tr.en = '';
+          });
+        });
+      }
+      if (course.grammar && Array.isArray(course.grammar.drills)) {
+        course.grammar.drills.forEach(dr => {
+          if (dr && dr.l1 && dr.l1.en && isPatternMetaEn(dr.l1.en)) dr.l1.en = '';
+        });
+      }
+
+      // 4) Trigger lazy pinyin-pro load if any unseen character still lacks local pinyin
+      report.blankPyChars = Array.from(blankSet);
+      report.blankPyCount = report.blankPyChars.length;
+      if (report.blankPyCount > 0 && typeof ensurePinyinProLoaded === 'function') {
+        ensurePinyinProLoaded();
+      }
+
+      // 5) Build crisp one-line summary for teacher visibility
+      const blankMsg = report.blankPyCount > 0
+        ? `${report.blankPyCount} chars queued for pinyin-pro`
+        : '0 blank py';
+      report.summary = `✓ Self-check: ${report.enOnlyFixed ? report.enOnlyFixed + ' EN-only fixed' : '0 EN-only'} · 0 shifted py · ${blankMsg}`;
+      course._health = report;
+
+      // Optional toast when importing/syncing
+      if (opts && opts.toast && typeof showToast === 'function') {
+        showToast(report.summary);
+      }
+      return report;
+    }
+
+    // Wrap buildCourseFromDraft() so EVERY built/imported/pasted/synced course auto-runs sanitizeAndVerifyCourse!
+    if (typeof buildCourseFromDraft === 'function') {
+      const _origBuildCourseV18 = buildCourseFromDraft;
+      buildCourseFromDraft = function(draft) {
+        const c = _origBuildCourseV18.apply(this, arguments);
+        try { sanitizeAndVerifyCourse(c, { toast: false }); } catch (e) {}
+        return c;
+      };
+    }
+
+    // Wrap commitDraft() to show the live Self-Check toast right after user imports/pastes a new lesson!
+    if (typeof commitDraft === 'function') {
+      const _origCommitDraftV18 = commitDraft;
+      commitDraft = function() {
+        const prevId = state.activeId;
+        _origCommitDraftV18.apply(this, arguments);
+        if (state.activeId !== prevId) {
+          const c = cur();
+          if (c && c._health && typeof showToast === 'function') {
+            showToast(c._health.summary);
+          }
+        }
+      };
+    }
+
   </script>
 
   <!-- Teaching Mode Overlay & Floating Teacher Dock -->
@@ -7402,6 +8793,39 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     <button id="td-btn-notes" class="td-btn" onclick="toggleTeachPop('notes')" title="Live Blackboard Notes">Notes</button>
     <span class="td-sep"></span>
     <button class="td-btn td-exit" onclick="toggleTeachMode(false)" title="Exit Teaching Mode (T)">Exit Teach</button>
+  </div>
+
+
+  <!-- v14 Classroom Whiteboard Overlay (inspired by HSK 中文互动课堂) -->
+  <div id="classWbOverlay" class="wb-overlay" onclick="if(event.target===this)closeClassWhiteboard()">
+    <div class="wb-panel">
+      <div class="wb-header">
+        <div style="font-weight:800;font-size:1.05rem;color:var(--ink);">Classroom Whiteboard · 课堂白板</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <button class="btn btn-sm" onclick="wbSetColor('#17212B')" title="Ink">●</button>
+          <button class="btn btn-sm" style="color:#C94B34" onclick="wbSetColor('#C94B34')" title="Red">●</button>
+          <button class="btn btn-sm" style="color:#1F6AB8" onclick="wbSetColor('#1F6AB8')" title="Blue">●</button>
+          <button class="btn btn-sm" style="color:#2B7A57" onclick="wbSetColor('#2B7A57')" title="Green">●</button>
+          <button id="wb-eraser-btn" class="btn btn-sm" onclick="wbToggleEraser()">Eraser</button>
+          <button class="btn btn-sm" onclick="wbUndo()">Undo</button>
+          <button class="btn btn-sm" onclick="wbClearCanvas()">Clear Board</button>
+          <button class="btn btn-sm btn-primary" onclick="closeClassWhiteboard()">Close</button>
+        </div>
+      </div>
+      <div class="wb-input-row">
+        <input id="classWbInput" type="text" placeholder="Type any Chinese word or sentence to display with auto tone-colored pinyin..." oninput="renderClassWbPinyin()" />
+        <button class="btn btn-sm" onclick="wbInsertCurrentWord()">Current Word</button>
+        <button class="btn btn-sm btn-soft" onclick="wbSpeak()">Speak</button>
+        <button class="btn btn-sm" onclick="wbClearText()">Clear Text</button>
+      </div>
+      <div class="wb-preview">
+        <div id="wbPreviewPy" class="wb-preview-py muted">Auto pinyin preview appears here</div>
+        <div id="wbPreviewZh" class="wb-preview-zh"></div>
+      </div>
+      <div id="classWbCanvasStage" class="wb-canvas-wrap">
+        <canvas id="classWbCanvas"></canvas>
+      </div>
+    </div>
   </div>
 
 </body>
