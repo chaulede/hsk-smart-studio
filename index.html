@@ -2479,6 +2479,7 @@
 
     /* Single-character pinyin fallback so Hanzi never leaks into the pinyin line */
     const CHAR_PY_MAP = {
+      '陈':'chén','泰':'tài','请':'qǐng','您':'nín','妮':'nī','话':'huà',
       '王':'wáng','李':'lǐ','白':'bái','刘':'liú','杨':'yáng','一':'yī','雪':'xuě','姐':'jiě','家':'jiā','月':'yuè','文':'wén','明':'míng','同':'tóng','乐':'lè','飞':'fēi','菜':'cài',
       '单':'dān','又':'yòu','饿':'è','渴':'kě','客':'kè','气':'qì','饮':'yǐn','料':'liào','好':'hǎo','久':'jiǔ','你':'nǐ','我':'wǒ','他':'tā','她':'tā','它':'tā','们':'men',
       '咱':'zán','这':'zhè','那':'nà','哪':'nǎ','儿':'ér','什':'shén','么':'me','怎':'zěn','样':'yàng','谁':'shéi','看':'kàn','想':'xiǎng','吃':'chī','喝':'hē','点':'diǎn','谢':'xiè',
@@ -7291,9 +7292,35 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           const cleanBold = ln.replace(/^\*\*|\*\*$/g, '').trim();
           if (/^\d+\.\s+/.test(cleanBold) && result.grammar.title === 'Grammar Point') {
             result.grammar.title = cleanBold.replace(/^\d+\.\s*/, '');
-            if (/又.*又/.test(result.grammar.title)) {
+            const gt = result.grammar.title;
+            if (/又.*又/.test(gt)) {
               result.grammar.formula = ['又', 'Adj.', '又', 'Adj.'];
               result.title = 'Ordering Food · “又……又……”';
+            } else if (/语气助词[“"']?吧[”"']?|Modal Particle\s*[“"']?吧[”"']?/i.test(gt)) {
+              result.grammar.formula = ['Statement / Guess', '吧', '？'];
+            } else if (/语气助词[“"']?吗[”"']?|Modal Particle\s*[“"']?吗[”"']?/i.test(gt)) {
+              result.grammar.formula = ['Statement', '吗', '？'];
+            } else if (/语气助词[“"']?呢[”"']?|Modal Particle\s*[“"']?呢[”"']?/i.test(gt)) {
+              result.grammar.formula = ['Topic / Subj.', '呢', '？'];
+            } else if (/虽然.*但是/.test(gt)) {
+              result.grammar.formula = ['虽然', 'Clause A', '但是', 'Clause B'];
+            } else if (/因为.*所以/.test(gt)) {
+              result.grammar.formula = ['因为', 'Reason', '所以', 'Result'];
+            } else if (/一边.*一边/.test(gt)) {
+              result.grammar.formula = ['一边', 'Action A', '一边', 'Action B'];
+            } else if (/除了.*以外/.test(gt)) {
+              result.grammar.formula = ['除了', 'X', '以外', '还 / 也 …'];
+            } else if (/“把”|"把"|把字句/.test(gt)) {
+              result.grammar.formula = ['Subj.', '把', 'Obj.', 'Verb + Result'];
+            } else if (/“被”|"被"|被字句/.test(gt)) {
+              result.grammar.formula = ['Obj.', '被', 'Agent', 'Verb + Result'];
+            } else if (/“比”|"比"|比字句/.test(gt)) {
+              result.grammar.formula = ['A', '比', 'B', 'Adj.'];
+            } else {
+              const qm = gt.match(/[“"']([^”"']{1,10})[”"']/);
+              if (qm && qm[1]) {
+                result.grammar.formula = ['Subj.', qm[1].trim(), 'Predicate'];
+              }
             }
             continue;
           }
