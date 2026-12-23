@@ -1953,6 +1953,56 @@
       line-height: inherit;
       vertical-align: baseline;
     }
+
+    /* =====================================================================
+       v30 SPEAKING SCENE IMAGE SYSTEM (Upload / Directive / GitHub / AI)
+       ===================================================================== */
+    .sp-img-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sp-img-select {
+      flex: 1 1 150px;
+      min-width: 120px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .sp-scene-img-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+    .sp-scene-img {
+      display: block;
+      width: 100%;
+      max-height: 390px;
+      object-fit: cover;
+    }
+    .sp-scene-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -6520,7 +6570,10 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
        ------------------------------------------------------------------- */
     function toggleSpEn() { state.spShowEn = !state.spShowEn; savePrefs(); renderSpeaking(); }
     function openLightbox() {
-      document.getElementById('lightbox-body').innerHTML = renderSceneSvg(cur().sceneId || 'hotel', true);
+      const __lbRes = (typeof resolveSceneImage === 'function') ? resolveSceneImage(cur()) : { src: '' };
+      document.getElementById('lightbox-body').innerHTML = __lbRes.src
+        ? `<img src="${esc(__lbRes.src)}" data-fallback="${esc(__lbRes.fallback || '')}" style="max-width:92vw;max-height:82vh;border-radius:14px;display:block;margin:0 auto" onerror="handleSceneImgError(this)" />`
+        : renderSceneSvg(cur().sceneId || 'hotel', true);
       toggleModal('lightbox-modal', true);
     }
     function voiceInput() {
@@ -6670,7 +6723,7 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
         </div>
         <div class="sp-grid">
           <div class="card">
-            ${renderSceneSvg(c.sceneId || 'hotel', true)}
+            ${renderSpeakingSceneCardInner(c)}
             <div class="small muted mt-2" style="text-align:center">Click numbered pins to hear key words, or click the picture to zoom.</div>
           </div>
           <div class="card">${right}</div>
@@ -7004,10 +7057,13 @@ The coordinate complex sentence “又……又……” is used before adjectiv
 
     function parseStructuredLessonText(rawInput) {
       const raw = String(rawInput || '').replace(/\r\n/g, '\n').trim();
+      const stImgM = raw.match(/^(?:图片|配图|场景图|Image|Scene\s*Image|Photo)\s*[:：]\s*([^\n]+)$/im);
+      const stSceneImage = stImgM ? stImgM[1].trim().replace(/^["'`]|["'`]$/g, '').trim() : '';
       const result = {
         title: 'Imported HSK Lesson',
         tag: 'Bilingual Lesson',
         sceneContext: { zh: '', en: '' },
+        sceneImage: '',
         vocab: [],
         dialogue: [],
         extraLex: {},
@@ -7211,6 +7267,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       if (result.title === 'Imported HSK Lesson' && result.vocab.length) {
         result.title = `${result.tag} · ${result.vocab.slice(0, 2).map(v => v.word).join(' / ')}`;
       }
+      if (stSceneImage) result.sceneImage = stSceneImage;
       return result;
     }
 
@@ -7244,6 +7301,12 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       for (let i = 0; i < lines.length; i++) {
         const ln = lines[i].trim();
         if (!ln || /^---+$/.test(ln)) continue;
+        const imgDirM = ln.replace(/^>\s*/, '').replace(/^\*\*|\*\*$/g, '').match(/^(?:图片|配图|场景图|Image|Scene\s*Image|Photo)\s*[:：]\s*(.+)$/i);
+        if (imgDirM) {
+          const iv = imgDirM[1].trim().replace(/^["'`]|["'`]$/g, '').trim();
+          if (iv) result.sceneImage = iv;
+          continue;
+        }
         if (/^##\s*一/.test(ln) || /词汇|生字|生词/.test(ln) && /^#/.test(ln)) { sec = 'vocab'; subSec = ''; inAns = false; continue; }
         if (/^##\s*二/.test(ln) || /^#+\s*课文/.test(ln)) { sec = 'dlg'; subSec = ''; inAns = false; continue; }
         if (/^##\s*三/.test(ln) || /^#+\s*语法/.test(ln)) { sec = 'grammar'; subSec = ''; inAns = false; continue; }
@@ -7660,6 +7723,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         tag: d.tag || 'Imported',
         sceneId,
         sceneContext: d.sceneContext || { zh:'', en:'' },
+        sceneImage: d.sceneImage || '',
         vocab,
         extraLex,
         dialogue,
@@ -9607,6 +9671,267 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         }
       }
     } catch (e) {}
+
+
+    /* =====================================================================
+       v30 4-TIER SPEAKING SCENE IMAGE ENGINE
+       Priority: 1) Upload  2) Explicit Image:/图片：  3) GitHub lessons/images/  4) Pollinations AI -> SVG fallback
+       ===================================================================== */
+    const STORE_GH_IMAGES = 'hsk_studio_gh_images_v1';
+    const STORE_SCENE_IMG_PREF = 'hsk_studio_scene_img_pref_v1';
+    const STORE_SCENE_IMG_UPLOAD = 'hsk_studio_scene_img_upload_v1';
+    let ghImagesIndex = [];
+    let sceneImgPrefMap = {};
+    let sceneImgUploadMap = {};
+    let sceneImgSeedMap = {};
+    try { ghImagesIndex = JSON.parse(safeStorageGet(STORE_GH_IMAGES) || '[]') || []; } catch (e) { ghImagesIndex = []; }
+    try { sceneImgPrefMap = JSON.parse(safeStorageGet(STORE_SCENE_IMG_PREF) || '{}') || {}; } catch (e) { sceneImgPrefMap = {}; }
+    try { sceneImgUploadMap = JSON.parse(safeStorageGet(STORE_SCENE_IMG_UPLOAD) || '{}') || {}; } catch (e) { sceneImgUploadMap = {}; }
+
+    function saveSceneImgPrefs() {
+      try { safeStorageSet(STORE_SCENE_IMG_PREF, JSON.stringify(sceneImgPrefMap)); } catch (e) {}
+    }
+
+    function normalizeGhImageEntry(raw, info) {
+      if (!raw) return null;
+      const filename = typeof raw === 'string' ? raw.trim() : String(raw.name || raw.filename || '').trim();
+      if (!filename || !/\.(jpe?g|png|webp|gif)$/i.test(filename)) return null;
+      const stem = filename.replace(/\.(jpe?g|png|webp|gif)$/i, '').trim();
+      const enc = encodeURIComponent(filename);
+      const url = (typeof raw === 'object' && raw.url) ? String(raw.url) : `./${info.folder}/images/${enc}`;
+      const download_url = (typeof raw === 'object' && raw.download_url)
+        ? String(raw.download_url)
+        : (info.owner && info.repo ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${info.folder}/images/${enc}` : url);
+      return { filename, stem, url, download_url };
+    }
+
+    async function fetchFreshGitHubImagesIndex() {
+      const info = (typeof resolveGitHubRepoInfo === 'function') ? resolveGitHubRepoInfo() : { owner: 'chaulede', repo: 'hsk-smart-studio', branch: 'main', folder: 'lessons' };
+      const ts = Date.now();
+      const isHttp = /^https?:$/i.test(String(window.location?.protocol || ''));
+      const found = new Map();
+      const addList = (arr) => {
+        (arr || []).forEach(item => {
+          const norm = normalizeGhImageEntry(item, info);
+          if (norm && !found.has(norm.filename.toLowerCase())) found.set(norm.filename.toLowerCase(), norm);
+        });
+      };
+
+      // Optional images[] inside ./lessons/manifest.json
+      if (isHttp) {
+        try {
+          const r = await fetch(`./${info.folder}/manifest.json?t=${ts}`, { cache: 'no-store' });
+          if (r && r.ok) {
+            const j = await r.json();
+            if (j && Array.isArray(j.images)) addList(j.images);
+          }
+        } catch (e) {}
+      }
+
+      // GitHub Contents API for lessons/images/ (fail silently if folder does not exist yet)
+      if (info.owner && info.repo) {
+        try {
+          const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${info.folder}/images?ref=${encodeURIComponent(info.branch)}&t=${ts}`;
+          const r = await fetch(apiUrl, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } });
+          if (r && r.ok) {
+            const arr = await r.json();
+            if (Array.isArray(arr)) addList(arr);
+          }
+        } catch (e) {}
+      }
+
+      const list = Array.from(found.values()).sort((a, b) => a.filename.localeCompare(b.filename, 'zh-CN'));
+      ghImagesIndex = list;
+      try { safeStorageSet(STORE_GH_IMAGES, JSON.stringify(list)); } catch (e) {}
+      return list;
+    }
+
+    function resolveExplicitSceneImageUrl(rawPath) {
+      const s = String(rawPath || '').trim();
+      if (!s) return '';
+      if (/^(https?:|data:)/i.test(s)) return s;
+      const clean = s.replace(/^\.?\//, '');
+      if (clean.startsWith('lessons/')) return './' + clean;
+      if (clean.startsWith('images/')) return './lessons/' + clean;
+      return './lessons/images/' + encodeURIComponent(clean);
+    }
+
+    function buildPollinationsPrompt(course, style) {
+      const c = course || cur() || {};
+      const enScene = (c.sceneContext && c.sceneContext.en) ? String(c.sceneContext.en).trim() : '';
+      const title = String(c.title || 'Chinese everyday conversation').replace(/[·•]/g, ' ').trim();
+      const base = enScene || title;
+      const suffix = style === 'ai-illust'
+        ? ', warm textbook watercolor illustration, clean friendly characters, bright daylight, no text, no watermark'
+        : ', realistic candid photograph, bright natural daylight, warm welcoming atmosphere, high detail, no text, no watermark';
+      return (base + suffix).slice(0, 260);
+    }
+
+    function buildPollinationsUrl(course, style) {
+      const cid = (course && course.id) || 'default';
+      if (!sceneImgSeedMap[cid]) sceneImgSeedMap[cid] = Math.floor(Math.random() * 900000) + 1000;
+      const prompt = buildPollinationsPrompt(course, style);
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=680&nologo=true&seed=${sceneImgSeedMap[cid]}`;
+    }
+
+    function findMatchedRepoImage(course) {
+      if (!course || !Array.isArray(ghImagesIndex) || !ghImagesIndex.length) return null;
+      const stem = String(course.ghStem || course.id || '').replace(/^gh[-:]/, '').trim().toLowerCase();
+      if (!stem) return null;
+      return ghImagesIndex.find(im => im.stem.toLowerCase() === stem) || null;
+    }
+
+    function resolveSceneImage(course) {
+      const c = course || cur() || {};
+      const cid = c.id || 'default';
+      // 1) Local uploaded photo (highest priority)
+      if (sceneImgUploadMap[cid]) {
+        return { mode: 'upload', src: sceneImgUploadMap[cid], label: 'Uploaded photo', fallback: '' };
+      }
+      const pref = sceneImgPrefMap[cid] || 'auto';
+      if (pref === 'svg') return { mode: 'svg', src: '', label: 'SVG scene', fallback: '' };
+      if (pref === 'ai-photo' || pref === 'ai-illust') {
+        return {
+          mode: pref,
+          src: buildPollinationsUrl(c, pref),
+          label: pref === 'ai-illust' ? 'AI Illustration' : 'AI Photo',
+          fallback: ''
+        };
+      }
+      if (pref !== 'auto') {
+        const hit = ghImagesIndex.find(im => im.filename === pref);
+        if (hit) return { mode: 'repo', src: hit.url, fallback: hit.download_url, label: hit.filename };
+      }
+      // 2) Explicit Image: / 图片： directive inside lesson file
+      if (c.sceneImage) {
+        const url = resolveExplicitSceneImageUrl(c.sceneImage);
+        const rawClean = String(c.sceneImage).replace(/^\.?\//, '').trim();
+        const fb = /^(https?:|data:)/i.test(rawClean) ? '' : `./lessons/${encodeURIComponent(rawClean.replace(/^images\//, ''))}`;
+        return { mode: 'directive', src: url, fallback: fb, label: rawClean };
+      }
+      // 3) Auto same-name match in GitHub lessons/images/
+      const matched = findMatchedRepoImage(c);
+      if (matched) {
+        return { mode: 'match', src: matched.url, fallback: matched.download_url, label: matched.filename };
+      }
+      // 4) Default built-in SVG scene (user can click AI Photo / AI Illustration anytime)
+      return { mode: 'svg', src: '', label: 'SVG scene', fallback: '' };
+    }
+
+    function setSceneImageChoice(val) {
+      const c = cur();
+      if (!c) return;
+      const cid = c.id;
+      if (val === 'auto') delete sceneImgPrefMap[cid];
+      else sceneImgPrefMap[cid] = val;
+      saveSceneImgPrefs();
+      renderSpeaking();
+    }
+
+    function regenerateAiSceneImage(style) {
+      const c = cur();
+      if (!c) return;
+      const cid = c.id;
+      delete sceneImgUploadMap[cid];
+      const nextStyle = style || (sceneImgPrefMap[cid] === 'ai-illust' ? 'ai-illust' : 'ai-photo');
+      sceneImgPrefMap[cid] = nextStyle;
+      sceneImgSeedMap[cid] = Math.floor(Math.random() * 900000) + 1000;
+      saveSceneImgPrefs();
+      renderSpeaking();
+    }
+
+    function handleSceneImgUpload(input) {
+      const f = input && input.files && input.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const c = cur();
+        if (!c) return;
+        sceneImgUploadMap[c.id] = String(reader.result || '');
+        try { safeStorageSet(STORE_SCENE_IMG_UPLOAD, JSON.stringify(sceneImgUploadMap)); } catch (e) {}
+        renderSpeaking();
+        if (typeof toast === 'function') toast('Scene photo updated');
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function resetSceneImage() {
+      const c = cur();
+      if (!c) return;
+      delete sceneImgUploadMap[c.id];
+      delete sceneImgPrefMap[c.id];
+      saveSceneImgPrefs();
+      try { safeStorageSet(STORE_SCENE_IMG_UPLOAD, JSON.stringify(sceneImgUploadMap)); } catch (e) {}
+      renderSpeaking();
+      if (typeof toast === 'function') toast('Scene image reset to Auto');
+    }
+
+    function handleSceneImgError(imgEl) {
+      if (!imgEl) return;
+      const fb = imgEl.getAttribute('data-fallback') || '';
+      if (fb && imgEl.getAttribute('data-tried-fb') !== '1') {
+        imgEl.setAttribute('data-tried-fb', '1');
+        imgEl.src = fb;
+        return;
+      }
+      const wrap = imgEl.parentElement;
+      if (wrap) {
+        wrap.innerHTML = renderSceneSvg((cur() && cur().sceneId) || 'hotel', true);
+        wrap.classList.remove('sp-scene-img-wrap');
+      }
+    }
+
+    function renderSpeakingSceneCardInner(c) {
+      const res = resolveSceneImage(c);
+      const cid = c.id || 'default';
+      const curPref = sceneImgPrefMap[cid] || 'auto';
+      const repoOpts = (ghImagesIndex || []).map(im =>
+        `<option value="${esc(im.filename)}" ${curPref === im.filename ? 'selected' : ''}>${esc(im.filename)}</option>`
+      ).join('');
+      const hasCustomOrAi = !!(sceneImgUploadMap[cid] || curPref !== 'auto');
+      const isAiMode = res.mode === 'ai-photo' || res.mode === 'ai-illust';
+
+      const toolbar = `
+        <div class="sp-img-toolbar">
+          <select class="sp-img-select" aria-label="Scene image source" onchange="setSceneImageChoice(this.value)">
+            <option value="auto" ${curPref === 'auto' ? 'selected' : ''}>Auto (Scene)</option>
+            ${repoOpts ? `<optgroup label="GitHub lessons/images">${repoOpts}</optgroup>` : ''}
+            <option value="ai-photo" ${curPref === 'ai-photo' ? 'selected' : ''}>AI Photo</option>
+            <option value="ai-illust" ${curPref === 'ai-illust' ? 'selected' : ''}>AI Illustration</option>
+            <option value="svg" ${curPref === 'svg' ? 'selected' : ''}>SVG Default</option>
+          </select>
+          <button class="btn btn-sm" onclick="regenerateAiSceneImage('ai-photo')" title="Generate realistic AI scene photo">AI Photo</button>
+          ${isAiMode ? `<button class="btn btn-sm" onclick="regenerateAiSceneImage()" title="Generate a new AI variation">↻ New</button>` : ''}
+          <label class="btn btn-sm" style="cursor:pointer;margin:0" title="Upload a local photo">
+            Upload
+            <input type="file" accept="image/*" style="display:none" onchange="handleSceneImgUpload(this)" />
+          </label>
+          ${hasCustomOrAi ? `<button class="btn btn-sm" onclick="resetSceneImage()" title="Reset to automatic scene image">Reset</button>` : ''}
+        </div>
+      `;
+
+      const visual = res.src
+        ? `<div class="sp-scene-img-wrap" onclick="openLightbox()">
+             <img class="sp-scene-img" src="${esc(res.src)}" data-fallback="${esc(res.fallback || '')}" alt="${esc(res.label)}" onerror="handleSceneImgError(this)" />
+             <span class="sp-scene-badge">${esc(res.label)}</span>
+           </div>`
+        : renderSceneSvg(c.sceneId || 'hotel', true);
+
+      return toolbar + visual;
+    }
+
+    // Hook GitHub images discovery into syncAllGitHubLessons()
+    if (typeof syncAllGitHubLessons === 'function') {
+      const _origSyncV29 = syncAllGitHubLessons;
+      syncAllGitHubLessons = async function() {
+        fetchFreshGitHubImagesIndex().catch(() => {});
+        const out = await _origSyncV29.apply(this, arguments);
+        if (typeof state !== 'undefined' && state.tab === 'speaking' && typeof renderSpeaking === 'function') {
+          try { renderSpeaking(); } catch (e) {}
+        }
+        return out;
+      };
+    }
 
   </script>
 
