@@ -9692,17 +9692,18 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       try { safeStorageSet(STORE_SCENE_IMG_PREF, JSON.stringify(sceneImgPrefMap)); } catch (e) {}
     }
 
-    function normalizeGhImageEntry(raw, info) {
+    function normalizeGhImageEntry(raw, info, dirPath) {
       if (!raw) return null;
       const filename = typeof raw === 'string' ? raw.trim() : String(raw.name || raw.filename || '').trim();
       if (!filename || !/\.(jpe?g|png|webp|gif)$/i.test(filename)) return null;
       const stem = filename.replace(/\.(jpe?g|png|webp|gif)$/i, '').trim();
       const enc = encodeURIComponent(filename);
-      const url = (typeof raw === 'object' && raw.url) ? String(raw.url) : `./${info.folder}/images/${enc}`;
+      const dir = String(dirPath || (info.folder + '/images')).replace(/^\/+|\/+$/g, '');
+      const url = `./${dir}/${enc}`;
       const download_url = (typeof raw === 'object' && raw.download_url)
         ? String(raw.download_url)
-        : (info.owner && info.repo ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${info.folder}/images/${enc}` : url);
-      return { filename, stem, url, download_url };
+        : (info.owner && info.repo ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${dir}/${enc}` : url);
+      return { filename, stem, dir, path: `${dir}/${filename}`, url, download_url };
     }
 
     async function fetchFreshGitHubImagesIndex() {
@@ -9710,9 +9711,9 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       const ts = Date.now();
       const isHttp = /^https?:$/i.test(String(window.location?.protocol || ''));
       const found = new Map();
-      const addList = (arr) => {
+      const addList = (arr, dirPath) => {
         (arr || []).forEach(item => {
-          const norm = normalizeGhImageEntry(item, info);
+          const norm = normalizeGhImageEntry(item, info, dirPath);
           if (norm && !found.has(norm.filename.toLowerCase())) found.set(norm.filename.toLowerCase(), norm);
         });
       };
@@ -9723,21 +9724,24 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           const r = await fetch(`./${info.folder}/manifest.json?t=${ts}`, { cache: 'no-store' });
           if (r && r.ok) {
             const j = await r.json();
-            if (j && Array.isArray(j.images)) addList(j.images);
+            if (j && Array.isArray(j.images)) addList(j.images, `${info.folder}/images`);
           }
         } catch (e) {}
       }
 
-      // GitHub Contents API for lessons/images/ (fail silently if folder does not exist yet)
+      // v31: Scan lessons/images, lessons/image, lessons, images, image in parallel (fail silently for missing folders)
       if (info.owner && info.repo) {
-        try {
-          const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${info.folder}/images?ref=${encodeURIComponent(info.branch)}&t=${ts}`;
-          const r = await fetch(apiUrl, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } });
-          if (r && r.ok) {
-            const arr = await r.json();
-            if (Array.isArray(arr)) addList(arr);
-          }
-        } catch (e) {}
+        const dirs = [`${info.folder}/images`, `${info.folder}/image`, info.folder, 'images', 'image'];
+        await Promise.all(dirs.map(async (dir) => {
+          try {
+            const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${dir}?ref=${encodeURIComponent(info.branch)}&t=${ts}`;
+            const r = await fetch(apiUrl, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } });
+            if (r && r.ok) {
+              const arr = await r.json();
+              if (Array.isArray(arr)) addList(arr, dir);
+            }
+          } catch (e) {}
+        }));
       }
 
       const list = Array.from(found.values()).sort((a, b) => a.filename.localeCompare(b.filename, 'zh-CN'));
@@ -9778,7 +9782,22 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       if (!course || !Array.isArray(ghImagesIndex) || !ghImagesIndex.length) return null;
       const stem = String(course.ghStem || course.id || '').replace(/^gh[-:]/, '').trim().toLowerCase();
       if (!stem) return null;
-      return ghImagesIndex.find(im => im.stem.toLowerCase() === stem) || null;
+      // 1) Exact stem match
+      const exact = ghImagesIndex.find(im => im.stem.toLowerCase() === stem);
+      if (exact) return exact;
+      // 2) Strip optional HSK<n>- prefix on either side (e.g., HSK2-lesson1-text1-机场接机 <-> lesson1-text1-机场接机)
+      const stripHsk = (s) => s.replace(/^hsk\s*\d+[-_\s]*/i, '').trim();
+      const sCore = stripHsk(stem);
+      const coreHit = ghImagesIndex.find(im => {
+        const iCore = stripHsk(im.stem.toLowerCase());
+        return iCore && sCore && (iCore === sCore || sCore.endsWith(iCore) || iCore.endsWith(sCore));
+      });
+      if (coreHit) return coreHit;
+      // 3) Substring match on meaningful stems (>= 4 chars)
+      return ghImagesIndex.find(im => {
+        const is = im.stem.toLowerCase();
+        return is.length >= 4 && (stem.includes(is) || is.includes(stem));
+      }) || null;
     }
 
     function resolveSceneImage(course) {
@@ -9895,7 +9914,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         <div class="sp-img-toolbar">
           <select class="sp-img-select" aria-label="Scene image source" onchange="setSceneImageChoice(this.value)">
             <option value="auto" ${curPref === 'auto' ? 'selected' : ''}>Auto (Scene)</option>
-            ${repoOpts ? `<optgroup label="GitHub lessons/images">${repoOpts}</optgroup>` : ''}
+            ${repoOpts ? `<optgroup label="GitHub Repo Images">${repoOpts}</optgroup>` : ''}
             <option value="ai-photo" ${curPref === 'ai-photo' ? 'selected' : ''}>AI Photo</option>
             <option value="ai-illust" ${curPref === 'ai-illust' ? 'selected' : ''}>AI Illustration</option>
             <option value="svg" ${curPref === 'svg' ? 'selected' : ''}>SVG Default</option>
@@ -9920,12 +9939,13 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       return toolbar + visual;
     }
 
-    // Hook GitHub images discovery into syncAllGitHubLessons()
+    // Hook GitHub images discovery into syncAllGitHubLessons() and ALWAYS refresh Speaking dropdown
     if (typeof syncAllGitHubLessons === 'function') {
       const _origSyncV29 = syncAllGitHubLessons;
       syncAllGitHubLessons = async function() {
-        fetchFreshGitHubImagesIndex().catch(() => {});
+        const imgP = fetchFreshGitHubImagesIndex().catch(() => []);
         const out = await _origSyncV29.apply(this, arguments);
+        await imgP;
         if (typeof state !== 'undefined' && state.tab === 'speaking' && typeof renderSpeaking === 'function') {
           try { renderSpeaking(); } catch (e) {}
         }
