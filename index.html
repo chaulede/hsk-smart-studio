@@ -9770,6 +9770,13 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     const LEGACY_AI_IMG_PROXY = 'hsk_studio_ai_img_proxy_v1';
 
     const AI_IMG_MODELS = {
+      'zhipu-glm-image': {
+        provider: 'zhipu',
+        label: '智谱 AI · glm-image（资源包/付费）',
+        endpoint: 'https://open.bigmodel.cn/api/paas/v4/images/generations',
+        model: 'glm-image',
+        payload: (prompt) => ({ model: 'glm-image', prompt, size: '1280x1280' })
+      },
       'zhipu-cogview3-flash': {
         provider: 'zhipu',
         label: '智谱 AI · cogview-3-flash（免费）',
@@ -10494,6 +10501,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           <div class="sp-ai-panel-row">
             <select id="sp-ai-provider-select" class="sp-img-select" style="flex:1;min-width:190px" aria-label="AI Image Provider" onchange="saveAiImgProvider(this.value);renderSpeaking()">
               <option value="auto" ${curProvider === 'auto' ? 'selected' : ''}>自动（智谱 → 硅基流动 → fal.ai → Replicate → 免费）</option>
+              <option value="zhipu-glm-image" ${curProvider === 'zhipu-glm-image' ? 'selected' : ''}>智谱 AI · glm-image（资源包/付费）</option>
               <option value="zhipu-cogview3-flash" ${curProvider === 'zhipu-cogview3-flash' ? 'selected' : ''}>智谱 AI · cogview-3-flash（免费）</option>
               <option value="siliconflow-kolors" ${curProvider === 'siliconflow-kolors' ? 'selected' : ''}>硅基流动 · Kwai-Kolors/Kolors</option>
               <option value="fal-schnell" ${curProvider === 'fal-schnell' ? 'selected' : ''}>fal.ai · FLUX.1 schnell (~$0.003)</option>
@@ -10510,7 +10518,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
             <summary>Key 设置（独立保存，与 Teacher Tools 的 Gemini Key 完全隔离）</summary>
             <div class="sp-ai-keys-body">
               <div class="sp-ai-panel-row">
-                <input id="sp-zhipu-key-input" type="password" class="input" style="flex:1;font-size:.78rem" placeholder="智谱 AI API Key（支持浏览器直连 · 免费 CogView-3-Flash）" autocomplete="off" value="${esc(getZhipuApiKey())}" oninput="saveZhipuApiKey(this.value)" />
+                <input id="sp-zhipu-key-input" type="password" class="input" style="flex:1;font-size:.78rem" placeholder="智谱 AI API Key（共用 · 支持 glm-image 资源包 与 免费 CogView-3-Flash）" autocomplete="off" value="${esc(getZhipuApiKey())}" oninput="saveZhipuApiKey(this.value)" />
                 <button type="button" class="btn btn-sm" onclick="toggleKeyMask('sp-zhipu-key-input', this)">显示</button>
               </div>
               <div class="sp-ai-panel-row">
