@@ -8875,7 +8875,8 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       if (info.owner && info.repo) {
         try {
           const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${info.folder}?ref=${encodeURIComponent(info.branch)}&t=${ts}`;
-          const r = await fetch(apiUrl, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } });
+          // v32: plain GET (no cache:'no-store' or custom Accept header) so api.github.com CORS preflight never blocks browser
+          const r = await fetch(apiUrl);
           if (r && r.ok) {
             const arr = await r.json();
             if (Array.isArray(arr)) lists.push(arr);
@@ -9702,52 +9703,110 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       const url = `./${dir}/${enc}`;
       const download_url = (typeof raw === 'object' && raw.download_url)
         ? String(raw.download_url)
-        : (info.owner && info.repo ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${dir}/${enc}` : url);
+        : (info.owner && info.repo ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${encodeRepoPath(dir)}/${enc}` : url);
       return { filename, stem, dir, path: `${dir}/${filename}`, url, download_url };
     }
 
+    let ghImagesLoading = false;
+    let ghImagesLastAttempt = 0;
+
+    function encodeRepoPath(p) {
+      return String(p || '').split('/').filter(Boolean).map(seg => encodeURIComponent(seg)).join('/');
+    }
+
     async function fetchFreshGitHubImagesIndex() {
-      const info = (typeof resolveGitHubRepoInfo === 'function') ? resolveGitHubRepoInfo() : { owner: 'chaulede', repo: 'hsk-smart-studio', branch: 'main', folder: 'lessons' };
-      const ts = Date.now();
-      const isHttp = /^https?:$/i.test(String(window.location?.protocol || ''));
-      const found = new Map();
-      const addList = (arr, dirPath) => {
-        (arr || []).forEach(item => {
-          const norm = normalizeGhImageEntry(item, info, dirPath);
-          if (norm && !found.has(norm.filename.toLowerCase())) found.set(norm.filename.toLowerCase(), norm);
-        });
-      };
+      if (ghImagesLoading) return ghImagesIndex || [];
+      ghImagesLoading = true;
+      ghImagesLastAttempt = Date.now();
+      try {
+        const info = (typeof resolveGitHubRepoInfo === 'function') ? resolveGitHubRepoInfo() : { owner: 'chaulede', repo: 'hsk-smart-studio', branch: 'main', folder: 'lessons' };
+        const ts = Date.now();
+        const isHttp = /^https?:$/i.test(String(window.location?.protocol || ''));
+        const found = new Map();
+        const addList = (arr, dirPath) => {
+          (arr || []).forEach(item => {
+            const norm = normalizeGhImageEntry(item, info, dirPath);
+            if (norm && !found.has(norm.path.toLowerCase())) found.set(norm.path.toLowerCase(), norm);
+          });
+        };
 
-      // Optional images[] inside ./lessons/manifest.json
-      if (isHttp) {
-        try {
-          const r = await fetch(`./${info.folder}/manifest.json?t=${ts}`, { cache: 'no-store' });
-          if (r && r.ok) {
-            const j = await r.json();
-            if (j && Array.isArray(j.images)) addList(j.images, `${info.folder}/images`);
-          }
-        } catch (e) {}
-      }
+        // 1) Same-origin static manifest fallbacks (zero API quota, immune to rate limits)
+        if (isHttp) {
+          const manifestTargets = [
+            { url: `./${info.folder}/manifest.json?t=${ts}`, dir: `${info.folder}/image`, field: 'images' },
+            { url: `./${info.folder}/image/manifest.json?t=${ts}`, dir: `${info.folder}/image`, field: 'any' },
+            { url: `./${info.folder}/images/manifest.json?t=${ts}`, dir: `${info.folder}/images`, field: 'any' }
+          ];
+          await Promise.all(manifestTargets.map(async (mt) => {
+            try {
+              const r = await fetch(mt.url, { cache: 'no-store' });
+              if (r && r.ok) {
+                const j = await r.json();
+                if (mt.field === 'images') {
+                  if (j && Array.isArray(j.images)) addList(j.images, mt.dir);
+                } else {
+                  const arr = Array.isArray(j) ? j : (j && Array.isArray(j.images) ? j.images : []);
+                  if (arr.length) addList(arr, mt.dir);
+                }
+              }
+            } catch (e) {}
+          }));
+        }
 
-      // v31: Scan lessons/images, lessons/image, lessons, images, image in parallel (fail silently for missing folders)
-      if (info.owner && info.repo) {
-        const dirs = [`${info.folder}/images`, `${info.folder}/image`, info.folder, 'images', 'image'];
-        await Promise.all(dirs.map(async (dir) => {
+        // 2) v32: GitHub Git Trees API — 1 SINGLE plain GET request (NO cache:'no-store' / NO custom headers so CORS preflight never blocks!)
+        let treeOk = false;
+        if (info.owner && info.repo) {
           try {
-            const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${dir}?ref=${encodeURIComponent(info.branch)}&t=${ts}`;
-            const r = await fetch(apiUrl, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } });
+            const treeUrl = `https://api.github.com/repos/${encodeURIComponent(info.owner)}/${encodeURIComponent(info.repo)}/git/trees/${encodeURIComponent(info.branch)}?recursive=1`;
+            const r = await fetch(treeUrl);
             if (r && r.ok) {
-              const arr = await r.json();
-              if (Array.isArray(arr)) addList(arr, dir);
+              const data = await r.json();
+              if (data && Array.isArray(data.tree)) {
+                treeOk = true;
+                data.tree.forEach(node => {
+                  if (!node || node.type !== 'blob' || !node.path) return;
+                  if (!/\.(jpe?g|png|webp|gif)$/i.test(node.path)) return;
+                  const parts = String(node.path).split('/');
+                  const filename = parts.pop();
+                  const dir = parts.join('/') || '';
+                  const encPath = encodeRepoPath(node.path);
+                  const url = `./${encPath}`;
+                  const download_url = `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${encPath}`;
+                  const stem = filename.replace(/\.(jpe?g|png|webp|gif)$/i, '').trim();
+                  if (!found.has(node.path.toLowerCase())) {
+                    found.set(node.path.toLowerCase(), { filename, stem, dir, path: node.path, url, download_url });
+                  }
+                });
+              }
             }
           } catch (e) {}
-        }));
-      }
+        }
 
-      const list = Array.from(found.values()).sort((a, b) => a.filename.localeCompare(b.filename, 'zh-CN'));
-      ghImagesIndex = list;
-      try { safeStorageSet(STORE_GH_IMAGES, JSON.stringify(list)); } catch (e) {}
-      return list;
+        // 3) Fallback: Contents API per folder (also plain GET, zero CORS-breaking headers)
+        if (!treeOk && info.owner && info.repo) {
+          const dirs = [`${info.folder}/image`, `${info.folder}/images`, info.folder, 'images', 'image'];
+          await Promise.all(dirs.map(async (dir) => {
+            try {
+              const apiUrl = `https://api.github.com/repos/${encodeURIComponent(info.owner)}/${encodeURIComponent(info.repo)}/contents/${encodeRepoPath(dir)}?ref=${encodeURIComponent(info.branch)}`;
+              const r = await fetch(apiUrl);
+              if (r && r.ok) {
+                const arr = await r.json();
+                if (Array.isArray(arr)) addList(arr, dir);
+              }
+            } catch (e) {}
+          }));
+        }
+
+        const list = Array.from(found.values()).sort((a, b) => a.filename.localeCompare(b.filename, 'zh-CN'));
+        // Only overwrite cache if we actually discovered images OR tree/manifest succeeded cleanly
+        if (list.length > 0 || treeOk) {
+          ghImagesIndex = list;
+          try { safeStorageSet(STORE_GH_IMAGES, JSON.stringify(list)); } catch (e) {}
+        }
+        return ghImagesIndex || [];
+      } finally {
+        ghImagesLoading = false;
+      }
     }
 
     function resolveExplicitSceneImageUrl(rawPath) {
@@ -9901,6 +9960,14 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     }
 
     function renderSpeakingSceneCardInner(c) {
+      // v32: if repo images haven't loaded yet, fetch quietly once and re-render dropdown automatically
+      if ((!ghImagesIndex || !ghImagesIndex.length) && !ghImagesLoading && (Date.now() - ghImagesLastAttempt > 15000)) {
+        fetchFreshGitHubImagesIndex().then(list => {
+          if (list && list.length && typeof state !== 'undefined' && state.tab === 'speaking' && typeof renderSpeaking === 'function') {
+            try { renderSpeaking(); } catch (e) {}
+          }
+        }).catch(() => {});
+      }
       const res = resolveSceneImage(c);
       const cid = c.id || 'default';
       const curPref = sceneImgPrefMap[cid] || 'auto';
@@ -9945,11 +10012,11 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       syncAllGitHubLessons = async function() {
         const imgP = fetchFreshGitHubImagesIndex().catch(() => []);
         const out = await _origSyncV29.apply(this, arguments);
-        await imgP;
+        const imgs = await imgP;
         if (typeof state !== 'undefined' && state.tab === 'speaking' && typeof renderSpeaking === 'function') {
           try { renderSpeaking(); } catch (e) {}
         }
-        return out;
+        return Object.assign({}, out || {}, { imagesCount: (imgs || []).length });
       };
     }
 
