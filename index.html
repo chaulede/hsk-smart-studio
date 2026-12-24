@@ -2073,6 +2073,405 @@
       border-radius: 999px;
       pointer-events: none;
     }
+
+    /* =====================================================================
+       v38: COMIC STORY MODULE (Integrated from k_pop.html, warm ivory theme)
+       ===================================================================== */
+    .comic-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .comic-toolbar-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .comic-toolbar-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--paper-tray-soft);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .comic-view-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .comic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .comic-grid.mode-stack {
+      grid-template-columns: 1fr;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .comic-grid.mode-slide {
+      grid-template-columns: 1fr;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .comic-grid.mode-slide .comic-card {
+      display: none;
+    }
+    .comic-grid.mode-slide .comic-card.active-slide {
+      display: flex;
+      animation: comicFadeIn 0.22s ease;
+    }
+    .comic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .comic-img-wrap {
+      position: relative;
+      background: var(--paper-tray-soft);
+      border-bottom: 1px solid var(--border);
+      cursor: zoom-in;
+      min-height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .comic-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      max-height: 460px;
+    }
+    .comic-num-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--vermilion);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(201, 75, 52, 0.35);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .comic-src-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(27, 59, 75, 0.78);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .comic-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 34px 18px;
+      text-align: center;
+      width: 100%;
+      background: linear-gradient(135deg, #FAF7F2, #FCEEE9);
+      color: var(--muted);
+      cursor: default;
+    }
+    .comic-fallback .fb-num {
+      font-size: 2.35rem;
+      font-weight: 800;
+      color: var(--vermilion);
+      line-height: 1;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+    .comic-fallback .fb-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .comic-fallback .fb-hint {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+    .comic-fallback code {
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--ink);
+      font-size: 0.74rem;
+    }
+    .comic-panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: var(--paper-tray-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .comic-status-mini {
+      padding: 5px 12px;
+      font-size: 0.74rem;
+      line-height: 1.35;
+      color: var(--ink);
+      background: var(--ink-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .comic-status-mini.error {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-bottom-color: var(--bad-border);
+    }
+    .comic-status-mini.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-bottom-color: var(--ok-border);
+    }
+    .comic-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .comic-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .comic-head h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .comic-head .comic-en {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .comic-sub-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .comic-vocab-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .comic-vocab-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--paper-tray-soft);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      color: var(--ink);
+    }
+    .comic-vocab-chip:hover {
+      border-color: var(--vermilion);
+      background: var(--peach-bg);
+      transform: translateY(-1px);
+    }
+    .comic-vocab-chip .zh-line {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .comic-vocab-chip .py-en {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .comic-ref-box {
+      display: none;
+      margin-top: 8px;
+      background: var(--ink-soft);
+      border: 1px solid #CFDDE5;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .comic-ref-box.open {
+      display: block;
+      animation: comicFadeIn 0.2s ease;
+    }
+    .comic-ref-zh {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.65;
+      margin: 0;
+    }
+    .comic-ref-py {
+      font-size: 0.86rem;
+      color: var(--vermilion);
+      font-weight: 600;
+      margin: 4px 0 2px;
+    }
+    .comic-ref-en {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+      margin: 2px 0 0;
+    }
+    .comic-hide-py .comic-py-only,
+    .comic-hide-py .comic-py-sep,
+    .comic-hide-py .comic-ref-py {
+      display: none !important;
+    }
+    .comic-slide-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 14px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+    }
+    .comic-slide-counter {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--ink);
+      min-width: 78px;
+      text-align: center;
+    }
+    #comic-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9992;
+      background: rgba(15, 23, 42, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+    #comic-lightbox.open {
+      display: flex;
+      animation: comicFadeIn 0.2s ease;
+    }
+    #comic-lightbox img {
+      max-width: 95vw;
+      max-height: 82vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      background: #fff;
+      object-fit: contain;
+    }
+    .comic-lb-close {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .comic-lb-close:hover {
+      background: var(--vermilion);
+    }
+    .comic-lb-caption {
+      margin-top: 12px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    /* Clean presentation modes: hide upload/AI buttons, keep large images, vocab, pinyin & slide nav */
+    body.present-mode .comic-panel-actions,
+    body.big-screen-mode .comic-panel-actions,
+    body.big-screen .comic-panel-actions,
+    body.teach-mode .comic-panel-actions,
+    body.present-mode .comic-status-mini,
+    body.big-screen-mode .comic-status-mini,
+    body.big-screen .comic-status-mini,
+    body.teach-mode .comic-status-mini,
+    body.present-mode .comic-src-badge,
+    body.big-screen-mode .comic-src-badge,
+    body.big-screen .comic-src-badge,
+    body.teach-mode .comic-src-badge,
+    body.present-mode .comic-local-folder-controls,
+    body.big-screen-mode .comic-local-folder-controls,
+    body.big-screen .comic-local-folder-controls,
+    body.teach-mode .comic-local-folder-controls {
+      display: none !important;
+    }
+    .comic-local-folder-controls {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .comic-local-status {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ok);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    @keyframes comicFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 820px) {
+      .comic-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -4143,6 +4542,12 @@
       drillRefOpen: {},
       // Speaking
       spSub: 'ladder',
+      // v38: Comic Story state
+      comicView: 'grid',       // grid | stack | slide
+      comicSlideIdx: 0,
+      comicAllRefsOpen: false,
+      comicOpenRefs: {},       // `${cid}::${num}` -> bool
+      comicShowPy: true,
       spLv: 1,
       spShowEn: true,
       spInput: '',
@@ -4368,16 +4773,44 @@
       else { el.textContent = ''; el.classList.add('hidden'); }
     }
 
+    function extractTextbookPrefix(raw) {
+      const s = String(raw || '').trim().replace(/\\/g, '/').replace(/^\.?\/?lessons\/(?:images?\/)?/i, '');
+      if (!s) return '';
+      const segs = s.split('/').filter(Boolean);
+      if (segs.length >= 2) {
+        const dirTag = segs[0].replace(/[^A-Za-z0-9\u4e00-\u9fff_-]/g, '');
+        if (dirTag && !/^images?$/i.test(dirTag)) return dirTag.toUpperCase();
+      }
+      const base = segs[segs.length - 1] || s;
+      // Match explicit textbook prefix like HSK2-, FZHY-, YCT3-, BCT1-, NPCR- (not generic lesson1- / text1-)
+      const pm = base.match(/^([A-Za-z]{2,8}\d*)[-_]/);
+      if (pm && !/^(lesson|text|unit|part|img|image|scene|pic|page|comic)\d*$/i.test(pm[1])) {
+        return pm[1].toUpperCase();
+      }
+      return '';
+    }
+
+    function encodeRelPath(p) {
+      return String(p || '').split('/').filter(Boolean).map(seg => encodeURIComponent(seg)).join('/');
+    }
+
     function normalizeGhEntry(item) {
-      const rawName = (typeof item === 'string') ? item : (item && (item.file || item.filename || item.name)) || '';
-      const filename = String(rawName).trim().replace(/^\.?\/?lessons\//i, '');
-      if (!filename || !/\.(md|txt)$/i.test(filename) || /^readme\.md$/i.test(filename)) return null;
-      const stem = filename.replace(/\.(md|txt)$/i, '');
-      const label = (typeof item === 'object' && item && item.title) ? String(item.title).trim() : formatGitHubLessonLabel(filename);
+      const rawName = (typeof item === 'string') ? item : (item && (item.path || item.file || item.filename || item.name)) || '';
+      const filename = String(rawName).trim().replace(/\\/g, '/').replace(/^\.?\/?lessons\//i, '').replace(/^\/+/, '');
+      if (!filename || !/\.(md|txt)$/i.test(filename)) return null;
+      const baseName = filename.split('/').pop() || filename;
+      if (/^readme\.md$/i.test(baseName)) return null;
+      const stem = baseName.replace(/\.(md|txt)$/i, '');
+      const relDir = filename.includes('/') ? filename.slice(0, filename.lastIndexOf('/')) : '';
+      const book = (typeof item === 'object' && item && item.book)
+        ? String(item.book).trim().toUpperCase()
+        : extractTextbookPrefix(filename);
+      const label = (typeof item === 'object' && item && item.title) ? String(item.title).trim() : formatGitHubLessonLabel(baseName);
       const folder = GITHUB_LESSONS_CONFIG.folder || 'lessons';
-      const url = (typeof item === 'object' && item && item.url) ? String(item.url) : `./${folder}/${encodeURIComponent(filename)}`;
+      const path = `${folder}/${filename}`;
+      const url = (typeof item === 'object' && item && item.url) ? String(item.url) : `./${folder}/${encodeRelPath(filename)}`;
       const download_url = (typeof item === 'object' && item && item.download_url) ? String(item.download_url) : '';
-      return { filename, stem, label, url, download_url };
+      return { filename, baseName, path, relDir, book, stem, label, url, download_url };
     }
 
     function mergeGhEntries(lists) {
@@ -4386,21 +4819,20 @@
         (arr || []).forEach(raw => {
           const norm = normalizeGhEntry(raw);
           if (!norm) return;
-          const key = norm.filename.toLowerCase();
+          const key = (norm.path || norm.filename).toLowerCase();
           if (!map.has(key)) map.set(key, norm);
           else {
             const prev = map.get(key);
-            map.set(key, {
-              filename: prev.filename,
-              stem: prev.stem,
+            map.set(key, Object.assign({}, prev, norm, {
               label: prev.label || norm.label,
               url: prev.url || norm.url,
-              download_url: prev.download_url || norm.download_url
-            });
+              download_url: prev.download_url || norm.download_url,
+              book: prev.book || norm.book
+            }));
           }
         });
       });
-      return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'zh-CN'));
+      return Array.from(map.values()).sort((a, b) => a.filename.localeCompare(b.filename, 'zh-CN', { numeric: true }));
     }
 
     async function loadGitHubLessonsIndex(forceRefresh) {
@@ -4574,11 +5006,30 @@
           .join('');
         let ghOpts = '';
         if (ghLessonsIndex.length) {
-          ghOpts = `<optgroup label="GitHub Lessons">` + ghLessonsIndex.map(g => {
-            const loadedId = 'gh-' + g.stem;
-            const isSel = state.activeCourseId === loadedId;
-            return `<option value="gh:${esc(g.filename)}" ${isSel ? 'selected' : ''}>${esc(g.label)}</option>`;
-          }).join('') + `</optgroup>`;
+          const groups = new Map();
+          ghLessonsIndex.forEach(g => {
+            const book = g.book || extractTextbookPrefix(g.path || g.filename) || 'GitHub Lessons';
+            if (!groups.has(book)) groups.set(book, []);
+            groups.get(book).push(g);
+          });
+          const sortedBooks = Array.from(groups.keys()).sort((a, b) => {
+            if (a === 'GitHub Lessons') return 1;
+            if (b === 'GitHub Lessons') return -1;
+            return a.localeCompare(b, 'zh-CN', { numeric: true });
+          });
+          ghOpts = sortedBooks.map(book => {
+            const items = groups.get(book).slice().sort((a, b) => {
+              const ka = String(a.stem || a.label || a.filename);
+              const kb = String(b.stem || b.label || b.filename);
+              return ka.localeCompare(kb, 'zh-CN', { numeric: true });
+            });
+            const grpLabel = book === 'GitHub Lessons' ? 'GitHub Lessons' : `教材 · ${book}`;
+            return `<optgroup label="${esc(grpLabel)}">` + items.map(g => {
+              const loadedId = 'gh-' + g.stem;
+              const isSel = state.activeCourseId === loadedId;
+              return `<option value="gh:${esc(g.filename)}" ${isSel ? 'selected' : ''}>${esc(g.label)}</option>`;
+            }).join('') + `</optgroup>`;
+          }).join('');
         }
         sel.innerHTML = localOpts + ghOpts;
       }
@@ -6781,25 +7232,33 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
         `;
       }
 
-      document.getElementById('panel-speaking').innerHTML = `
-        <div class="subbar">
-          <div class="seg-group">
-            <button class="seg-btn ${state.spSub === 'ladder' ? 'active' : ''}" onclick="state.spSub='ladder';renderSpeaking()">Scaffolding</button>
-            <button class="seg-btn ${state.spSub === 'tips' ? 'active' : ''}" onclick="state.spSub='tips';renderSpeaking()">Speaking Tips</button>
-            <button class="seg-btn ${state.spSub === 'roleplay' ? 'active' : ''}" onclick="state.spSub='roleplay';renderSpeaking()">Role-Play</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button class="toggle-pill ${state.spShowEn ? 'on-l1' : ''}" onclick="toggleSpEn()"><span class="dot"></span>EN Notes</button>
-            <button class="btn btn-sm" onclick="openLightbox()">Zoom Picture</button>
-          </div>
-        </div>
+      const isComicSub = state.spSub === 'comic';
+      const speakingBody = isComicSub
+        ? renderComicStorySection(c)
+        : `
         <div class="sp-grid">
           <div class="card">
             ${renderSpeakingSceneCardInner(c)}
             <div class="small muted mt-2" style="text-align:center">Click numbered pins to hear key words, or click the picture to zoom.</div>
           </div>
           <div class="card">${right}</div>
+        </div>`;
+
+      document.getElementById('panel-speaking').innerHTML = `
+        <div class="subbar">
+          <div class="seg-group">
+            <button class="seg-btn ${state.spSub === 'ladder' ? 'active' : ''}" onclick="state.spSub='ladder';renderSpeaking()">Scaffolding</button>
+            <button class="seg-btn ${state.spSub === 'tips' ? 'active' : ''}" onclick="state.spSub='tips';renderSpeaking()">Speaking Tips</button>
+            <button class="seg-btn ${state.spSub === 'roleplay' ? 'active' : ''}" onclick="state.spSub='roleplay';renderSpeaking()">Role-Play</button>
+            <button class="seg-btn ${isComicSub ? 'active' : ''}" onclick="state.spSub='comic';state.comicSlideIdx=0;renderSpeaking()">连环画 Comic</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            ${isComicSub ? `<button class="toggle-pill ${state.comicShowPy !== false ? 'on-py' : ''}" onclick="toggleComicPinyin()"><span class="dot"></span>拼音</button>` : ''}
+            <button class="toggle-pill ${state.spShowEn ? 'on-l1' : ''}" onclick="toggleSpEn()"><span class="dot"></span>EN Notes</button>
+            ${isComicSub ? '' : `<button class="btn btn-sm" onclick="openLightbox()">Zoom Picture</button>`}
+          </div>
         </div>
+        ${speakingBody}
       `;
     
       appendPicSpeakCard();
@@ -8263,7 +8722,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       if (e.key === 'Escape') {
         if (teachState.pop) { toggleTeachPop('', false); return; }
         if (teachState.drawOn) { toggleTeachDraw(false); return; }
-        ['vocab-modal','lightbox-modal','help-modal','upload-modal','review-modal'].forEach(id => toggleModal(id, false));
+        ['vocab-modal','lightbox-modal','help-modal','upload-modal','review-modal'].forEach(id => toggleModal(id, false)); if (typeof closeComicLightbox === 'function') closeComicLightbox();
         openToolsDrawer(false);
         return;
       }
@@ -8925,42 +9384,72 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       });
     }
 
-    async function fetchFreshGitHubIndex() {
+    async function fetchFreshGitHubIndex(opts) {
       const info = resolveGitHubRepoInfo();
       const ts = Date.now();
       const lists = [];
       const isHttp = /^https?:$/i.test(String(window.location?.protocol || ''));
+      const forceApiFallback = !!(opts && opts.forceApiFallback);
+      let manifestLessonsHit = false;
 
-      // 1) Local manifest.json (only when served over http/https)
+      // 1) v40: Prefer static same-origin ./lessons/manifest.json (zero api.github.com quota!)
       if (isHttp) {
         try {
           const r = await fetch(`./${info.folder}/manifest.json?t=${ts}`, { cache: 'no-store' });
           if (r && r.ok) {
             const j = await r.json();
             const arr = Array.isArray(j) ? j : (Array.isArray(j.lessons) ? j.lessons : []);
-            lists.push(arr);
+            if (arr.length) {
+              lists.push(arr);
+              manifestLessonsHit = true;
+            }
+            // Prime image index from the same manifest.json in one request
+            if (j && !Array.isArray(j) && Array.isArray(j.images) && j.images.length && typeof normalizeGhImageEntry === 'function') {
+              const primed = j.images.map(it => normalizeGhImageEntry(it, info, `${info.folder}/image`)).filter(Boolean);
+              if (primed.length) {
+                ghImagesIndex = primed;
+                try { safeStorageSet(STORE_GH_IMAGES, JSON.stringify(primed)); } catch (e) {}
+              }
+            }
           }
         } catch (e) {}
       }
 
-      // 2) GitHub public Contents API (always bypasses cache)
-      if (info.owner && info.repo) {
+      // 2) Fallback: GitHub Git Trees API (supports multi-level lessons/<book>/ subdirectories, plain GET no CORS preflight)
+      if ((!manifestLessonsHit || forceApiFallback) && info.owner && info.repo) {
+        let treeOk = false;
         try {
-          const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${info.folder}?ref=${encodeURIComponent(info.branch)}&t=${ts}`;
-          // v32: plain GET (no cache:'no-store' or custom Accept header) so api.github.com CORS preflight never blocks browser
-          const r = await fetch(apiUrl);
+          const treeUrl = `https://api.github.com/repos/${encodeURIComponent(info.owner)}/${encodeURIComponent(info.repo)}/git/trees/${encodeURIComponent(info.branch)}?recursive=1`;
+          const r = await fetch(treeUrl);
           if (r && r.ok) {
-            const arr = await r.json();
-            if (Array.isArray(arr)) lists.push(arr);
+            const data = await r.json();
+            if (data && Array.isArray(data.tree)) {
+              treeOk = true;
+              const prefix = `${info.folder}/`.toLowerCase();
+              const lessonBlobs = data.tree
+                .filter(n => n && n.type === 'blob' && n.path && String(n.path).toLowerCase().startsWith(prefix) && /\.(md|txt)$/i.test(n.path))
+                .map(n => n.path);
+              if (lessonBlobs.length) lists.push(lessonBlobs);
+            }
           }
         } catch (e) {}
+        if (!treeOk) {
+          try {
+            const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${info.folder}?ref=${encodeURIComponent(info.branch)}`;
+            const r = await fetch(apiUrl);
+            if (r && r.ok) {
+              const arr = await r.json();
+              if (Array.isArray(arr)) lists.push(arr);
+            }
+          } catch (e) {}
+        }
       }
 
       const merged = typeof mergeGhEntries === 'function' ? mergeGhEntries(lists) : [];
-      // Ensure every entry has a usable raw GitHub download_url fallback for local/offline-file use
+      // Ensure every entry has a usable raw GitHub download_url fallback supporting nested subdirs
       return merged.map(e => {
         const rawFallback = (info.owner && info.repo)
-          ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${info.folder}/${encodeURIComponent(e.filename)}`
+          ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${info.folder}/${encodeRelPath(e.filename)}`
           : e.url;
         return Object.assign({}, e, { download_url: e.download_url || rawFallback });
       });
@@ -10199,16 +10688,28 @@ The coordinate complex sentence “又……又……” is used before adjectiv
 
     function normalizeGhImageEntry(raw, info, dirPath) {
       if (!raw) return null;
-      const filename = typeof raw === 'string' ? raw.trim() : String(raw.name || raw.filename || '').trim();
-      if (!filename || !/\.(jpe?g|png|webp|gif)$/i.test(filename)) return null;
+      const rawStr = typeof raw === 'string' ? raw.trim() : String(raw.path || raw.name || raw.filename || '').trim();
+      if (!rawStr) return null;
+      const cleanRaw = rawStr.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
+      if (!/\.(jpe?g|png|webp|gif)$/i.test(cleanRaw)) return null;
+
+      let fullPath = cleanRaw;
+      if (!cleanRaw.includes('/')) {
+        const baseDir = String(dirPath || (info.folder + '/image')).replace(/^\/+|\/+$/g, '');
+        fullPath = `${baseDir}/${cleanRaw}`;
+      }
+      const parts = fullPath.split('/');
+      const filename = parts[parts.length - 1];
+      const dir = parts.slice(0, -1).join('/');
       const stem = filename.replace(/\.(jpe?g|png|webp|gif)$/i, '').trim();
-      const enc = encodeURIComponent(filename);
-      const dir = String(dirPath || (info.folder + '/images')).replace(/^\/+|\/+$/g, '');
-      const url = `./${dir}/${enc}`;
-      const download_url = (typeof raw === 'object' && raw.download_url)
+      const book = (typeof raw === 'object' && raw && raw.book)
+        ? String(raw.book).trim().toUpperCase()
+        : extractTextbookPrefix(fullPath);
+      const url = `./${encodeRepoPath(fullPath)}`;
+      const download_url = (typeof raw === 'object' && raw && raw.download_url)
         ? String(raw.download_url)
-        : (info.owner && info.repo ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${encodeRepoPath(dir)}/${enc}` : url);
-      return { filename, stem, dir, path: `${dir}/${filename}`, url, download_url };
+        : (info.owner && info.repo ? `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${encodeRepoPath(fullPath)}` : url);
+      return { filename, stem, dir, book, path: fullPath, url, download_url };
     }
 
     let ghImagesLoading = false;
@@ -10257,9 +10758,9 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           }));
         }
 
-        // 2) v32: GitHub Git Trees API — 1 SINGLE plain GET request (NO cache:'no-store' / NO custom headers so CORS preflight never blocks!)
-        let treeOk = false;
-        if (info.owner && info.repo) {
+        // 2) v40: Skip api.github.com when static manifest.json already provided images (zero rate-limit pressure!)
+        let treeOk = found.size > 0;
+        if (!treeOk && info.owner && info.repo) {
           try {
             const treeUrl = `https://api.github.com/repos/${encodeURIComponent(info.owner)}/${encodeURIComponent(info.repo)}/git/trees/${encodeURIComponent(info.branch)}?recursive=1`;
             const r = await fetch(treeUrl);
@@ -10342,23 +10843,47 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=680&nologo=true&seed=${sceneImgSeedMap[cid]}`;
     }
 
+    function isBookPrefixCompatible(courseBook, imgBook) {
+      const cb = String(courseBook || '').trim().toUpperCase();
+      const ib = String(imgBook || '').trim().toUpperCase();
+      if (!cb || !ib) return true; // legacy unprefixed image/lesson stays compatible
+      return cb === ib;
+    }
+
     function findMatchedRepoImage(course) {
       if (!course || !Array.isArray(ghImagesIndex) || !ghImagesIndex.length) return null;
       const stem = String(course.ghStem || course.id || '').replace(/^gh[-:]/, '').trim().toLowerCase();
       if (!stem) return null;
-      // 1) Exact stem match
-      const exact = ghImagesIndex.find(im => im.stem.toLowerCase() === stem);
-      if (exact) return exact;
-      // 2) Strip optional HSK<n>- prefix on either side (e.g., HSK2-lesson1-text1-机场接机 <-> lesson1-text1-机场接机)
+      const courseBook = String(course.ghBook || extractTextbookPrefix(course.ghFile || stem) || '').trim().toUpperCase();
+      const imgBookOf = (im) => String((im && im.book) || extractTextbookPrefix((im && (im.path || im.filename || im.stem)) || '') || '').trim().toUpperCase();
+
+      // Exclude comic panel images (ending in -1..-9 or _1.._9) from main lesson hero matching unless exact
+      const isComicPanelImg = (im) => {
+        const s = String((im && im.stem) || '').toLowerCase();
+        return /[-_][1-9]$/.test(s) && s !== stem;
+      };
+
+      // 1) Exact stem match (prefer matching textbook directory/prefix when duplicates exist)
+      const exactSameBook = ghImagesIndex.find(im => im.stem.toLowerCase() === stem && imgBookOf(im) === courseBook && courseBook);
+      if (exactSameBook) return exactSameBook;
+      const exactAny = ghImagesIndex.find(im => im.stem.toLowerCase() === stem && isBookPrefixCompatible(courseBook, imgBookOf(im)));
+      if (exactAny) return exactAny;
+
+      // 2) Conflict-safe fallback: strip optional HSK<n>- prefix (keeps legacy lesson1-text1-机场接机.jpeg 100% compatible)
       const stripHsk = (s) => s.replace(/^hsk\s*\d+[-_\s]*/i, '').trim();
       const sCore = stripHsk(stem);
       const coreHit = ghImagesIndex.find(im => {
+        if (isComicPanelImg(im)) return false;
+        if (!isBookPrefixCompatible(courseBook, imgBookOf(im))) return false;
         const iCore = stripHsk(im.stem.toLowerCase());
         return iCore && sCore && (iCore === sCore || sCore.endsWith(iCore) || iCore.endsWith(sCore));
       });
       if (coreHit) return coreHit;
-      // 3) Substring match on meaningful stems (>= 4 chars)
+
+      // 3) Conflict-safe substring match on meaningful stems (>= 4 chars)
       return ghImagesIndex.find(im => {
+        if (isComicPanelImg(im)) return false;
+        if (!isBookPrefixCompatible(courseBook, imgBookOf(im))) return false;
         const is = im.stem.toLowerCase();
         return is.length >= 4 && (stem.includes(is) || is.includes(stem));
       }) || null;
@@ -10600,6 +11125,654 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       };
     }
 
+
+    // =====================================================================
+    // v38: COMIC STORY MODULE ENGINE (Dynamic HSK mapping + 3 image sources)
+    // =====================================================================
+    const comicState = {
+      uploads: {},   // `${cid}::${num}` -> dataUrl
+      aiUrls: {},    // `${cid}::${num}` -> { url, modelLabel }
+      loading: {},   // `${cid}::${num}` -> bool
+      status: {}     // `${cid}::${num}` -> { kind: 'info'|'ok'|'error', text: string }
+    };
+    // v39: Session-scoped local folder image index (revoked cleanly on replace/clear)
+    let localComicImages = [];
+
+    function clearComicLocalFolder(skipRender) {
+      localComicImages.forEach(item => {
+        if (item && item.url && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+          try { URL.revokeObjectURL(item.url); } catch (e) {}
+        }
+      });
+      localComicImages = [];
+      if (!skipRender && typeof renderSpeaking === 'function') {
+        renderSpeaking();
+      }
+      if (!skipRender && typeof toast === 'function') {
+        toast('已清除本地图片目录缓存');
+      }
+    }
+
+    function handleComicLocalFolder(inputEl) {
+      const files = inputEl && inputEl.files ? Array.from(inputEl.files) : [];
+      if (!files.length) return;
+      clearComicLocalFolder(true);
+      const isImg = /\.(png|jpe?g|webp|gif|bmp)$/i;
+      const next = [];
+      for (const f of files) {
+        const fname = String(f.name || '').trim();
+        if (!fname || !isImg.test(fname)) continue;
+        if (f.type && !String(f.type).startsWith('image/')) continue;
+        const relPath = String(f.webkitRelativePath || fname).replace(/\\/g, '/');
+        const stem = fname.replace(/\.[^.]+$/, '');
+        const url = (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function')
+          ? URL.createObjectURL(f)
+          : '';
+        if (url) next.push({ relPath, filename: fname, stem, url });
+      }
+      localComicImages = next.sort((a, b) => a.filename.localeCompare(b.filename, 'zh-CN'));
+      if (inputEl) inputEl.value = '';
+      const c = cur();
+      const hitCount = c ? countComicLocalHits(c) : 0;
+      if (typeof toast === 'function') {
+        toast(`本地目录已加载 ${localComicImages.length} 张图，本课命中 ${hitCount} 格`);
+      }
+      if (typeof renderSpeaking === 'function') renderSpeaking();
+    }
+
+    function isNumericStemMatch(fStem, num) {
+      const clean = String(fStem || '').trim();
+      if (!/^\d+$/.test(clean)) return false;
+      return parseInt(clean, 10) === parseInt(num, 10);
+    }
+
+    function findComicPanelLocalImage(course, num) {
+      if (!course || !Array.isArray(localComicImages) || !localComicImages.length) return null;
+      const rawStem = getComicLessonStem(course).toLowerCase();
+      const coreStem = stripHskPrefix(rawStem);
+      const n = String(num);
+
+      // Priority 1: exact <lessonStem>-1 / <lessonStem>_1 or stripped HSK prefix
+      for (const im of localComicImages) {
+        const fStem = String(im.stem || '').toLowerCase();
+        if (fStem === `${rawStem}-${n}` || fStem === `${rawStem}_${n}`) return im;
+        if (coreStem && (fStem === `${coreStem}-${n}` || fStem === `${coreStem}_${n}`)) return im;
+      }
+      // Priority 2: subdirectory <lessonStem>/1.* or <coreStem>/1.* (incl. 01.*)
+      for (const im of localComicImages) {
+        const rel = String(im.relPath || im.filename || '').toLowerCase();
+        const fStem = String(im.stem || '').toLowerCase();
+        if (isNumericStemMatch(fStem, num)) {
+          if (rel.includes(`/${rawStem}/`) || rel.startsWith(`${rawStem}/`)) return im;
+          if (coreStem && (rel.includes(`/${coreStem}/`) || rel.startsWith(`${coreStem}/`))) return im;
+        }
+      }
+      // Priority 3: core substring ending with -n or _n
+      if (coreStem && coreStem.length >= 2) {
+        for (const im of localComicImages) {
+          const fStem = String(im.stem || '').toLowerCase();
+          if (fStem.includes(coreStem) && (fStem.endsWith(`-${n}`) || fStem.endsWith(`_${n}`))) return im;
+        }
+      }
+      // Priority 4: pure numeric filename (e.g., 1.png, 01.jpg, 1.jpeg, 1.webp)
+      for (const im of localComicImages) {
+        if (isNumericStemMatch(im.stem, num)) return im;
+      }
+      return null;
+    }
+
+    function countComicLocalHits(course) {
+      if (!localComicImages.length) return 0;
+      const scenes = buildComicScenesForCourse(course);
+      let hits = 0;
+      for (const s of scenes) {
+        if (findComicPanelLocalImage(course, s.num)) hits++;
+      }
+      return hits;
+    }
+
+    function getComicLessonStem(course) {
+      const c = course || cur() || {};
+      let stem = String(c.ghStem || '').trim();
+      if (!stem) {
+        const rawTitle = String(c.title || c.id || 'lesson').replace(/[·•\/:*?"<>|]+/g, '-').trim();
+        stem = rawTitle.replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'lesson';
+      }
+      return stem;
+    }
+
+    function getComicPanelFilename(course, num) {
+      return `${getComicLessonStem(course)}-${num}.png`;
+    }
+
+    function stripHskPrefix(stem) {
+      return String(stem || '').replace(/^hsk\s*\d+[-_\s]*/i, '').trim().toLowerCase();
+    }
+
+    function extractComicScenesFromRawText(rawText) {
+      const txt = String(rawText || '');
+      if (!txt) return [];
+      const lines = txt.split(/\r?\n/);
+      let inComic = false;
+      const scenes = [];
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!inComic) {
+          if (/^(?:#{1,4}\s*)?(?:连环画|漫画|分镜|comic(?:\s*story)?)[：:]?\s*$/i.test(line)) {
+            inComic = true;
+          }
+          continue;
+        }
+        if (/^#{1,3}\s+/.test(line) && !/(?:连环画|漫画|分镜|comic)/i.test(line)) break;
+        if (!line) continue;
+        const m = line.match(/^(?:[-*]\s*)?(\d{1,2})[\.、\):：\s]+(.+)$/);
+        if (!m) continue;
+        const num = parseInt(m[1], 10);
+        const body = m[2].trim();
+        const parts = body.split(/\s*\|\s*/).map(s => s.trim());
+        if (!parts[0]) continue;
+        const vocabRaw = (parts[3] || '').split(/[,，、;；]+/).map(w => w.trim()).filter(Boolean);
+        scenes.push({
+          num: num || (scenes.length + 1),
+          title: parts[0],
+          en: parts[1] || '',
+          sceneDesc: parts[2] || parts[1] || parts[0],
+          vocab: vocabRaw.map(w => ({ zh: w, py: '', en: '' })),
+          sampleZh: parts[4] || '',
+          samplePy: parts[5] || '',
+          sampleEn: parts[6] || parts[1] || ''
+        });
+      }
+      return scenes.slice(0, 6);
+    }
+
+    function cleanZhForComic(str) {
+      return String(str || '').replace(/\s*\|\s*/g, '').trim();
+    }
+
+    function cleanPyForComic(str) {
+      return String(str || '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function buildComicScenesForCourse(course) {
+      const c = course || cur() || {};
+      const vocabAll = Array.isArray(c.vocab) ? c.vocab : [];
+      const extraLex = c.extraLex || {};
+
+      const normalizeVocabObj = (v) => {
+        if (!v) return null;
+        if (typeof v === 'string') {
+          const hit = vocabAll.find(item => item && item.word === v);
+          if (hit) {
+            return {
+              zh: hit.word,
+              py: hit.pinyin || '',
+              en: (hit.tr && hit.tr.en) ? hit.tr.en : ''
+            };
+          }
+          return {
+            zh: v,
+            py: (extraLex[v] && extraLex[v].py) ? extraLex[v].py : '',
+            en: (typeof getEnHint === 'function') ? getEnHint(v, vocabAll, extraLex) : ''
+          };
+        }
+        const zh = String(v.zh || v.word || '').trim();
+        if (!zh) return null;
+        const hit = vocabAll.find(item => item && item.word === zh);
+        return {
+          zh,
+          py: v.py || v.pinyin || (hit && hit.pinyin) || '',
+          en: v.en || (v.tr && v.tr.en) || (hit && hit.tr && hit.tr.en) || ''
+        };
+      };
+
+      // 1) If lesson explicitly defines comicScenes (e.g., parsed from 连环画: / Comic:), prioritize it
+      if (Array.isArray(c.comicScenes) && c.comicScenes.length > 0) {
+        return c.comicScenes.slice(0, 6).map((s, idx) => ({
+          num: s.num || (idx + 1),
+          title: String(s.title || `分镜 ${idx + 1}`),
+          en: String(s.en || ''),
+          sceneDesc: String(s.sceneDesc || s.en || s.title || ''),
+          vocab: (s.vocab || []).map(normalizeVocabObj).filter(Boolean),
+          sampleZh: String(s.sampleZh || ''),
+          samplePy: String(s.samplePy || ''),
+          sampleEn: String(s.sampleEn || '')
+        }));
+      }
+
+      // 2) Auto-split dialogue turns into 4~6 comic panels
+      const dlg = Array.isArray(c.dialogue) ? c.dialogue.filter(Boolean) : [];
+      const ctxEn = (c.sceneContext && c.sceneContext.en) ? String(c.sceneContext.en).trim() : '';
+      const ctxZh = (c.sceneContext && c.sceneContext.zh) ? String(c.sceneContext.zh).trim() : '';
+      const targetPanels = dlg.length <= 6 ? Math.max(dlg.length, 1) : 6;
+      const groups = [];
+      if (dlg.length === 0) {
+        groups.push([]);
+      } else {
+        for (let i = 0; i < targetPanels; i++) {
+          const start = Math.floor(i * dlg.length / targetPanels);
+          const end = Math.floor((i + 1) * dlg.length / targetPanels);
+          const slice = dlg.slice(start, Math.max(end, start + 1));
+          if (slice.length) groups.push(slice);
+        }
+      }
+
+      let usedVocabCursor = 0;
+      const panels = groups.map((grp, idx) => {
+        const sampleZh = grp.map(l => cleanZhForComic(l.chunks || l.zh || '')).filter(Boolean).join(' ')
+          || (c.speaking && c.speaking.sample) || ctxZh || String(c.title || '');
+        const samplePy = grp.map(l => cleanPyForComic((state.useSandhi && l.pinyinSandhi) ? l.pinyinSandhi : (l.pinyinDict || l.pinyin || ''))).filter(Boolean).join(' ');
+        const sampleEn = grp.map(l => (l.tr && l.tr.en) ? String(l.tr.en).trim() : '').filter(Boolean).join(' ')
+          || ((typeof autoSentenceEn === 'function') ? autoSentenceEn(sampleZh) : ctxEn);
+
+        const speakers = [];
+        grp.forEach(l => {
+          const sp = String(l.speaker || '').trim();
+          if (sp && !speakers.includes(sp)) speakers.push(sp);
+        });
+
+        const firstClause = sampleZh.split(/[，。？！；、]/).map(s => s.trim()).find(Boolean) || sampleZh;
+        const shortZh = firstClause.length > 12 ? firstClause.slice(0, 12) + '…' : firstClause;
+        const title = speakers.length ? `${speakers[0]}：${shortZh}` : (shortZh || `场景 ${idx + 1}`);
+        const enShort = (sampleEn || '').split(/(?<=[.!?])\s+/)[0] || ctxEn || `Scene ${idx + 1}`;
+        const en = enShort.length > 68 ? enShort.slice(0, 66) + '…' : enShort;
+
+        // Match core vocabulary appearing in this panel's Chinese text
+        const matched = [];
+        vocabAll.forEach(v => {
+          if (v && v.word && sampleZh.includes(v.word) && !matched.find(m => m.zh === v.word)) {
+            matched.push(normalizeVocabObj(v));
+          }
+        });
+        // Top-up with unused lesson vocab so each panel has 2~4 useful chips
+        let guard = 0;
+        while (matched.length < Math.min(3, vocabAll.length) && guard < vocabAll.length) {
+          const cand = vocabAll[usedVocabCursor % vocabAll.length];
+          usedVocabCursor++;
+          guard++;
+          if (cand && cand.word && !matched.find(m => m.zh === cand.word)) {
+            matched.push(normalizeVocabObj(cand));
+          }
+        }
+
+        const sceneParts = [];
+        if (ctxEn) sceneParts.push(ctxEn);
+        if (sampleEn) sceneParts.push(sampleEn);
+        else if (sampleZh) sceneParts.push(sampleZh);
+
+        return {
+          num: idx + 1,
+          title,
+          en,
+          sceneDesc: sceneParts.join(' — '),
+          vocab: matched.slice(0, 5),
+          sampleZh,
+          samplePy,
+          sampleEn
+        };
+      });
+
+      return panels;
+    }
+
+    function findComicPanelGhImage(course, num) {
+      if (!course || !Array.isArray(ghImagesIndex) || !ghImagesIndex.length) return null;
+      const rawStem = getComicLessonStem(course).toLowerCase();
+      const coreStem = stripHskPrefix(rawStem);
+      const n = String(num);
+      const isExt = /\.(png|jpe?g|webp|gif)$/i;
+
+      const courseBook = String(course.ghBook || extractTextbookPrefix(course.ghFile || rawStem) || '').trim().toUpperCase();
+      const compat = (im) => isBookPrefixCompatible(courseBook, (im && im.book) || extractTextbookPrefix((im && (im.path || im.filename || im.stem)) || ''));
+
+      for (const im of ghImagesIndex) {
+        if (!im || !im.filename || !isExt.test(im.filename)) continue;
+        if (!compat(im)) continue;
+        const fStem = String(im.stem || im.filename.replace(/\.[^.]+$/, '')).toLowerCase();
+        const fPath = String(im.path || '').toLowerCase();
+
+        // Exact matches: <stem>-1, <stem>_1, <coreStem>-1, <coreStem>_1
+        if (fStem === `${rawStem}-${n}` || fStem === `${rawStem}_${n}`) return im;
+        if (coreStem && (fStem === `${coreStem}-${n}` || fStem === `${coreStem}_${n}`)) return im;
+
+        // Subdirectory match: <stem>/1.png or <coreStem>/1.png
+        if (fPath.endsWith(`/${rawStem}/${im.filename.toLowerCase()}`) && fStem === n) return im;
+        if (coreStem && fPath.endsWith(`/${coreStem}/${im.filename.toLowerCase()}`) && fStem === n) return im;
+
+        // Partial core match ending with -n or _n
+        if (coreStem && coreStem.length >= 2 && fStem.includes(coreStem) && (fStem.endsWith(`-${n}`) || fStem.endsWith(`_${n}`))) {
+          return im;
+        }
+      }
+      return null;
+    }
+
+    function resolveComicPanelImage(course, num) {
+      const c = course || cur() || {};
+      const key = `${c.id || 'default'}::${num}`;
+      if (comicState.uploads[key]) {
+        return { src: comicState.uploads[key], label: '本地上传', mode: 'upload' };
+      }
+      if (comicState.aiUrls[key] && comicState.aiUrls[key].url) {
+        return { src: comicState.aiUrls[key].url, label: comicState.aiUrls[key].modelLabel || 'AI 生图', mode: 'ai' };
+      }
+      const localHit = findComicPanelLocalImage(c, num);
+      if (localHit && localHit.url) {
+        return { src: localHit.url, label: `本地目录 · ${localHit.filename}`, mode: 'local-folder' };
+      }
+      const ghHit = findComicPanelGhImage(c, num);
+      if (ghHit && (ghHit.rawUrl || ghHit.url)) {
+        return { src: ghHit.rawUrl || ghHit.url, label: `仓库 · ${ghHit.filename}`, mode: 'github' };
+      }
+      return { src: '', label: '', mode: 'none' };
+    }
+
+    function buildComicPanelPrompt(course, scene) {
+      const c = course || cur() || {};
+      const subject = String((scene && (scene.sceneDesc || scene.en || scene.title)) || getDefaultScenePrompt(c))
+        .replace(/\s+/g, ' ')
+        .trim();
+      const suffix = ', accurately depicting the described scene, candid realistic everyday photograph, natural lighting, no cartoon, no watermark';
+      return (subject + suffix).slice(0, 420);
+    }
+
+    function renderComicStorySection(course) {
+      const c = course || cur() || {};
+      const cid = c.id || 'default';
+      const scenes = buildComicScenesForCourse(c);
+      const view = state.comicView || 'grid';
+      const safeIdx = Math.max(0, Math.min(state.comicSlideIdx || 0, Math.max(0, scenes.length - 1)));
+      state.comicSlideIdx = safeIdx;
+      const lessonStem = getComicLessonStem(c);
+      const activeModel = (typeof resolveActiveAiImageModel === 'function') ? resolveActiveAiImageModel() : { cfg: { label: 'AI' } };
+      const localTotal = localComicImages.length;
+      const localHits = localTotal ? scenes.filter(s => !!findComicPanelLocalImage(c, s.num)).length : 0;
+
+      const cardsHtml = scenes.map((s, idx) => {
+        const key = `${cid}::${s.num}`;
+        const imgInfo = resolveComicPanelImage(c, s.num);
+        const isLoading = !!comicState.loading[key];
+        const st = comicState.status[key];
+        const refOpen = state.comicAllRefsOpen || !!state.comicOpenRefs[key];
+        const suggestedName = getComicPanelFilename(c, s.num);
+        const vocabHtml = (s.vocab || []).map(v => {
+          const dispZh = (typeof convertScript === 'function') ? convertScript(v.zh) : v.zh;
+          return `
+            <button type="button" class="comic-vocab-chip" data-say="${esc(v.zh)}" onclick="speak(this.dataset.say)">
+              <span class="zh-line">${esc(dispZh)} <span style="font-size:0.78rem;opacity:0.75">🔊</span></span>
+              ${(v.py || v.en) ? `<span class="py-en"><span class="comic-py-only">${esc(v.py || '')}</span>${(v.py && v.en) ? `<span class="comic-py-sep"> · </span>` : ''}${esc(v.en || '')}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        const dispTitle = (typeof convertScript === 'function') ? convertScript(s.title) : s.title;
+        const dispSampleZh = (typeof convertScript === 'function') ? convertScript(s.sampleZh) : s.sampleZh;
+
+        const imgBlock = imgInfo.src
+          ? `
+            <div class="comic-img-wrap" onclick="openComicLightbox(${idx})" title="点击全屏放大">
+              <div class="comic-num-badge">${s.num}</div>
+              <span class="comic-src-badge">${esc(imgInfo.label)}</span>
+              <img src="${esc(imgInfo.src)}" alt="${esc(s.num + '. ' + s.title)}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';" />
+              <div class="comic-fallback" style="display:none">
+                <div class="fb-num">0${s.num}</div>
+                <div class="fb-title">${esc(dispTitle)}</div>
+                <div class="fb-hint">图片加载失败，可重新上传或点击 AI 生图</div>
+              </div>
+            </div>
+          `
+          : `
+            <div class="comic-img-wrap" style="cursor:default">
+              <div class="comic-num-badge">${s.num}</div>
+              <div class="comic-fallback">
+                <div class="fb-num">0${s.num}</div>
+                <div class="fb-title">${esc(dispTitle)}${s.en ? ' · ' + esc(s.en) : ''}</div>
+                <div class="fb-hint">可放入仓库 <code>lessons/image/${esc(suggestedName)}</code><br/>或直接点击下方「上传图片」/「AI 生图」</div>
+              </div>
+            </div>
+          `;
+
+        const statusHtml = st
+          ? `<div class="comic-status-mini ${st.kind === 'error' ? 'error' : (st.kind === 'ok' ? 'ok' : '')}">${esc(st.text)}</div>`
+          : '';
+
+        return `
+          <article class="comic-card ${idx === safeIdx ? 'active-slide' : ''}" id="comic-card-${s.num}">
+            ${imgBlock}
+            <div class="comic-panel-actions">
+              <label class="btn btn-sm" style="cursor:pointer;margin:0" title="上传本分镜图片">
+                上传图片
+                <input type="file" accept="image/*" style="display:none" onchange="handleComicPanelUpload(${s.num}, this)" />
+              </label>
+              <button type="button" class="btn btn-sm btn-primary" ${isLoading ? 'disabled' : ''} onclick="generateComicPanelAiImage(${s.num})" title="使用当前模型：${esc(activeModel.cfg.label)}">${isLoading ? '生成中…' : 'AI 生图'}</button>
+              ${imgInfo.src ? `<button type="button" class="btn btn-sm" onclick="downloadComicPanelImage(${s.num})" title="下载为 ${esc(suggestedName)}">下载图片</button>` : ''}
+              <span class="small muted" style="font-size:0.7rem;margin-left:auto">${esc(suggestedName)}</span>
+            </div>
+            ${statusHtml}
+            <div class="comic-body">
+              <div class="comic-head">
+                <h3>${s.num}. ${esc(dispTitle)}</h3>
+                ${(state.spShowEn && s.en) ? `<span class="comic-en">${esc(s.en)}</span>` : ''}
+              </div>
+              ${vocabHtml ? `
+                <div>
+                  <div class="comic-sub-label">核心词汇（点击朗读）</div>
+                  <div class="comic-vocab-wrap">${vocabHtml}</div>
+                </div>
+              ` : ''}
+              <div style="margin-top:auto">
+                <button type="button" class="btn btn-sm w-full" onclick="toggleComicRef(${s.num})">
+                  ${refOpen ? '收起参考表达' : '💡 参考表达（点击展开）'}
+                </button>
+                <div class="comic-ref-box ${refOpen ? 'open' : ''}" id="comic-ref-${s.num}">
+                  <p class="comic-ref-zh">${esc(dispSampleZh)}</p>
+                  ${s.samplePy ? `<p class="comic-ref-py">${esc(s.samplePy)}</p>` : ''}
+                  ${(state.spShowEn && s.sampleEn) ? `<p class="comic-ref-en">${esc(s.sampleEn)}</p>` : ''}
+                  <button type="button" class="btn btn-sm btn-soft mt-2" data-say="${esc(s.sampleZh)}" onclick="speak(this.dataset.say)">🔊 播放音频</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const slideNavHtml = view === 'slide' ? `
+        <div class="comic-slide-nav" id="comic-slide-nav">
+          <button type="button" class="btn btn-sm" onclick="stepComicSlide(-1)">⬅ 上一张</button>
+          <div class="comic-slide-counter" id="comic-slide-counter">${safeIdx + 1} / ${scenes.length}</div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="stepComicSlide(1)">下一张 ➡</button>
+        </div>
+      ` : '';
+
+      return `
+        <div class="comic-wrap ${state.comicShowPy === false ? 'comic-hide-py' : ''}">
+          <div class="comic-toolbar">
+            <div class="comic-toolbar-title">
+              <span>🖼️ 连环画分镜（${scenes.length} 格）</span>
+              <span class="comic-toolbar-sub">命名约定：${esc(lessonStem)}-1.png … -${scenes.length}.png</span>
+            </div>
+            <div class="comic-view-switcher">
+              <div class="comic-local-folder-controls">
+                <label class="btn btn-sm btn-soft" style="cursor:pointer;margin:0" title="批量选择本地图片文件夹（切课自动复用索引）">
+                  选择本地图片文件夹
+                  <input type="file" webkitdirectory multiple accept="image/*" style="display:none" onchange="handleComicLocalFolder(this)" />
+                </label>
+                ${localTotal ? `<span class="comic-local-status">本地目录：共 ${localTotal} 张图，本课命中 ${localHits} 格</span><button type="button" class="btn btn-sm" onclick="clearComicLocalFolder()">清除本地图</button>` : ''}
+              </div>
+              <button type="button" class="btn btn-sm ${view === 'grid' ? 'btn-primary' : ''}" onclick="setComicView('grid')">双列大图</button>
+              <button type="button" class="btn btn-sm ${view === 'stack' ? 'btn-primary' : ''}" onclick="setComicView('stack')">单列通栏</button>
+              <button type="button" class="btn btn-sm ${view === 'slide' ? 'btn-primary' : ''}" onclick="setComicView('slide')">PPT 翻页模式</button>
+              <button type="button" class="btn btn-sm" onclick="toggleAllComicRefs()">${state.comicAllRefsOpen ? '全部收起参考表达' : '全部展开参考表达'}</button>
+            </div>
+          </div>
+          <div class="comic-grid ${view === 'stack' ? 'mode-stack' : (view === 'slide' ? 'mode-slide' : '')}" id="comic-grid">
+            ${cardsHtml}
+          </div>
+          ${slideNavHtml}
+        </div>
+      `;
+    }
+
+    function setComicView(mode) {
+      state.comicView = (mode === 'stack' || mode === 'slide') ? mode : 'grid';
+      renderSpeaking();
+    }
+
+    function stepComicSlide(delta) {
+      const scenes = buildComicScenesForCourse(cur());
+      if (!scenes.length) return;
+      state.comicSlideIdx = ((state.comicSlideIdx || 0) + delta + scenes.length) % scenes.length;
+      renderSpeaking();
+    }
+
+    function toggleComicRef(num) {
+      const c = cur();
+      if (!c) return;
+      const key = `${c.id || 'default'}::${num}`;
+      state.comicOpenRefs[key] = !state.comicOpenRefs[key];
+      const box = document.getElementById(`comic-ref-${num}`);
+      if (box) box.classList.toggle('open', !!state.comicOpenRefs[key]);
+      renderSpeaking();
+    }
+
+    function toggleAllComicRefs() {
+      state.comicAllRefsOpen = !state.comicAllRefsOpen;
+      if (!state.comicAllRefsOpen) state.comicOpenRefs = {};
+      renderSpeaking();
+    }
+
+    function toggleComicPinyin() {
+      state.comicShowPy = state.comicShowPy === false ? true : false;
+      renderSpeaking();
+    }
+
+    function openComicLightbox(idx) {
+      const c = cur();
+      const scenes = buildComicScenesForCourse(c);
+      const s = scenes[idx];
+      if (!s) return;
+      const imgInfo = resolveComicPanelImage(c, s.num);
+      if (!imgInfo || !imgInfo.src) return;
+      const lb = document.getElementById('comic-lightbox');
+      const img = document.getElementById('comic-lightbox-img');
+      const cap = document.getElementById('comic-lightbox-caption');
+      if (!lb || !img) return;
+      img.src = imgInfo.src;
+      if (cap) cap.textContent = `${s.num}. ${s.title}${s.en ? ' · ' + s.en : ''}`;
+      lb.classList.add('open');
+    }
+
+    function closeComicLightbox(e) {
+      if (!e || e.target.id === 'comic-lightbox' || (e.target.classList && e.target.classList.contains('comic-lb-close'))) {
+        const lb = document.getElementById('comic-lightbox');
+        if (lb) lb.classList.remove('open');
+      }
+    }
+
+    function handleComicPanelUpload(num, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const c = cur();
+      if (!c) return;
+      const key = `${c.id || 'default'}::${num}`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        comicState.uploads[key] = String(reader.result || '');
+        comicState.status[key] = { kind: 'ok', text: '已加载本地图片（可点击「下载图片」保存到仓库）' };
+        renderSpeaking();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function generateComicPanelAiImage(num) {
+      const c = cur();
+      if (!c) return;
+      const scenes = buildComicScenesForCourse(c);
+      const scene = scenes.find(s => s.num === num);
+      if (!scene) return;
+      const key = `${c.id || 'default'}::${num}`;
+      if (comicState.loading[key]) return;
+
+      const { cfg: modelCfg } = resolveActiveAiImageModel();
+      const prompt = buildComicPanelPrompt(c, scene);
+      const fname = getComicPanelFilename(c, num);
+
+      if (modelCfg.provider === 'pollinations') {
+        const seed = Math.floor(Math.random() * 900000) + 1000;
+        const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=768&seed=${seed}&nologo=true`;
+        comicState.aiUrls[key] = { url, modelLabel: modelCfg.label };
+        delete comicState.uploads[key];
+        comicState.status[key] = { kind: 'info', text: `使用免费 Pollinations.ai 生成中…（下载名为 ${fname}）` };
+        renderSpeaking();
+        return;
+      }
+
+      comicState.loading[key] = true;
+      comicState.status[key] = { kind: 'info', text: `正在调用 ${modelCfg.label} 生成第 ${num} 格…` };
+      renderSpeaking();
+
+      try {
+        let url = '';
+        if (modelCfg.provider === 'zhipu') {
+          url = await callZhipuGenerate(modelCfg, prompt);
+        } else if (modelCfg.provider === 'siliconflow') {
+          url = await callSiliconFlowGenerate(modelCfg, prompt);
+        } else if (modelCfg.provider === 'fal') {
+          url = await callFalGenerate(modelCfg, prompt);
+        } else {
+          url = await callReplicateGenerate(modelCfg, prompt);
+        }
+        delete comicState.uploads[key];
+        comicState.aiUrls[key] = { url, modelLabel: modelCfg.label };
+        comicState.status[key] = { kind: 'ok', text: `已生成（${modelCfg.label}）· 可下载为 ${fname}` };
+        if (typeof toast === 'function') toast(`第 ${num} 格连环画已生成`);
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : '生成失败，请检查 Key 或网络。';
+        comicState.status[key] = { kind: 'error', text: msg };
+        if (typeof toast === 'function') toast(msg);
+      } finally {
+        comicState.loading[key] = false;
+        renderSpeaking();
+      }
+    }
+
+    async function downloadComicPanelImage(num) {
+      const c = cur();
+      if (!c) return;
+      const info = resolveComicPanelImage(c, num);
+      if (!info || !info.src) {
+        if (typeof toast === 'function') toast('当前分镜没有可下载的图片');
+        return;
+      }
+      const fname = getComicPanelFilename(c, num);
+      try {
+        if (info.src.startsWith('data:')) {
+          const a = document.createElement('a');
+          a.href = info.src;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (typeof toast === 'function') toast(`已下载：${fname}`);
+          return;
+        }
+        const r = await fetch(info.src);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const blob = await r.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+        if (typeof toast === 'function') toast(`已下载：${fname}`);
+      } catch (e) {
+        window.open(info.src, '_blank', 'noopener');
+        if (typeof toast === 'function') toast(`已在新标签页打开，请右键另存为 ${fname}`);
+      }
+    }
   </script>
 
   <!-- Teaching Mode Overlay & Floating Teacher Dock -->
@@ -10692,5 +11865,12 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     </div>
   </div>
 
+
+  <!-- v38: Fullscreen Comic Lightbox Modal -->
+  <div id="comic-lightbox" onclick="closeComicLightbox(event)" role="dialog" aria-modal="true" aria-label="Comic Lightbox">
+    <button type="button" class="comic-lb-close" onclick="closeComicLightbox()">✕ 关闭 / Close</button>
+    <img id="comic-lightbox-img" src="" alt="放大的连环画 / Zoomed Comic Panel" />
+    <div class="comic-lb-caption" id="comic-lightbox-caption"></div>
+  </div>
 </body>
 </html>
