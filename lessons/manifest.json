@@ -1,3 +1,10 @@
-[
-  "HSK3-2.txt"
-]
+{
+  "generatedAt": "2026-12-24T05:19:28Z",
+  "lessons": [
+    "lessons/HSK2-lesson1-text1-机场接机.txt",
+    "lessons/HSK3-2.txt"
+  ],
+  "images": [
+    "lessons/image/lesson1-text1-机场接机.jpeg"
+  ]
+}
