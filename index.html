@@ -3096,6 +3096,103 @@
       border-color: #E06B56;
       color: #FFFFFF;
     }
+    /* v55: Visual Lesson Picker inside Teacher Tools */
+    .lp-wrap {
+      margin: 6px 0 8px;
+      padding: 8px;
+      border: 1px solid #E6DDD2;
+      border-radius: 10px;
+      background: #FFFBF7;
+    }
+    .lp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .lp-chip {
+      border: 1px solid #E0D5C8;
+      background: #FFFFFF;
+      color: #3D4A52;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .lp-chip:hover { border-color: #C94B34; color: #C94B34; }
+    .lp-chip.active { background: #C94B34; border-color: #C94B34; color: #FFFFFF; }
+    .lp-list {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+      padding-right: 2px;
+    }
+    .lp-group-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #7A6E61;
+      letter-spacing: 0.03em;
+      padding: 4px 2px 1px;
+      text-transform: uppercase;
+    }
+    .lp-item {
+      width: 100%;
+      border: 1px solid #EAE2D7;
+      border-radius: 8px;
+      padding: 6px 8px;
+      background: #FFFFFF;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .lp-item:hover { border-color: #C94B34; background: #FFF8F5; }
+    .lp-item.active { border-color: #C94B34; background: #FFF2ED; }
+    .lp-item-main { min-width: 0; flex: 1; }
+    .lp-item-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1B3B4B;
+      line-height: 1.28;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lp-item-sub {
+      font-size: 0.69rem;
+      color: #6B7280;
+      line-height: 1.25;
+      margin-top: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lp-badge {
+      flex-shrink: 0;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      margin-top: 1px;
+    }
+    .lp-badge.active { background: #C94B34; color: #FFFFFF; }
+    .lp-badge.cached { background: #ECF7F2; color: #1E6B52; border-color: #CBE7DA; }
+    .lp-badge.online { background: #F4F1EC; color: #6B6359; border-color: #E2D9CE; }
+    .lp-empty {
+      font-size: 0.75rem;
+      color: #7A6E61;
+      text-align: center;
+      padding: 12px 6px;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -3170,6 +3267,21 @@
         <label class="small muted" style="font-weight:700">Active Lesson</label>
         <button id="btn-sync-gh" class="btn btn-sm" style="padding:2px 8px;font-size:.75rem" onclick="syncAllGitHubLessons({ autoOpenNew: false })" title="Refresh .md / .txt lessons from GitHub lessons/ folder">Sync GitHub</button>
       </div>
+      <div style="margin-bottom:6px">
+        <label class="small muted" for="syncDirInput" style="display:block;font-weight:600;margin-bottom:3px">教材课程目录</label>
+        <div class="flex items-center gap-2">
+          <input id="syncDirInput" type="text" class="input" style="flex:1;min-width:0;padding:5px 8px;font-size:.82rem" placeholder="输入教材目录，如 HSK2 或 lessons/HSK3，留空同步全部" oninput="saveSyncDirInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();syncAllGitHubLessons({ autoOpenNew: false });}" />
+          <button id="btn-sync-dir" class="btn btn-sm" style="padding:5px 10px;font-size:.78rem;white-space:nowrap" onclick="syncAllGitHubLessons({ autoOpenNew: false })">同步</button>
+        </div>
+      </div>
+      <div id="lesson-picker" class="lp-wrap">
+        <div class="flex items-center gap-2" style="margin-bottom:6px">
+          <input id="lessonPickerSearch" type="text" class="input" style="flex:1;min-width:0;padding:4px 8px;font-size:.8rem" placeholder="搜索课号或标题，如 2 / 机场 / 假期" oninput="onLessonPickerSearch(this.value)" />
+          <button id="btn-browse-index" class="btn btn-sm" style="padding:4px 8px;font-size:.75rem;white-space:nowrap" onclick="browseGitHubLessonIndex()">获取目录</button>
+        </div>
+        <div id="lesson-picker-chips" class="lp-chips"></div>
+        <div id="lesson-picker-list" class="lp-list"></div>
+      </div>
       <select id="course-select" class="input" onchange="switchCourse(this.value)"></select>
       <div id="gh-load-status" class="small muted mt-1 hidden"></div>
       <button id="btn-delete-course" class="btn btn-danger btn-sm w-full mt-2 hidden" onclick="deleteCurrentCustomCourse()">Delete Custom Lesson</button>
@@ -3206,8 +3318,25 @@
     </div>
 
     <div>
-      <label class="small muted" style="font-weight:700;display:block;margin-bottom:4px">Gemini API Key (Optional · offline fallback enabled)</label>
-      <input id="api-key-input" type="password" class="input" placeholder="AIza..." oninput="saveApiKey(this.value)" />
+      <div class="flex justify-between items-center gap-2" style="margin-bottom:4px">
+        <label class="small muted" style="font-weight:700">AI 服务商</label>
+        <div class="seg-group" style="padding:2px">
+          <button type="button" id="ai-prov-gemini" class="seg-btn active" style="padding:2px 9px;font-size:.72rem" onclick="setAiProvider('gemini')">Gemini</button>
+          <button type="button" id="ai-prov-deepseek" class="seg-btn" style="padding:2px 9px;font-size:.72rem" onclick="setAiProvider('deepseek')">DeepSeek</button>
+        </div>
+      </div>
+      <div id="ai-box-gemini">
+        <label class="small muted" style="font-weight:600;display:block;margin-bottom:3px;font-size:.74rem">Gemini API Key（可选 · 支持离线兜底）</label>
+        <input id="api-key-input" type="password" class="input" placeholder="AIza..." oninput="saveApiKey(this.value)" />
+      </div>
+      <div id="ai-box-deepseek" class="hidden">
+        <label class="small muted" style="font-weight:600;display:block;margin-bottom:3px;font-size:.74rem">DeepSeek API Key（与白板共用）</label>
+        <input id="ds-api-key-input" type="password" class="input" placeholder="sk-..." oninput="saveDrawerDeepSeekKey(this.value)" />
+        <div class="flex items-center gap-2" style="margin-top:4px">
+          <label class="small muted" for="ds-model-input" style="font-size:.72rem;white-space:nowrap">模型</label>
+          <input id="ds-model-input" type="text" class="input" style="flex:1;min-width:0;padding:3px 7px;font-size:.74rem" placeholder="deepseek-chat" oninput="saveDrawerDeepSeekModel(this.value)" />
+        </div>
+      </div>
     </div>
 
     <div class="small muted" style="font-size:.76rem;line-height:1.4;padding:4px 2px">AI 场景生图已移至 <strong>4 Speaking → AI 生图</strong> 面板，与 Gemini API Key 互不冲突。</div>
@@ -5225,7 +5354,102 @@
         safeStorageSet(STORE_ACTIVE, state.activeCourseId);
       } catch (e) {}
     }
+    const STORE_AI_PROVIDER = 'hsk_studio_ai_provider';
     function saveApiKey(v) { state.apiKey = String(v || '').trim(); savePrefs(); }
+    function getAiProvider() {
+      const p = String(safeStorageGet(STORE_AI_PROVIDER) || '').trim().toLowerCase();
+      return p === 'deepseek' ? 'deepseek' : 'gemini';
+    }
+    function setAiProvider(prov) {
+      const next = String(prov || '').toLowerCase() === 'deepseek' ? 'deepseek' : 'gemini';
+      safeStorageSet(STORE_AI_PROVIDER, next);
+      syncAiProviderUI();
+    }
+    function saveDrawerDeepSeekKey(v) {
+      const k = String(v || '').trim();
+      safeStorageSet(STORE_DS_KEY, k);
+      const wbInput = document.getElementById('wbDsKeyInput');
+      if (wbInput && wbInput.value !== k) wbInput.value = k;
+      const btn = document.getElementById('wb-ds-btn');
+      if (btn) btn.textContent = k ? '🔑 DS✓' : '🔑 API';
+    }
+    function saveDrawerDeepSeekModel(v) {
+      const m = String(v || '').trim() || 'deepseek-chat';
+      safeStorageSet(STORE_DS_MODEL, m);
+      const wbModel = document.getElementById('wbDsModelInput');
+      if (wbModel && wbModel.value !== m) wbModel.value = m;
+    }
+    function syncAiProviderUI() {
+      const prov = getAiProvider();
+      const bG = document.getElementById('ai-prov-gemini');
+      const bD = document.getElementById('ai-prov-deepseek');
+      const boxG = document.getElementById('ai-box-gemini');
+      const boxD = document.getElementById('ai-box-deepseek');
+      if (bG) bG.classList.toggle('active', prov === 'gemini');
+      if (bD) bD.classList.toggle('active', prov === 'deepseek');
+      if (boxG) boxG.classList.toggle('hidden', prov !== 'gemini');
+      if (boxD) boxD.classList.toggle('hidden', prov !== 'deepseek');
+      const gEl = document.getElementById('api-key-input');
+      if (gEl && gEl.value !== (state.apiKey || '')) gEl.value = state.apiKey || '';
+      const cfg = (typeof wbGetDsConfig === 'function')
+        ? wbGetDsConfig()
+        : {
+            apiKey: String(safeStorageGet(STORE_DS_KEY) || '').trim(),
+            model: String(safeStorageGet(STORE_DS_MODEL) || 'deepseek-chat').trim() || 'deepseek-chat',
+            base: String(safeStorageGet(STORE_DS_BASE) || 'https://api.deepseek.com').trim().replace(/\/+$/, '') || 'https://api.deepseek.com'
+          };
+      const dEl = document.getElementById('ds-api-key-input');
+      if (dEl && dEl.value !== cfg.apiKey) dEl.value = cfg.apiKey;
+      const mEl = document.getElementById('ds-model-input');
+      if (mEl && mEl.value !== cfg.model) mEl.value = cfg.model;
+    }
+    async function callTextAiWithProvider(promptText) {
+      const prov = getAiProvider();
+      if (prov === 'deepseek') {
+        const cfg = (typeof wbGetDsConfig === 'function')
+          ? wbGetDsConfig()
+          : {
+              apiKey: String(safeStorageGet(STORE_DS_KEY) || '').trim(),
+              model: String(safeStorageGet(STORE_DS_MODEL) || 'deepseek-chat').trim() || 'deepseek-chat',
+              base: String(safeStorageGet(STORE_DS_BASE) || 'https://api.deepseek.com').trim().replace(/\/+$/, '') || 'https://api.deepseek.com'
+            };
+        if (!cfg.apiKey) return '';
+        try {
+          const resp = await fetch(`${cfg.base}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${cfg.apiKey}`
+            },
+            body: JSON.stringify({
+              model: cfg.model || 'deepseek-chat',
+              messages: [{ role: 'user', content: String(promptText || '') }],
+              temperature: 0.4
+            })
+          });
+          if (!resp.ok) return '';
+          const data = await resp.json();
+          return String(data?.choices?.[0]?.message?.content || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+      if (!state.apiKey) return '';
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: String(promptText || '') }] }]
+          })
+        });
+        if (!resp.ok) return '';
+        const data = await resp.json();
+        return String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
     function applyZoom() {
       const z = Math.max(0.85, Math.min(1.90, Math.round(state.zoom * 20) / 20));
       state.zoom = z;
@@ -5254,7 +5478,7 @@
     function openToolsDrawer(open) {
       document.getElementById('tools-drawer')?.classList.toggle('open', open);
       document.getElementById('drawer-backdrop')?.classList.toggle('open', open);
-      if (open) syncCourseSelect();
+      if (open) { syncCourseSelect(); if (typeof renderLessonPicker === 'function') renderLessonPicker(); if (typeof syncAiProviderUI === 'function') syncAiProviderUI(); }
     }
     function togglePresentMode() {
       document.body.classList.toggle('present-mode');
@@ -7447,25 +7671,18 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
       const dk = `${cur().id}-${i}`;
       const val = String(state.drillVals[dk] || '').trim();
       if (!val) { toast('Write a Chinese sentence first.'); return; }
-      if (state.apiKey) {
-        state.drillFb[dk] = '<span class="small muted">Grading with Gemini…</span>';
+      const _prov = (typeof getAiProvider === 'function') ? getAiProvider() : 'gemini';
+      const _hasAiKey = _prov === 'deepseek' ? !!(typeof wbGetDsConfig === 'function' && wbGetDsConfig().apiKey) : !!state.apiKey;
+      if (_hasAiKey && typeof callTextAiWithProvider === 'function') {
+        state.drillFb[dk] = `<span class="small muted">Grading with ${_prov === 'deepseek' ? 'DeepSeek' : 'Gemini'}…</span>`;
         renderGrammar();
-        try {
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `You are a friendly HSK teacher. Grammar pattern: ${cur().grammar.title}. Prompt: ${d.p}. Student wrote: ${val}. Reply in 2 concise English sentences: (1) whether it is correct/natural, (2) a polished Chinese version if needed.` }] }]
-            })
-          });
-          const data = await resp.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          if (txt) {
-            state.drillFb[dk] = `<div class="card-warm small" style="background:var(--ink-soft)">${esc(txt)}</div>`;
-            renderGrammar();
-            return;
-          }
-        } catch (e) {}
+        const prompt = `You are a friendly HSK teacher. Grammar pattern: ${cur().grammar.title}. Prompt: ${d.p}. Student wrote: ${val}. Reply in 2 concise English sentences: (1) whether it is correct/natural, (2) a polished Chinese version if needed.`;
+        const txt = await callTextAiWithProvider(prompt);
+        if (txt) {
+          state.drillFb[dk] = `<div class="card-warm small" style="background:var(--ink-soft)">${esc(txt)}</div>`;
+          renderGrammar();
+          return;
+        }
       }
       // Offline heuristic check
       const cleanVal = normZhKey(val);
@@ -8737,6 +8954,10 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     }
     async function runAiOcr() {
       if (!ocrImageBase64) { toast('Select a screenshot first.'); return; }
+      if ((typeof getAiProvider === 'function' && getAiProvider() === 'deepseek') && !state.apiKey) {
+        toast('DeepSeek API 仅支持文本；截图识别请切换至 Gemini 并填写 Key，或使用粘贴 Markdown。');
+        return;
+      }
       if (!state.apiKey) { toast('Add a Gemini API Key in Teacher Tools first, or use Paste Markdown.'); return; }
       document.getElementById('ocr-status').textContent = 'Analyzing screenshot with Gemini…';
       try {
@@ -9533,24 +9754,15 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         if (langSel) langSel.value = state.lang;
         const keyInput = document.getElementById('api-key-input');
         if (keyInput) keyInput.value = state.apiKey;
+        if (typeof syncAiProviderUI === 'function') syncAiProviderUI();
         document.querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('active', Number(b.dataset.rate) === state.ttsRate));
         syncCourseSelect();
         initMandarinVoice();
         resizePointerCanvas();
         bindPointerEvents();
         renderDialogue();
-        // v29: Auto-sync all GitHub lessons/ content on page open (no manual Sync click needed!)
-        if (typeof syncAllGitHubLessons === 'function') {
-          window.__lastAutoSyncPromise = new Promise((resolve) => {
-            setTimeout(() => {
-              syncAllGitHubLessons({ silent: true, preserveActiveIfValid: true, autoOpenNew: false })
-                .then(resolve)
-                .catch(() => resolve({ synced: 0, entries: [], opened: '' }));
-            }, 30);
-          });
-        } else {
-          loadGitHubLessonsIndex(true).catch(() => {});
-        }
+        // v54: No auto-sync on page open — cached lessons load instantly; teachers trigger sync manually by folder.
+        if (typeof hydrateSyncDirInput === 'function') hydrateSyncDirInput();
 
         // Drag-and-drop wiring on OCR dropzone
         const dz = document.getElementById('ocr-dropzone');
@@ -10151,6 +10363,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       safeStorageSet(STORE_DS_BASE, b);
       const btn = document.getElementById('wb-ds-btn');
       if (btn) btn.textContent = k ? '🔑 DS✓' : '🔑 API';
+      if (typeof syncAiProviderUI === 'function') syncAiProviderUI();
       if (typeof toast === 'function') toast(k ? '已保存 DeepSeek API 设置' : '已保存（未填 Key，将使用免费通道）');
       closeWbDsModal();
     }
@@ -10163,6 +10376,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       if (st) st.textContent = '已清除 DeepSeek API Key，将回退到免费翻译通道与离线词库。';
       const btn = document.getElementById('wb-ds-btn');
       if (btn) btn.textContent = '🔑 API';
+      if (typeof syncAiProviderUI === 'function') syncAiProviderUI();
       if (typeof toast === 'function') toast('已清除 DeepSeek API Key');
     }
 
@@ -11189,6 +11403,31 @@ ${wordMeta}
        - Works on GitHub Pages AND when opened locally (fallback: chaulede/hsk-smart-studio)
        ===================================================================== */
     const STORE_GH_OFFLINE_MAP = 'hsk_studio_gh_offline_courses_v1';
+    const STORE_SYNC_DIR = 'hsk_studio_sync_dir';
+
+    function normalizeSyncDir(raw) {
+      let s = String(raw || '').trim().replace(/\\/g, '/');
+      s = s.replace(/^\.\//, '').replace(/^\/+|\/+$/g, '').replace(/\/+/g, '/');
+      if (!s) return '';
+      if (/^lessons$/i.test(s)) return '';
+      if (/^lessons\//i.test(s)) s = s.replace(/^lessons\//i, '');
+      return s.replace(/^\/+|\/+$/g, '');
+    }
+
+    function getActiveSyncDir() {
+      const inp = document.getElementById('syncDirInput');
+      if (inp && typeof inp.value === 'string') return normalizeSyncDir(inp.value);
+      return normalizeSyncDir(safeStorageGet(STORE_SYNC_DIR) || '');
+    }
+
+    function saveSyncDirInput(val) {
+      try { safeStorageSet(STORE_SYNC_DIR, normalizeSyncDir(val)); } catch (e) {}
+    }
+
+    function hydrateSyncDirInput() {
+      const inp = document.getElementById('syncDirInput');
+      if (inp) inp.value = normalizeSyncDir(safeStorageGet(STORE_SYNC_DIR) || '');
+    }
     let ghSyncBusy = false;
     let ghOfflineMap = {}; // { [stem]: courseObj }
     try {
@@ -11208,6 +11447,10 @@ ${wordMeta}
         b2.textContent = busy ? 'Sync…' : 'Sync';
         b2.disabled = !!busy;
       }
+      const b3 = document.getElementById('btn-sync-dir');
+      if (b3) b3.disabled = !!busy;
+      const b4 = document.getElementById('btn-sync-gh');
+      if (b4) b4.disabled = !!busy;
     }
 
     function parseRawLessonToCourse(rawText, filename) {
@@ -11301,6 +11544,8 @@ ${wordMeta}
       const lists = [];
       const isHttp = /^https?:$/i.test(String(window.location?.protocol || ''));
       const forceApiFallback = !!(opts && opts.forceApiFallback);
+      const targetDir = (opts && opts.dir !== undefined) ? normalizeSyncDir(opts.dir) : getActiveSyncDir();
+      const targetDirPrefix = targetDir ? (targetDir.toLowerCase() + '/') : '';
       let manifestLessonsHit = false;
 
       // 1) v40: Prefer static same-origin ./lessons/manifest.json (zero api.github.com quota!)
@@ -11336,7 +11581,7 @@ ${wordMeta}
             const data = await r.json();
             if (data && Array.isArray(data.tree)) {
               treeOk = true;
-              const prefix = `${info.folder}/`.toLowerCase();
+              const prefix = (targetDir ? `${info.folder}/${targetDir}/` : `${info.folder}/`).toLowerCase();
               const lessonBlobs = data.tree
                 .filter(n => n && n.type === 'blob' && n.path && String(n.path).toLowerCase().startsWith(prefix) && /\.(md|txt)$/i.test(n.path))
                 .map(n => n.path);
@@ -11346,7 +11591,8 @@ ${wordMeta}
         } catch (e) {}
         if (!treeOk) {
           try {
-            const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${info.folder}?ref=${encodeURIComponent(info.branch)}`;
+            const subPath = targetDir ? `${info.folder}/${encodeRelPath(targetDir)}` : info.folder;
+            const apiUrl = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${subPath}?ref=${encodeURIComponent(info.branch)}`;
             const r = await fetch(apiUrl);
             if (r && r.ok) {
               const arr = await r.json();
@@ -11356,7 +11602,13 @@ ${wordMeta}
         }
       }
 
-      const merged = typeof mergeGhEntries === 'function' ? mergeGhEntries(lists) : [];
+      const mergedRaw = typeof mergeGhEntries === 'function' ? mergeGhEntries(lists) : [];
+      const merged = targetDirPrefix
+        ? mergedRaw.filter(e => {
+            const rel = String(e.filename || '').replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+            return rel.startsWith(targetDirPrefix) || rel === targetDir.toLowerCase();
+          })
+        : mergedRaw;
       // Ensure every entry has a usable raw GitHub download_url fallback supporting nested subdirs
       return merged.map(e => {
         const rawFallback = (info.owner && info.repo)
@@ -11390,25 +11642,33 @@ ${wordMeta}
       const autoOpenNew = !(opts && opts.autoOpenNew === false);
       const silent = !!(opts && opts.silent);
       const preserveActiveIfValid = !!(opts && opts.preserveActiveIfValid);
+      const syncDir = (opts && opts.dir !== undefined) ? normalizeSyncDir(opts.dir) : getActiveSyncDir();
+      saveSyncDirInput(syncDir);
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const dirLabel = syncDir || (isZh ? '全部目录' : 'lessons/');
       ghSyncBusy = true;
       setSyncBtnState('⟳ Syncing…', true);
-      if (typeof setGhStatus === 'function') setGhStatus('Checking GitHub lessons/…');
+      if (typeof setGhStatus === 'function') setGhStatus(isZh ? `正在同步 ${dirLabel}…` : `Checking ${dirLabel}…`);
 
       const prevStems = new Set((ghLessonsIndex || []).map(x => x.stem));
       Object.keys(ghOfflineMap || {}).forEach(k => prevStems.add(k));
 
       try {
-        const entries = await fetchFreshGitHubIndex();
+        const entries = await fetchFreshGitHubIndex({ dir: syncDir });
         if (!entries.length) {
           setSyncBtnState('⟳ Sync', false);
-          if (typeof setGhStatus === 'function') setGhStatus('No lessons found in GitHub lessons/.');
-          if (!silent && typeof toast === 'function') toast('Sync: could not reach GitHub or lessons/ is empty');
+          const emptyMsg = isZh ? `该目录下未找到课程文件（${dirLabel}）` : `No lesson files found in ${dirLabel}.`;
+          if (typeof setGhStatus === 'function') setGhStatus(emptyMsg);
+          if (!silent && typeof toast === 'function') toast(emptyMsg);
           ghSyncBusy = false;
-          return { synced: 0, entries: [], opened: '' };
+          return { synced: 0, entries: [], opened: '', dir: syncDir };
         }
 
-        ghLessonsIndex = entries;
-        try { safeStorageSet(STORE_GH_INDEX, JSON.stringify({ ts: Date.now(), items: entries })); } catch (e) {}
+        const mergedIdxMap = new Map();
+        (ghLessonsIndex || []).forEach(it => { if (it && it.stem) mergedIdxMap.set(it.stem, it); });
+        entries.forEach(it => { if (it && it.stem) mergedIdxMap.set(it.stem, it); });
+        ghLessonsIndex = Array.from(mergedIdxMap.values());
+        try { safeStorageSet(STORE_GH_INDEX, JSON.stringify({ ts: Date.now(), items: ghLessonsIndex })); } catch (e) {}
 
         const syncedCourses = [];
         const newStems = [];
@@ -11472,20 +11732,22 @@ ${wordMeta}
           refreshActiveLessonDropdownOfflineBadges();
         }
 
-        const detailStr = syncedCourses.map(sc => `${sc.ghStem}: ${(sc.dialogue||[]).length}句/${(sc.vocab||[]).length}词`).join(' · ');
-        const msg = `Synced ${syncedCourses.length} lessons (${detailStr})`;
+        const msg = isZh
+          ? `已同步 ${dirLabel} 共 ${syncedCourses.length} 课`
+          : `Synced ${dirLabel}: ${syncedCourses.length} lesson${syncedCourses.length === 1 ? '' : 's'}`;
         if (typeof setGhStatus === 'function') setGhStatus(msg);
         if (typeof toast === 'function') toast(msg); else if (typeof showToast === 'function') showToast(msg);
         setSyncBtnState('⟳ Sync ✓', false);
         setTimeout(() => { if (!ghSyncBusy) setSyncBtnState('⟳ Sync', false); }, 2500);
         ghSyncBusy = false;
-        return { synced: syncedCourses.length, entries, newStems, opened: openedStem };
+        return { synced: syncedCourses.length, entries, newStems, opened: openedStem, dir: syncDir };
       } catch (err) {
         setSyncBtnState('⟳ Sync', false);
-        if (typeof setGhStatus === 'function') setGhStatus('Sync failed — offline copy kept.');
-        if (!silent && typeof toast === 'function') toast('Sync failed — check network connection');
+        const failMsg = isZh ? `同步失败，已保留本地缓存（${dirLabel}）` : `Sync failed — offline copy kept (${dirLabel}).`;
+        if (typeof setGhStatus === 'function') setGhStatus(failMsg);
+        if (!silent && typeof toast === 'function') toast(failMsg);
         ghSyncBusy = false;
-        return { synced: 0, entries: [], opened: '', error: String(err && err.message || err) };
+        return { synced: 0, entries: [], opened: '', dir: syncDir, error: String(err && err.message || err) };
       }
     }
 
@@ -11500,6 +11762,289 @@ ${wordMeta}
     } catch (e) {}
 
   
+    /* =====================================================================
+       v55 VISUAL LESSON PICKER (Book Chips + Search + Grouped 2-line List)
+       ===================================================================== */
+    const lessonPickerState = {
+      book: 'ALL',
+      query: '',
+      loadingIndex: false,
+      loadingStem: ''
+    };
+
+    function naturalCompareLesson(a, b) {
+      return String(a || '').localeCompare(String(b || ''), 'zh-CN', { numeric: true, sensitivity: 'base' });
+    }
+
+    function extractLessonBook(entry) {
+      if (entry && entry.book) return String(entry.book).trim();
+      const rel = String((entry && (entry.filename || entry.path)) || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      if (rel.includes('/')) {
+        const seg = rel.split('/')[0].trim();
+        if (seg && !/^lessons$/i.test(seg)) return seg;
+      }
+      const m = rel.match(/^(HSK\s*\d+)/i);
+      if (m) return m[1].replace(/\s+/g, '').toUpperCase();
+      return '';
+    }
+
+    function extractPickerBooks(items) {
+      const set = new Set();
+      (items || []).forEach(it => {
+        if (it && it.book) set.add(it.book);
+      });
+      return Array.from(set).sort(naturalCompareLesson);
+    }
+
+    function makeReadableLessonTitle(rawTitle, stem) {
+      const t = String(rawTitle || '').trim();
+      const st = String(stem || '').trim();
+      if (t && t !== st) return t;
+      // Strip common leading folder/book prefixes for a cleaner display title while keeping subtitle intact
+      const base = st.split('/').pop() || st;
+      const cleaned = base.replace(/^HSK\s*\d+[-_\s]+(?:lesson\s*\d+[-_\s]+)?(?:text\s*\d+[-_\s]+)?/i, '').trim();
+      return cleaned || base || st;
+    }
+
+    function buildUnifiedPickerItems() {
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const defaultBook = isZh ? '内置/本地' : 'Built-in / Local';
+      const activeId = String(state.activeCourseId || '');
+      const map = new Map();
+
+      // 1) Loaded/cached/built-in courses
+      (courses || []).forEach(c => {
+        if (!c || !c.id) return;
+        const cid = String(c.id);
+        const isGh = cid.startsWith('gh-') || cid.startsWith('gh:');
+        const stem = c.ghStem || (isGh ? cid.slice(3) : cid);
+        const key = (isGh ? 'gh:' + stem : 'id:' + cid).toLowerCase();
+        const book = extractLessonBook({ book: c.book, filename: c.ghFilename || stem }) || defaultBook;
+        const title = makeReadableLessonTitle(c.title, stem);
+        const subtitle = `${book} · ${c.ghFilename || stem}`;
+        const status = (cid === activeId) ? 'active' : 'cached';
+        map.set(key, {
+          key,
+          id: cid,
+          stem,
+          isGh,
+          book,
+          title,
+          subtitle,
+          status,
+          sortKey: `${book}::${c.ghFilename || stem}`,
+          searchBlob: `${title} ${c.title || ''} ${stem} ${c.ghFilename || ''} ${book} ${subtitle}`.toLowerCase()
+        });
+      });
+
+      // 2) Remote/cached index entries (lightweight catalog)
+      (ghLessonsIndex || []).forEach(e => {
+        if (!e || !e.stem) return;
+        const stem = String(e.stem);
+        const key = ('gh:' + stem).toLowerCase();
+        const cachedCourse = ghOfflineMap && ghOfflineMap[stem];
+        const book = extractLessonBook(e) || (isZh ? '其他教材' : 'Other');
+        const rawTitle = (cachedCourse && cachedCourse.title) || e.label || '';
+        const title = makeReadableLessonTitle(rawTitle, stem);
+        const subtitle = `${book} · ${e.filename || stem}`;
+        const isActive = activeId === ('gh-' + stem) || activeId === ('gh:' + stem);
+        const status = isActive ? 'active' : (cachedCourse ? 'cached' : 'online');
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            id: 'gh-' + stem,
+            stem,
+            isGh: true,
+            book,
+            title,
+            subtitle,
+            status,
+            sortKey: `${book}::${e.filename || stem}`,
+            searchBlob: `${title} ${rawTitle} ${stem} ${e.filename || ''} ${e.path || ''} ${book} ${subtitle}`.toLowerCase()
+          });
+        } else if (isActive) {
+          map.get(key).status = 'active';
+        }
+      });
+
+      return Array.from(map.values()).sort((a, b) => naturalCompareLesson(a.sortKey, b.sortKey));
+    }
+
+    function filterLessonPickerItems(items, book, query) {
+      const b = String(book || 'ALL');
+      const tokens = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      return (items || []).filter(it => {
+        if (b !== 'ALL' && it.book !== b) return false;
+        if (!tokens.length) return true;
+        return tokens.every(tok => String(it.searchBlob || '').includes(tok));
+      });
+    }
+
+    function setLessonPickerBook(book) {
+      lessonPickerState.book = book || 'ALL';
+      renderLessonPicker();
+    }
+
+    function onLessonPickerSearch(val) {
+      lessonPickerState.query = String(val || '');
+      renderLessonPicker();
+    }
+
+    async function browseGitHubLessonIndex() {
+      if (lessonPickerState.loadingIndex) return;
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const btn = document.getElementById('btn-browse-index');
+      lessonPickerState.loadingIndex = true;
+      if (btn) { btn.disabled = true; btn.textContent = isZh ? '获取中…' : 'Loading…'; }
+      if (typeof setGhStatus === 'function') setGhStatus(isZh ? '正在获取课程目录索引…' : 'Loading lesson catalog…');
+      try {
+        const entries = await fetchFreshGitHubIndex({ dir: '' });
+        if (entries && entries.length) {
+          const mergedMap = new Map();
+          (ghLessonsIndex || []).forEach(it => { if (it && it.stem) mergedMap.set(it.stem, it); });
+          entries.forEach(it => { if (it && it.stem) mergedMap.set(it.stem, it); });
+          ghLessonsIndex = Array.from(mergedMap.values());
+          try { safeStorageSet(STORE_GH_INDEX, JSON.stringify({ ts: Date.now(), items: ghLessonsIndex })); } catch (e) {}
+          const msg = isZh ? `已获取目录：共 ${entries.length} 课（点击任意课程按需加载）` : `Catalog loaded: ${entries.length} lessons (click any to load)`;
+          if (typeof setGhStatus === 'function') setGhStatus(msg);
+          if (typeof toast === 'function') toast(msg);
+        } else {
+          const emptyMsg = isZh ? '未获取到在线目录，已显示本地缓存课程' : 'No remote catalog found; showing cached lessons.';
+          if (typeof setGhStatus === 'function') setGhStatus(emptyMsg);
+          if (typeof toast === 'function') toast(emptyMsg);
+        }
+      } catch (e) {
+        const errMsg = isZh ? '获取目录失败，已保留本地列表' : 'Failed to load catalog; keeping local list.';
+        if (typeof setGhStatus === 'function') setGhStatus(errMsg);
+      } finally {
+        lessonPickerState.loadingIndex = false;
+        if (btn) { btn.disabled = false; btn.textContent = isZh ? '获取目录' : 'Browse'; }
+        if (typeof syncCourseSelect === 'function') syncCourseSelect();
+        renderLessonPicker();
+      }
+    }
+
+    async function selectLessonFromPicker(itemKey) {
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const items = buildUnifiedPickerItems();
+      const item = items.find(x => x.key === itemKey);
+      if (!item) return;
+
+      // Built-in or already loaded in courses[]
+      if (courses.some(c => c && c.id === item.id)) {
+        switchCourse(item.id);
+        renderLessonPicker();
+        return;
+      }
+
+      // Already cached in ghOfflineMap
+      if (item.isGh && ghOfflineMap && ghOfflineMap[item.stem]) {
+        const target = ghOfflineMap[item.stem];
+        target.id = 'gh-' + item.stem;
+        target.source = 'github';
+        courses = [target, ...courses.filter(c => c && c.id !== target.id && c.id !== ('gh:' + item.stem))];
+        switchCourse(target.id);
+        renderLessonPicker();
+        return;
+      }
+
+      // Remote-only: download JUST this single lesson on demand
+      const entry = (ghLessonsIndex || []).find(e => e && e.stem === item.stem);
+      if (!entry) return;
+      lessonPickerState.loadingStem = item.stem;
+      renderLessonPicker();
+      if (typeof setGhStatus === 'function') setGhStatus(isZh ? `正在加载 ${item.title}…` : `Loading ${item.title}…`);
+      try {
+        const rawText = await fetchLessonTextWithFallback(entry);
+        if (!rawText) throw new Error('empty');
+        const course = parseRawLessonToCourse(rawText, entry.filename);
+        if (!course) throw new Error('parse_failed');
+        upsertGitHubCourseIntoState(course);
+        const cid = 'gh-' + (course.ghStem || item.stem);
+        if (typeof syncCourseSelect === 'function') syncCourseSelect();
+        switchCourse(cid);
+        const okMsg = isZh ? `已加载：${item.title}` : `Loaded: ${item.title}`;
+        if (typeof setGhStatus === 'function') setGhStatus(okMsg);
+        if (typeof toast === 'function') toast(okMsg);
+      } catch (e) {
+        const failMsg = isZh ? `加载失败：${item.title}` : `Failed to load: ${item.title}`;
+        if (typeof setGhStatus === 'function') setGhStatus(failMsg);
+        if (typeof toast === 'function') toast(failMsg);
+      } finally {
+        lessonPickerState.loadingStem = '';
+        renderLessonPicker();
+      }
+    }
+
+    function renderLessonPicker() {
+      const chipsEl = document.getElementById('lesson-picker-chips');
+      const listEl = document.getElementById('lesson-picker-list');
+      if (!chipsEl || !listEl) return;
+
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const items = buildUnifiedPickerItems();
+      const books = extractPickerBooks(items);
+      if (lessonPickerState.book !== 'ALL' && !books.includes(lessonPickerState.book)) {
+        lessonPickerState.book = 'ALL';
+      }
+
+      const allLabel = isZh ? '全部' : 'All';
+      const chipHtml = [`<button type="button" class="lp-chip${lessonPickerState.book === 'ALL' ? ' active' : ''}" data-lp-book="ALL">${esc(allLabel)} (${items.length})</button>`]
+        .concat(books.map(bk => {
+          const cnt = items.filter(it => it.book === bk).length;
+          const act = lessonPickerState.book === bk ? ' active' : '';
+          return `<button type="button" class="lp-chip${act}" data-lp-book="${esc(bk)}">${esc(bk)} (${cnt})</button>`;
+        }))
+        .join('');
+      chipsEl.innerHTML = chipHtml;
+      chipsEl.querySelectorAll('[data-lp-book]').forEach(btn => {
+        btn.onclick = () => setLessonPickerBook(btn.getAttribute('data-lp-book') || 'ALL');
+      });
+
+      const filtered = filterLessonPickerItems(items, lessonPickerState.book, lessonPickerState.query);
+      if (!filtered.length) {
+        const emptyText = lessonPickerState.query
+          ? (isZh ? '没有匹配的课程，换个课号或关键词试试' : 'No matching lessons. Try another number or keyword.')
+          : (isZh ? '点击「获取目录」列出可选课程，或手动输入目录点「同步」' : 'Click "Browse" to list lessons, or enter a folder and click "Sync".');
+        listEl.innerHTML = `<div class="lp-empty">${esc(emptyText)}</div>`;
+        return;
+      }
+
+      const statusText = (it) => {
+        if (lessonPickerState.loadingStem && lessonPickerState.loadingStem === it.stem) return isZh ? '加载中…' : 'Loading…';
+        if (it.status === 'active') return isZh ? '当前' : 'Active';
+        if (it.status === 'cached') return isZh ? '已缓存' : 'Cached';
+        return isZh ? '在线' : 'Online';
+      };
+
+      const grouped = new Map();
+      filtered.forEach(it => {
+        if (!grouped.has(it.book)) grouped.set(it.book, []);
+        grouped.get(it.book).push(it);
+      });
+
+      const htmlParts = [];
+      grouped.forEach((arr, bk) => {
+        htmlParts.push(`<div class="lp-group-title">${esc(bk)}</div>`);
+        arr.forEach(it => {
+          const actCls = it.status === 'active' ? ' active' : '';
+          htmlParts.push(
+            `<button type="button" class="lp-item${actCls}" data-lp-key="${esc(it.key)}">` +
+              `<div class="lp-item-main">` +
+                `<div class="lp-item-title">${esc(it.title)}</div>` +
+                `<div class="lp-item-sub">${esc(it.subtitle)}</div>` +
+              `</div>` +
+              `<span class="lp-badge ${it.status}">${esc(statusText(it))}</span>` +
+            `</button>`
+          );
+        });
+      });
+      listEl.innerHTML = htmlParts.join('');
+      listEl.querySelectorAll('[data-lp-key]').forEach(btn => {
+        btn.onclick = () => selectLessonFromPicker(btn.getAttribute('data-lp-key') || '');
+      });
+    }
+
     /* =====================================================================
        v19 SYSTEMIC POST-PARSE AUTO-REPAIR & HEALTH-CHECK PIPELINE
        Runs automatically on EVERY built, imported, pasted, or synced course
@@ -13707,6 +14252,17 @@ ${wordMeta}
       ['关闭', 'Close'],
       ['教师工具', 'Teacher Tools'],
       ['当前课程', 'Active Lesson'],
+      ['教材课程目录', 'Lesson Folder'],
+      ['同步', 'Sync'],
+      ['获取目录', 'Browse'],
+      ['全部', 'All'],
+      ['已缓存', 'Cached'],
+      ['在线', 'Online'],
+      ['当前', 'Active'],
+      ['AI 服务商', 'AI Provider'],
+      ['Gemini API Key（可选 · 支持离线兜底）', 'Gemini API Key (Optional · offline fallback)'],
+      ['DeepSeek API Key（与白板共用）', 'DeepSeek API Key (Shared with Whiteboard)'],
+      ['模型', 'Model'],
       ['导入课程', 'Import Lesson'],
       ['导出', 'Export'],
       ['重置', 'Reset'],
@@ -13816,7 +14372,9 @@ ${wordMeta}
       ['例如：Alex', 'e.g. Alex'],
       ['中文', 'Chinese'],
       ['拼音', 'Pinyin'],
-      ['英文翻译（可手动填）', 'English translation (editable)']
+      ['英文翻译（可手动填）', 'English translation (editable)'],
+      ['输入教材目录，如 HSK2 或 lessons/HSK3，留空同步全部', 'e.g. HSK2 or lessons/HSK3 (blank = sync all)'],
+      ['搜索课号或标题，如 2 / 机场 / 假期', 'Search lesson # or title (e.g. 2 / airport)']
     ];
     const UI_PH_ZH_TO_EN = new Map(UI_PLACEHOLDER_PAIRS);
     const UI_PH_EN_TO_ZH = new Map(UI_PLACEHOLDER_PAIRS.map(([zh, en]) => [en, zh]));
@@ -13881,6 +14439,7 @@ ${wordMeta}
       const next = getUiLang() === 'zh' ? 'en' : 'zh';
       safeStorageSet(STORE_UI_LANG, next);
       applyUiLang(next);
+      if (typeof renderLessonPicker === 'function') renderLessonPicker();
     }
 
     // Auto-apply saved UI language on load
