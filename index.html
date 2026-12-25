@@ -3295,7 +3295,10 @@
       </div>
       <select id="course-select" class="input" onchange="switchCourse(this.value)"></select>
       <div id="gh-load-status" class="small muted mt-1 hidden"></div>
-      <button id="btn-delete-course" class="btn btn-danger btn-sm w-full mt-2 hidden" onclick="deleteCurrentCustomCourse()">Delete Custom Lesson</button>
+      <div class="flex items-center gap-2 mt-2">
+        <button id="btn-refresh-current-lesson" class="btn btn-sm" style="flex:1;white-space:nowrap" onclick="refreshCurrentLessonFromGitHub()" title="强制从 GitHub 重新拉取当前课程（绕过缓存）">↻ 刷新本课</button>
+        <button id="btn-delete-course" class="btn btn-danger btn-sm hidden" style="flex:1" onclick="deleteCurrentCustomCourse()">Delete Custom Lesson</button>
+      </div>
     </div>
 
     <div>
@@ -11869,6 +11872,129 @@ ${wordMeta}
       if (typeof saveCourses === 'function') { try { saveCourses(); } catch (e) {} }
     }
 
+    let __refreshLessonBusy = false;
+    async function refreshCurrentLessonFromGitHub() {
+      if (__refreshLessonBusy) return { ok: false, reason: 'busy' };
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const c = (typeof cur === 'function') ? cur() : null;
+      const cid = String((typeof state !== 'undefined' && state.activeCourseId) || (c && c.id) || '');
+      const isGh = !!(c && (c.source === 'github' || c.isGitHub || c.ghStem || c.ghFilename || c.ghPath || c.sourcePath)) || cid.startsWith('gh-') || cid.startsWith('gh:');
+
+      if (!c || !isGh) {
+        const msg = isZh ? '当前为内置课程，无需从 GitHub 刷新' : 'Built-in lesson — no GitHub file to refresh';
+        if (typeof setGhStatus === 'function') setGhStatus(msg);
+        if (typeof toast === 'function') toast(msg);
+        return { ok: false, reason: 'builtin' };
+      }
+
+      const btn = document.getElementById('btn-refresh-current-lesson');
+      const stemRaw = String((c && c.ghStem) || cid.replace(/^gh[-:]/, '')).trim();
+      const normBase = (raw) => {
+        const s = String(raw || '').trim().replace(/\\/g, '/').replace(/^\.?\/?lessons\//i, '').replace(/^\/+/, '').replace(/\.(md|txt)$/i, '');
+        return (s.split('/').pop() || s).trim().toLowerCase();
+      };
+      const targetBase = normBase(c.ghFilename || c.ghPath || c.sourcePath || stemRaw);
+      const findEntry = () => (ghLessonsIndex || []).find(e => {
+        if (!e) return false;
+        const es = String(e.stem || '').toLowerCase();
+        const ef = String(e.filename || '').toLowerCase();
+        return es === stemRaw.toLowerCase() || ef === stemRaw.toLowerCase() || normBase(e.filename || e.path || e.stem) === targetBase;
+      });
+
+      __refreshLessonBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = isZh ? '↻ 刷新中…' : '↻ Refreshing…'; }
+      if (typeof setGhStatus === 'function') setGhStatus(isZh ? '正在从 GitHub 强制刷新本课…' : 'Refreshing current lesson from GitHub…');
+
+      try {
+        let entry = findEntry();
+        if (!entry && typeof fetchFreshGitHubIndex === 'function') {
+          const freshIdx = await fetchFreshGitHubIndex({ dir: '' });
+          if (freshIdx && freshIdx.length) {
+            const mergedMap = new Map();
+            (ghLessonsIndex || []).forEach(it => { if (it && it.stem) mergedMap.set(it.stem, it); });
+            freshIdx.forEach(it => { if (it && it.stem) mergedMap.set(it.stem, it); });
+            ghLessonsIndex = Array.from(mergedMap.values());
+            try { safeStorageSet(STORE_GH_INDEX, JSON.stringify({ ts: Date.now(), items: ghLessonsIndex })); } catch (e) {}
+            entry = findEntry();
+          }
+        }
+        if (!entry) {
+          const relGuess = String(c.ghFilename || c.ghPath || c.sourcePath || stemRaw).replace(/^\.?\/?lessons\//i, '').replace(/^\/+/, '');
+          const info = (typeof resolveGitHubRepoInfo === 'function') ? resolveGitHubRepoInfo() : { owner: 'chaulede', repo: 'hsk-smart-studio', branch: 'main', folder: 'lessons' };
+          const withExt = /\.(md|txt)$/i.test(relGuess) ? relGuess : `${relGuess}.txt`;
+          entry = {
+            stem: stemRaw,
+            filename: withExt,
+            url: `./${info.folder}/${encodeRelPath(withExt)}`,
+            download_url: `https://raw.githubusercontent.com/${info.owner}/${info.repo}/${info.branch}/${info.folder}/${encodeRelPath(withExt)}`
+          };
+        }
+
+        // Force-bypass browser/CDN cache with ?t=timestamp and cache:'no-store'
+        const ts = Date.now();
+        const isHttp = /^https?:$/i.test(String((typeof window !== 'undefined' && window.location && window.location.protocol) || ''));
+        const candidates = [];
+        if (entry.download_url) candidates.push(entry.download_url + (entry.download_url.includes('?') ? '&' : '?') + 't=' + ts);
+        if (isHttp && entry.url) candidates.push(entry.url + (entry.url.includes('?') ? '&' : '?') + 't=' + ts);
+        if (!candidates.length && entry.url) candidates.push(entry.url + (entry.url.includes('?') ? '&' : '?') + 't=' + ts);
+
+        let rawText = '';
+        for (const u of candidates) {
+          try {
+            const resp = await fetch(u, { cache: 'no-store' });
+            if (resp && resp.ok) {
+              const txt = await resp.text();
+              if (txt && txt.trim()) { rawText = txt; break; }
+            }
+          } catch (e) {}
+        }
+        if (!rawText) throw new Error('fetch_failed');
+
+        const parsed = parseRawLessonToCourse(rawText, entry.filename);
+        if (!parsed || (typeof isCoursePopulated === 'function' && !isCoursePopulated(parsed))) {
+          throw new Error('parse_failed');
+        }
+
+        // Overwrite in-place keeping active course id, selection, and current tab
+        const keepId = cid || ('gh-' + stemRaw);
+        const keepStem = parsed.ghStem || stemRaw;
+        parsed.id = keepId;
+        parsed.source = 'github';
+        parsed.ghStem = keepStem;
+        parsed.ghFilename = entry.filename;
+
+        const idxInCourses = courses.findIndex(x => x && x.id === keepId);
+        if (idxInCourses >= 0) courses[idxInCourses] = parsed;
+        else courses.unshift(parsed);
+
+        ghOfflineMap[keepStem] = parsed;
+        if (entry.stem && entry.stem !== keepStem) ghOfflineMap[entry.stem] = parsed;
+        try { safeStorageSet(STORE_GH_OFFLINE_MAP, JSON.stringify(ghOfflineMap)); } catch (e) {}
+        if (typeof saveCourses === 'function') { try { saveCourses(); } catch (e) {} }
+        if (typeof state !== 'undefined') state.activeCourseId = keepId;
+
+        if (typeof syncCourseSelect === 'function') syncCourseSelect();
+        if (typeof renderLessonPicker === 'function') renderLessonPicker();
+        if (typeof renderCurrentTab === 'function') renderCurrentTab();
+
+        const okMsg = isZh ? '已刷新本课最新内容' : 'Lesson refreshed from GitHub';
+        if (typeof setGhStatus === 'function') setGhStatus(okMsg);
+        if (typeof toast === 'function') toast(okMsg);
+        return { ok: true, id: keepId, filename: entry.filename };
+      } catch (err) {
+        const failMsg = isZh ? '刷新失败，已保留本地旧缓存' : 'Refresh failed — kept cached lesson';
+        if (typeof setGhStatus === 'function') setGhStatus(failMsg);
+        if (typeof toast === 'function') toast(failMsg);
+        return { ok: false, reason: String(err && err.message || err) };
+      } finally {
+        __refreshLessonBusy = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = isZh ? '↻ 刷新本课' : '↻ Refresh Lesson';
+        }
+      }
+    }
+
     function refreshActiveLessonDropdownOfflineBadges() {
       const sel = document.getElementById('course-select');
       if (!sel) return;
@@ -14647,6 +14773,7 @@ ${wordMeta}
       ['朗读关', 'Audio Off'],
       ['拆解开', 'Breakdown On'],
       ['拆解关', 'Breakdown Off'],
+      ['↻ 刷新本课', '↻ Refresh Lesson'],
       ['导入课程', 'Import Lesson'],
       ['导出', 'Export'],
       ['重置', 'Reset'],
