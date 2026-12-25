@@ -8668,143 +8668,365 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       return result;
     }
 
-    function parseHskMarkdownText(md) {
+    function parseHskMarkdownText(md, sourceName) {
       if (isStructuredLessonFormat(md)) return parseStructuredLessonText(md);
-      const raw = String(md || '').replace(/\r\n/g, '\n');
+      // 1. Preprocess: strip BOM, outer code fences, and obvious AI preamble/epilogue chatter
+      let raw = String(md || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim();
+      const fenceM = raw.match(/^```(?:markdown|md|txt|text)?\s*\n([\s\S]*?)\n```\s*$/i);
+      if (fenceM) raw = fenceM[1].trim();
+      const rawLines = raw.split('\n');
+      while (rawLines.length && /^\s*(?:好的[，,。！!]?\s*)?(?:以下是|下面是|这是|已为您|我已|Sure[,!]|Here(?:'s| is)\b|Below is\b|I have extracted\b)/i.test(rawLines[0])) {
+        rawLines.shift();
+      }
+      while (rawLines.length && /^\s*(?:希望这?对你有帮助|如果(?:你)?需要|如需|请告诉我|Let me know if|Hope this helps|Feel free to)/i.test(rawLines[rawLines.length - 1])) {
+        rawLines.pop();
+      }
+      // Also unwrap if AI put a preamble BEFORE an outer ```markdown ... ``` fence
+      raw = rawLines.join('\n').trim();
+      const fenceM2 = raw.match(/^```(?:markdown|md|txt|text)?\s*\n([\s\S]*?)\n```\s*$/i);
+      if (fenceM2) raw = fenceM2[1].trim();
+
       const result = {
         title: 'Imported HSK Lesson',
+        shortTitle: '',
         tag: 'Custom Import',
         sceneContext: { zh: '', en: '' },
         vocab: [],
         dialogue: [],
         extraLex: {},
+        notes: [],
         grammar: { title: 'Grammar Point', descEn: '', formula: ['Subj.','Pattern','Predicate'], examples: [], drillsTitle: 'Complete / Rewrite', drills: [] },
         listeningQuestions: [],
         readingQuestions: []
       };
 
-      // Tag from Vocab header
       const tagMatch = raw.match(/(?:New Words|生词)[^\n）)]*([①②③④⑤⑥⑦⑧⑨⑩0-9\-–]+)/i);
       if (tagMatch) result.tag = `Vocab ${tagMatch[1].trim()}`;
 
-      // Split top sections
       const lines = raw.split('\n');
       let sec = '';
       let subSec = '';
       let inAns = false;
+      let lastWasScene = false;
+      let vocabColMap = null;
       const rawDlgEntries = [];
       const parseNumLine = ln => ln.match(/^\s*[（(]\s*(\d+)\s*[）)]\s*(.+)$/);
+      const isPinyinLikeParen = s => {
+        const t = String(s || '').trim();
+        return !!t && !/[\u4e00-\u9fff]/.test(t) && /[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/.test(t);
+      };
+      const stripTrailingPinyin = (txt) => {
+        const m = String(txt || '').match(/^(.*?)\s*[（(]([^()（）]+)[）)]\s*$/);
+        if (m && /[\u4e00-\u9fff]/.test(m[1]) && isPinyinLikeParen(m[2])) {
+          return m[1].trim();
+        }
+        return String(txt || '').trim();
+      };
+      const cleanSpeakerName = (sp) => {
+        return String(sp || '').replace(/\*\*/g, '').replace(/\s*[（(][^()（）]+[）)]\s*/g, '').trim();
+      };
+      const pushVocabUnique = (item) => {
+        if (!item || !item.word) return;
+        const w = String(item.word).replace(/\*\*/g, '').trim();
+        if (!w || /^(序号|生词|汉字|词语|专有名词|词汇|word|hanzi|chinese|term)$/i.test(w)) return;
+        if (result.vocab.some(v => v.word === w)) return;
+        let py = String(item.pinyin || '').trim();
+        if (!py && typeof toPinyin === 'function') {
+          try { py = String(toPinyin(w) || '').trim(); } catch (e) {}
+        }
+        result.vocab.push({
+          word: w,
+          pinyin: py,
+          pos: String(item.pos || '').trim(),
+          tr: { en: String(item.en || '').trim() }
+        });
+      };
+
+      const detectSection = (ln) => {
+        const stripped = ln.replace(/^#+\s*/, '').replace(/^\*\*|\*\*$/g, '').trim();
+        const isHeading = /^##\s+/.test(ln) || (/^[一二三四五六七八九十]+[、.．\s]+/.test(stripped) && stripped.length < 40) || (/^\d+[.、．\s]+(?:词汇|生词|课文|对话|语法|练习|教学目标|Vocabulary|New Words|Texts?|Dialogues?|Conversation|Grammar|Language Points|Exercises?|Practice|Objectives?)/i.test(stripped) && stripped.length < 48);
+        const isStandaloneBold = (/^\*\*[^*]{2,36}\*\*$/.test(ln) && !/[：:]/.test(stripped));
+        const isBareLabel = !/[：:。！？,.!?|]/.test(stripped) && /^(?:教学目标|学习目标|Objectives?|Goals?|词汇|生字|生词|Vocabulary|New\s*Words|课文|对话|Texts?|Dialogues?|Conversation|语法|语言点|文化提示|小语讲堂|Grammar|Language\s*Points?|Notes?|Tips?|练习|Exercises?|Practice)(?:\s*[（(][^()（）]+[）)])?$/i.test(stripped);
+        if (!isHeading && !isStandaloneBold && !isBareLabel) return '';
+        if (/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(?:教学目标|学习目标|Objectives?|Goals?)/i.test(stripped)) return 'obj';
+        if (/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(?:词汇|生字|生词|Vocabulary|New\s*Words)/i.test(stripped)) return 'vocab';
+        if (/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(?:课文|对话|Texts?|Dialogues?|Conversation)/i.test(stripped) && !/^课文\s*\d+\s*(?:[（(]Text\s*\d+[）)])?$/i.test(stripped)) return 'dlg';
+        if (/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(?:语法|语言点|文化提示|小语讲堂|Grammar|Language\s*Points?|Notes?|Tips?)/i.test(stripped)) return 'grammar';
+        if (/^(?:[一二三四五六七八九十\d]+[、.．\s]*)?(?:练习|Exercises?|Practice)/i.test(stripped)) return 'ex';
+        return '';
+      };
+
+      const detectVocabColMap = (cols) => {
+        const m = { word: -1, pinyin: -1, pos: -1, en: -1 };
+        cols.forEach((rawC, idx) => {
+          const c = String(rawC || '').replace(/\*\*/g, '').trim().toLowerCase();
+          if (m.word < 0 && /^(汉字|生词|词语|词|专有名词|词汇|word|chinese|hanzi|term)$/.test(c)) m.word = idx;
+          else if (m.pinyin < 0 && /拼音|pinyin|\bpy\b/.test(c)) m.pinyin = idx;
+          else if (m.pos < 0 && /词性|\bpos\b|part of speech/.test(c)) m.pos = idx;
+          else if (m.en < 0 && /英文|英语|释义|english|meaning|translation|\bdef/.test(c)) m.en = idx;
+        });
+        return (m.word >= 0 && (m.en >= 0 || m.pinyin >= 0)) ? m : null;
+      };
+
+      // Extract H1 title first
+      for (let i = 0; i < lines.length; i++) {
+        const l0 = lines[i].trim();
+        if (!l0) continue;
+        const h1m = l0.match(/^#\s+(?!#)(.+)$/);
+        if (h1m) {
+          const h1 = h1m[1].replace(/\*\*/g, '').trim();
+          if (h1) {
+            result.title = h1;
+            result.shortTitle = h1.replace(/\s*[（(][^()（）]+[）)]\s*$/, '').trim() || h1;
+          }
+          break;
+        }
+        if (/^##\s+/.test(l0)) break;
+      }
+
+      const applyGrammarFormula = (gt) => {
+        if (/又.*又/.test(gt)) result.grammar.formula = ['又', 'Adj.', '又', 'Adj.'];
+        else if (/语气助词[“"']?吧[”"']?|Modal Particle\s*[“"']?吧[”"']?/i.test(gt)) result.grammar.formula = ['Statement / Guess', '吧', '？'];
+        else if (/语气助词[“"']?吗[”"']?|Modal Particle\s*[“"']?吗[”"']?/i.test(gt)) result.grammar.formula = ['Statement', '吗', '？'];
+        else if (/语气助词[“"']?呢[”"']?|Modal Particle\s*[“"']?呢[”"']?/i.test(gt)) result.grammar.formula = ['Topic / Subj.', '呢', '？'];
+        else if (/虽然.*但是/.test(gt)) result.grammar.formula = ['虽然', 'Clause A', '但是', 'Clause B'];
+        else if (/因为.*所以/.test(gt)) result.grammar.formula = ['因为', 'Reason', '所以', 'Result'];
+        else if (/一边.*一边/.test(gt)) result.grammar.formula = ['一边', 'Action A', '一边', 'Action B'];
+        else if (/除了.*以外/.test(gt)) result.grammar.formula = ['除了', 'X', '以外', '还 / 也 …'];
+        else if (/“把”|"把"|把字句/.test(gt)) result.grammar.formula = ['Subj.', '把', 'Obj.', 'Verb + Result'];
+        else if (/“被”|"被"|被字句/.test(gt)) result.grammar.formula = ['Obj.', '被', 'Agent', 'Verb + Result'];
+        else if (/“比”|"比"|比字句/.test(gt)) result.grammar.formula = ['A', '比', 'B', 'Adj.'];
+        else {
+          const qm = gt.match(/[“"']([^”"']{1,10})[”"']/);
+          if (qm && qm[1]) result.grammar.formula = ['Subj.', qm[1].trim(), 'Predicate'];
+        }
+      };
 
       for (let i = 0; i < lines.length; i++) {
         const ln = lines[i].trim();
-        if (!ln || /^---+$/.test(ln)) continue;
+        if (!ln || /^---+$/.test(ln) || /^```/.test(ln)) continue;
+        if (/^#\s+(?!#)/.test(ln)) continue;
+
         const imgDirM = ln.replace(/^>\s*/, '').replace(/^\*\*|\*\*$/g, '').match(/^(?:图片|配图|场景图|Image|Scene\s*Image|Photo)\s*[:：]\s*(.+)$/i);
         if (imgDirM) {
-          const iv = imgDirM[1].trim().replace(/^["'`]|["'`]$/g, '').trim();
+          const iv = imgDirM[1].trim().replace(/^["'\`]|["'\`]$/g, '').trim();
           if (iv) result.sceneImage = iv;
           continue;
         }
-        if (/^##\s*一/.test(ln) || /词汇|生字|生词/.test(ln) && /^#/.test(ln)) { sec = 'vocab'; subSec = ''; inAns = false; continue; }
-        if (/^##\s*二/.test(ln) || /^#+\s*课文/.test(ln)) { sec = 'dlg'; subSec = ''; inAns = false; continue; }
-        if (/^##\s*三/.test(ln) || /^#+\s*语法/.test(ln)) { sec = 'grammar'; subSec = ''; inAns = false; continue; }
-        if (/^##\s*四/.test(ln) || /^#+\s*练习/.test(ln)) { sec = 'ex'; subSec = ''; inAns = false; continue; }
+
+        // Top-level section switching (works with ## headings or bare numbered section headers)
+        if (!/^###/.test(ln)) {
+          const nextSec = detectSection(ln);
+          if (nextSec && !(nextSec === 'dlg' && sec === 'ex')) {
+            sec = nextSec;
+            subSec = '';
+            inAns = false;
+            lastWasScene = false;
+            vocabColMap = null;
+            continue;
+          }
+        }
 
         if (sec === 'vocab') {
-          if (ln.startsWith('|') && !/序号|生词|拼音|词性|---/.test(ln)) {
-            const cols = ln.split('|').map(c => c.trim()).filter(Boolean);
-            if (cols.length >= 4) {
-              const offset = /^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳\d.]+$/.test(cols[0]) ? 1 : 0;
-              const word = cols[offset] || '';
-              const pinyin = cols[offset + 1] || '';
-              const pos = cols[offset + 2] || '';
-              const en = cols[offset + 3] || '';
-              if (word) result.vocab.push({ word, pinyin, pos, tr: { en } });
+          if (ln.startsWith('|')) {
+            if (/^[|\s:\-]+$/.test(ln)) continue;
+            const cols = ln.split('|').map(c => c.trim()).filter(c => c !== '');
+            if (!cols.length) continue;
+            const hdrMap = detectVocabColMap(cols);
+            if (hdrMap) {
+              vocabColMap = hdrMap;
+              continue;
             }
+            if (/^(序号|生词|汉字|拼音|词性|专有名词|word|chinese|hanzi)$/i.test(cols[0])) continue;
+            if (vocabColMap) {
+              pushVocabUnique({
+                word: vocabColMap.word >= 0 ? (cols[vocabColMap.word] || '') : '',
+                pinyin: vocabColMap.pinyin >= 0 ? (cols[vocabColMap.pinyin] || '') : '',
+                pos: vocabColMap.pos >= 0 ? (cols[vocabColMap.pos] || '') : '',
+                en: vocabColMap.en >= 0 ? (cols[vocabColMap.en] || '') : ''
+              });
+              continue;
+            }
+            const offset = /^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳\d.]+$/.test(cols[0]) ? 1 : 0;
+            const rem = cols.length - offset;
+            if (rem >= 4) {
+              pushVocabUnique({ word: cols[offset], pinyin: cols[offset + 1], pos: cols[offset + 2], en: cols[offset + 3] });
+            } else if (rem === 3) {
+              pushVocabUnique({ word: cols[offset], pinyin: cols[offset + 1], pos: '', en: cols[offset + 2] });
+            } else if (rem === 2) {
+              pushVocabUnique({ word: cols[offset], pinyin: '', pos: '', en: cols[offset + 1] });
+            }
+            continue;
+          }
+          if (/^###\s+/.test(ln)) {
+            subSec = ln.replace(/^###\s+/, '').trim();
+            vocabColMap = null;
+            continue;
+          }
+          // Inline / list-style vocab (no Markdown table):
+          //   - **王老师** (Wáng lǎoshī) - Ms. Wang
+          //   - 你好：nǐ hǎo / hello
+          //   - 你好 nǐ hǎo hello
+          const body = ln.replace(/^[-*•]\s+/, '').replace(/^\d+[.、．]\s+/, '').trim();
+          const mList1 = body.match(/^\*?\*?([\u4e00-\u9fff]{1,12})\*?\*?\s*[（(]([^()（）]+)[）)]\s*(?:[-–—:：\/]+\s*)?(.*)$/);
+          if (mList1 && isPinyinLikeParen(mList1[2])) {
+            pushVocabUnique({ word: mList1[1], pinyin: mList1[2], pos: /专有名词/.test(subSec) ? 'prop. n.' : '', en: mList1[3] });
+            continue;
+          }
+          const mListColon = body.match(/^\*?\*?([\u4e00-\u9fff]{1,12})\*?\*?\s*[：:]\s*([^\/\-–—]+?)\s*[\/\-–—]\s*(.+)$/);
+          if (mListColon && isPinyinLikeParen(mListColon[2])) {
+            pushVocabUnique({ word: mListColon[1], pinyin: mListColon[2].trim(), pos: '', en: mListColon[3].trim() });
+            continue;
+          }
+          const mList2 = body.match(/^\*?\*?([\u4e00-\u9fff]{1,12})\*?\*?\s+([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s'’]+?)\s+([-–—]?\s*.+)$/);
+          if (mList2 && isPinyinLikeParen(mList2[2])) {
+            pushVocabUnique({ word: mList2[1], pinyin: mList2[2].trim(), pos: '', en: mList2[3].replace(/^[-–—:：]+\s*/, '').trim() });
+            continue;
           }
         } else if (sec === 'dlg') {
-          const cleanBold = ln.replace(/^\*\*|\*\*$/g, '').trim();
-          if (/^课文\s*\d*/.test(cleanBold)) continue;
-          if (/^[（(].+[\u4e00-\u9fff].*[）)]$/.test(cleanBold) && !result.sceneContext.zh) {
-            const inner = cleanBold.slice(1, -1).trim();
-            const splitIdx = inner.search(/[A-Z][a-z]+\s/);
-            if (splitIdx > 0) {
-              result.sceneContext.zh = inner.slice(0, splitIdx).trim();
-              result.sceneContext.en = inner.slice(splitIdx).trim();
-            } else {
-              result.sceneContext.zh = inner;
+          if (/^###\s+/.test(ln)) { lastWasScene = false; continue; }
+          const cleanNoQuote = ln.replace(/^>\s*/, '').replace(/^[-*•]\s+/, '').replace(/^\d+[.、．]\s+(?=\*\*|[^\d])/, '').trim();
+          const cleanBold = cleanNoQuote.replace(/^\*\*|\*\*$/g, '').trim();
+          if (/^课文\s*\d*/.test(cleanBold) && !/[：:]/.test(cleanBold)) continue;
+
+          // Scene / Setting line
+          const sceneM = cleanNoQuote.match(/^\*?\*?(?:场景|情境|背景|Setting|Scene|Context)\s*\*?\*?\s*[:：]\s*\*?\*?\s*(.+)$/i);
+          if (sceneM) {
+            const scText = sceneM[1].replace(/^\*|\*$/g, '').trim();
+            if (/[\u4e00-\u9fff]/.test(scText)) {
+              if (!result.sceneContext.zh) result.sceneContext.zh = scText;
+            } else if (!result.sceneContext.en) {
+              result.sceneContext.en = scText;
             }
+            lastWasScene = true;
             continue;
           }
-          // Skip English translation / speaker metadata lines so they never become standalone turns
-          if (/^(characters|cast|setting|scene|context|english translation|translation)\s*[:：]/i.test(cleanBold)) continue;
+
+          // Parenthesized bilingual or italic English scene description
+          const cleanItalic = cleanNoQuote.replace(/^\*|\*$/g, '').replace(/^_|_$/g, '').trim();
+          if (/^[（(].+[）)]$/.test(cleanItalic)) {
+            const inner = cleanItalic.slice(1, -1).trim();
+            if (lastWasScene && !/[\u4e00-\u9fff]/.test(inner)) {
+              if (!result.sceneContext.en) result.sceneContext.en = inner;
+              lastWasScene = false;
+              continue;
+            }
+            if (/[\u4e00-\u9fff]/.test(inner) && !result.sceneContext.zh) {
+              const splitIdx = inner.search(/[A-Z][a-z]+\s/);
+              if (splitIdx > 0) {
+                result.sceneContext.zh = inner.slice(0, splitIdx).trim();
+                result.sceneContext.en = inner.slice(splitIdx).trim();
+              } else {
+                result.sceneContext.zh = inner;
+              }
+              lastWasScene = false;
+              continue;
+            }
+            if (!/[\u4e00-\u9fff]/.test(inner)) {
+              if (result.sceneContext.zh && !result.sceneContext.en && !rawDlgEntries.length) {
+                result.sceneContext.en = inner;
+              } else if (rawDlgEntries.length) {
+                rawDlgEntries.push({ isZh: false, speaker: '', text: inner });
+              }
+              lastWasScene = false;
+              continue;
+            }
+          }
+
+          // Assistant tip line (小语助力 / Tip / 提示)
+          const tipM = cleanNoQuote.match(/^\*?\*?(小语助力[^：:*]*|提示[^：:*]*|Tips?[^：:*]*)\*?\*?\s*[:：]\s*\*?\*?\s*(.+)$/i);
+          if (tipM) {
+            result.notes.push(`${cleanSpeakerName(tipM[1])}: ${tipM[2].trim()}`);
+            lastWasScene = false;
+            continue;
+          }
+
+          if (/^(characters|cast|setting|scene|context|english translation|translation|英文翻译)\s*[:：]?$/i.test(cleanBold)) {
+            lastWasScene = false;
+            continue;
+          }
+
+          const candidateLine = (/^\*[^*]+\*$/.test(ln) || /^_[^_]+_$/.test(ln))
+            ? ln.slice(1, -1).trim()
+            : cleanNoQuote;
+
           const dlgM =
-            ln.match(/^>?\s*\*\*([^：:*]+)[：:]\*\*\s*(.+)$/) ||
-            ln.match(/^>?\s*\*\*([^：:*]+)\*\*\s*[：:]\s*(.+)$/) ||
-            ln.match(/^>?\s*([\u4e00-\u9fff]{2,4})[：:]\s*(.+)$/) ||
-            ln.match(/^>?\s*([A-Za-z][A-Za-z\s.'’-]{1,24}):\s*(.+)$/);
+            candidateLine.match(/^\*\*([^：:*]+)[：:]\*\*\s*(.+)$/) ||
+            candidateLine.match(/^\*\*([^：:*]+)\*\*\s*[：:]\s*(.+)$/) ||
+            candidateLine.match(/^([\u4e00-\u9fff]{1,6}(?:\s*\/\s*[\u4e00-\u9fff]{1,6})?(?:\s*[（(][^()（）]+[）)])?)\s*[：:]\s*(.+)$/) ||
+            candidateLine.match(/^([A-Za-z][A-Za-z0-9\s.'’\/-]{0,28})\s*[：:]\s*(.+)$/);
           if (dlgM) {
-            const speaker = dlgM[1].trim();
-            const text = dlgM[2].trim();
-            const hasZhText = /[\u4e00-\u9fff]/.test(text);
-            rawDlgEntries.push({ isZh: hasZhText, speaker, text });
+            const speaker = cleanSpeakerName(dlgM[1]);
+            const rawText = dlgM[2].replace(/^\*\*|\*\*$/g, '').trim();
+            if (/^(场景|情境|背景|英文翻译|提示|小语助力|scene|setting|context|characters|cast|translation|tips?)$/i.test(speaker)) {
+              lastWasScene = false;
+              continue;
+            }
+            const hasZhText = /[\u4e00-\u9fff]/.test(rawText);
+            const text = hasZhText ? stripTrailingPinyin(rawText) : rawText.replace(/^\*|\*$/g, '').trim();
+            if (speaker && text) {
+              rawDlgEntries.push({ isZh: hasZhText, speaker, text });
+            }
+            lastWasScene = false;
+          } else if (rawDlgEntries.length && (/^\*[^*]+\*$/.test(ln) || /^_[^_]+_$/.test(ln)) && !/[\u4e00-\u9fff]/.test(candidateLine)) {
+            rawDlgEntries.push({ isZh: false, speaker: '', text: candidateLine });
+            lastWasScene = false;
           }
         } else if (sec === 'grammar') {
-          const cleanBold = ln.replace(/^\*\*|\*\*$/g, '').trim();
-          if (/^\d+\.\s+/.test(cleanBold) && result.grammar.title === 'Grammar Point') {
-            result.grammar.title = cleanBold.replace(/^\d+\.\s*/, '');
-            const gt = result.grammar.title;
-            if (/又.*又/.test(gt)) {
-              result.grammar.formula = ['又', 'Adj.', '又', 'Adj.'];
-              result.title = 'Ordering Food · “又……又……”';
-            } else if (/语气助词[“"']?吧[”"']?|Modal Particle\s*[“"']?吧[”"']?/i.test(gt)) {
-              result.grammar.formula = ['Statement / Guess', '吧', '？'];
-            } else if (/语气助词[“"']?吗[”"']?|Modal Particle\s*[“"']?吗[”"']?/i.test(gt)) {
-              result.grammar.formula = ['Statement', '吗', '？'];
-            } else if (/语气助词[“"']?呢[”"']?|Modal Particle\s*[“"']?呢[”"']?/i.test(gt)) {
-              result.grammar.formula = ['Topic / Subj.', '呢', '？'];
-            } else if (/虽然.*但是/.test(gt)) {
-              result.grammar.formula = ['虽然', 'Clause A', '但是', 'Clause B'];
-            } else if (/因为.*所以/.test(gt)) {
-              result.grammar.formula = ['因为', 'Reason', '所以', 'Result'];
-            } else if (/一边.*一边/.test(gt)) {
-              result.grammar.formula = ['一边', 'Action A', '一边', 'Action B'];
-            } else if (/除了.*以外/.test(gt)) {
-              result.grammar.formula = ['除了', 'X', '以外', '还 / 也 …'];
-            } else if (/“把”|"把"|把字句/.test(gt)) {
-              result.grammar.formula = ['Subj.', '把', 'Obj.', 'Verb + Result'];
-            } else if (/“被”|"被"|被字句/.test(gt)) {
-              result.grammar.formula = ['Obj.', '被', 'Agent', 'Verb + Result'];
-            } else if (/“比”|"比"|比字句/.test(gt)) {
-              result.grammar.formula = ['A', '比', 'B', 'Adj.'];
-            } else {
-              const qm = gt.match(/[“"']([^”"']{1,10})[”"']/);
-              if (qm && qm[1]) {
-                result.grammar.formula = ['Subj.', qm[1].trim(), 'Predicate'];
-              }
+          const cleanNoQuote = ln.replace(/^[-*•]\s+/, '').replace(/^>\s*/, '').trim();
+          const cleanBold = cleanNoQuote.replace(/^\*\*|\*\*$/g, '').trim();
+
+          const numHeadM = cleanNoQuote.match(/^\d+[.、．]\s*\*?\*?(.+?)\*?\*?$/);
+          if (numHeadM) {
+            const gHead = numHeadM[1].replace(/\*\*/g, '').trim();
+            if (result.grammar.title === 'Grammar Point') {
+              result.grammar.title = gHead;
+              applyGrammarFormula(gHead);
+            }
+            result.grammar.examples.push(gHead);
+            continue;
+          }
+          if (/^\*\*[^*]+\*\*$/.test(cleanNoQuote) && !/[：:]/.test(cleanBold)) {
+            if (result.grammar.title === 'Grammar Point') {
+              result.grammar.title = cleanBold;
+              applyGrammarFormula(cleanBold);
             }
             continue;
           }
-          if (/^The\s+/i.test(ln)) {
-            result.grammar.descEn = ln.replace(/Basic structure:.+$/i, '').trim();
+          const tipM = cleanNoQuote.match(/^\*\*([^：:*]+)[：:]\*\*\s*(.+)$/) || cleanNoQuote.match(/^\*\*([^：:*]+)\*\*\s*[：:]\s*(.+)$/);
+          if (tipM) {
+            const tText = `${cleanSpeakerName(tipM[1])}：${tipM[2].trim()}`;
+            if (!result.grammar.descEn) result.grammar.descEn = tText;
+            else result.grammar.descEn += ' ' + tText;
+            continue;
+          }
+          const maybeEn = cleanNoQuote.replace(/^\*|\*$/g, '').trim();
+          if (/^(The\s|Used\s|[“"'][\u4e00-\u9fff]+[”"']\s+is\b)/i.test(maybeEn) || (!/[\u4e00-\u9fff]/.test(maybeEn) && maybeEn.length > 10)) {
+            const cleanedEn = maybeEn.replace(/Basic structure:.+$/i, '').trim();
+            if (!result.grammar.descEn) result.grammar.descEn = cleanedEn;
+            else result.grammar.descEn += ' ' + cleanedEn;
             continue;
           }
           const numM = parseNumLine(ln);
           if (numM) {
             const exText = numM[2].trim();
-            if (/[\u4e00-\u9fff]/.test(exText)) {
-              result.grammar.examples.push(exText);
-            }
+            if (/[\u4e00-\u9fff]/.test(exText)) result.grammar.examples.push(exText);
+            continue;
+          }
+          if (/[\u4e00-\u9fff]/.test(cleanNoQuote) && !result.grammar.descEn) {
+            result.grammar.descEn = cleanNoQuote;
           }
         } else if (sec === 'ex') {
           if (/^###/.test(ln)) {
             inAns = false;
             if (/听.*选|Listen/i.test(ln)) subSec = 'mcq';
-            else if (/回答|Role-play/i.test(ln)) subSec = 'qa';
-            else subSec = 'drill';
+            else if (/回答|Role-play|朗读|对话|Read/i.test(ln)) subSec = 'qa';
+            else if (/改写|造句|Rewrite|Complete|替换/i.test(ln)) subSec = 'drill';
+            else subSec = 'qa';
             continue;
           }
           if (/参考答案|Answer/i.test(ln)) { inAns = true; continue; }
-          if (/^_+[。.]?$/.test(ln) || /^Listen to|^Role-play/i.test(ln)) continue;
+          if (/^_+[。.]?$/.test(ln)) continue;
 
           if (subSec === 'mcq') {
             if (!inAns) {
@@ -8833,10 +9055,17 @@ The coordinate complex sentence “又……又……” is used before adjectiv
             }
           } else if (subSec === 'qa') {
             const nm = parseNumLine(ln);
-            if (!nm) continue;
-            const idx = Number(nm[1]) - 1;
-            if (!inAns) result.readingQuestions.push({ q: nm[2].trim(), a: '' });
-            else if (result.readingQuestions[idx]) result.readingQuestions[idx].a = nm[2].trim();
+            if (nm) {
+              const idx = Number(nm[1]) - 1;
+              if (!inAns) result.readingQuestions.push({ q: nm[2].trim(), a: '' });
+              else if (result.readingQuestions[idx]) result.readingQuestions[idx].a = nm[2].trim();
+            } else if (/^[-*•]\s+/.test(ln) && !inAns) {
+              const qText = ln.replace(/^[-*•]\s+/, '').replace(/\*\*/g, '').trim();
+              if (qText) result.readingQuestions.push({ q: qText, a: '' });
+            } else if (/^\d+[.、．]\s+/.test(ln) && !inAns) {
+              const qText = ln.replace(/^\d+[.、．]\s+/, '').replace(/\*\*/g, '').trim();
+              if (qText) result.readingQuestions.push({ q: qText, a: '' });
+            }
           } else if (subSec === 'drill') {
             const nm = parseNumLine(ln);
             if (!nm) continue;
@@ -8850,11 +9079,36 @@ The coordinate complex sentence “又……又……” is used before adjectiv
             } else if (result.grammar.drills[idx]) {
               result.grammar.drills[idx].answer = nm[2].replace(/\*\*/g, '').trim();
             }
+          } else if (!inAns) {
+            const exItemM = ln.match(/^(?:\d+[.、．]|[-*•])\s+(.+)$/);
+            if (exItemM) {
+              const qText = exItemM[1].replace(/\*\*/g, '').trim();
+              if (qText && !/^要求[:：]/.test(qText) && !/^\*[^*]+\*$/.test(exItemM[1].trim())) {
+                result.readingQuestions.push({ q: qText, a: '' });
+              }
+            }
           }
         }
       }
 
-      // Pair raw dialogue entries cleanly (supports BOTH interleaved ZH/EN and parallel ZH-block + EN-block)
+      // Plain-text dialogue fallback (works even if AI omitted all section headers)
+      if (!rawDlgEntries.length) {
+        for (let i = 0; i < lines.length; i++) {
+          const ln = lines[i].trim();
+          if (!ln || /^#+/.test(ln) || /^\|/.test(ln) || /^---+$/.test(ln) || /^```/.test(ln)) continue;
+          const m = ln.replace(/^>\s*/, '').replace(/^[-*•]\s+/, '').replace(/^\d+[.、．]\s+(?=\*\*|[^\d])/, '').match(/^\*?\*?([\u4e00-\u9fffA-Za-z0-9]{1,8}(?:\s*[（(][^()（）]+[）)])?)\*?\*?\s*[：:]\s*(.+)$/);
+          if (!m) continue;
+          const speaker = cleanSpeakerName(m[1]);
+          if (/^(场景|情境|背景|标题|图片|配图|场景图|要求|注意|提示|小语助力|http|https|scene|setting|image|photo|title|note|tips?)$/i.test(speaker)) continue;
+          const textRaw = m[2].replace(/^\*\*|\*\*$/g, '').trim();
+          if (/[\u4e00-\u9fff]/.test(textRaw)) {
+            rawDlgEntries.push({ isZh: true, speaker, text: stripTrailingPinyin(textRaw) });
+          } else if (rawDlgEntries.length) {
+            rawDlgEntries.push({ isZh: false, speaker, text: textRaw.replace(/^\*|\*$/g, '').trim() });
+          }
+        }
+      }
+
       if (rawDlgEntries.length) {
         const zhEntries = rawDlgEntries.filter(e => e.isZh);
         const enEntries = rawDlgEntries.filter(e => !e.isZh);
@@ -8870,11 +9124,9 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         }));
         if (enEntries.length) {
           if (hasConsecutiveEn || enEntries.length >= zhEntries.length) {
-            // Parallel block (e.g. 6 ZH turns followed by 6 EN turns) -> pair sequentially by index
             const n = Math.min(result.dialogue.length, enEntries.length);
             for (let i = 0; i < n; i++) result.dialogue[i].en = enEntries[i].text;
           } else {
-            // Interleaved (ZH, EN, ZH, EN) -> attach each EN to the immediately preceding ZH turn
             let zhIdx = -1;
             rawDlgEntries.forEach(e => {
               if (e.isZh) zhIdx++;
@@ -8886,11 +9138,19 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         }
       }
 
-      // Smart title if not set
-      if (result.title === 'Imported HSK Lesson' && result.vocab.length) {
-        result.title = `${result.tag} · ${result.vocab.slice(0, 2).map(v => v.word).join(' / ')}`;
+      if (result.title === 'Imported HSK Lesson') {
+        const bookM = raw.match(/《([^》]+)》/);
+        if (bookM && bookM[1]) {
+          result.title = bookM[1].trim();
+        } else if (sourceName) {
+          const cleanName = String(sourceName).replace(/\.(md|txt)$/i, '').split('/').pop().trim();
+          if (cleanName) result.title = cleanName;
+        } else if (result.vocab.length) {
+          result.title = `${result.tag} · ${result.vocab.slice(0, 2).map(v => v.word).join(' / ')}`;
+        }
       }
-      // Populate extraLex from inline drill hints like 干净（gānjìng, clean）
+      if (!result.shortTitle) result.shortTitle = result.title;
+
       result.grammar.drills.forEach(dr => {
         if (dr.hintPy && dr.hintEn) {
           const pre = dr.prompt.match(/([\u4e00-\u9fff]{1,6})[（(][a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s,'’\-]+,\s*[^）)]+[）)]/);
