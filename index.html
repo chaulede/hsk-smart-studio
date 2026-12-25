@@ -9190,6 +9190,11 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         teachState.mask = false;
         if (teachState.timerId) { clearInterval(teachState.timerId); teachState.timerId = null; teachState.timerRunning = false; }
         document.querySelectorAll('.unmasked').forEach(el => el.classList.remove('unmasked'));
+        document.body.classList.remove('teach-mode', 'teach-mask', 'ptr-dock-open');
+        state.pointerBarOpen = false;
+        document.getElementById('btn-pointer-toggle')?.classList.remove('btn-soft');
+        document.getElementById('td-ptr-sub')?.classList.remove('open');
+        if (typeof setPointerTool === 'function') setPointerTool('off');
         toast('Teaching Mode OFF');
       }
       updateTeachDockUI();
