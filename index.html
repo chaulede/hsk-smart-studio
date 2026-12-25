@@ -1227,21 +1227,116 @@
     body.teach-mode main,
     body.teach-mode .stage { padding-bottom: 108px !important; }
 
-    /* Answer / Translation Masking */
-    body.teach-mask .dlg-en,
-    body.teach-mask .l1-line,
-    body.teach-mask .tr-en,
-    body.teach-mask .qa-ans,
-    body.teach-mask .sample-en,
-    body.teach-mask .hz-part-meta .muted {
+    /* Answer / Translation / Pinyin Masking (v52: scoped to main.stage; never blurs whiteboard/modals) */
+    body.teach-mask main.stage .dlg-en,
+    body.teach-mask main.stage .ruby-en,
+    body.teach-mask main.stage .slide-en,
+    body.teach-mask main.stage .scene-en,
+    body.teach-mask main.stage .l1-line,
+    body.teach-mask main.stage .tr-en,
+    body.teach-mask main.stage .qa-ans,
+    body.teach-mask main.stage .sample-en,
+    body.teach-mask main.stage .en-note,
+    body.teach-mask main.stage .opt-en,
+    body.teach-mask main.stage .ruby-line .d-ruby rt,
+    body.teach-mask main.stage .slide-py,
+    body.teach-mask main.stage #slide-py-el,
+    body.teach-mask main.stage .vocab-card .py-text,
+    body.teach-mask main.stage .vocab-card .vocab-en-line,
+    body.teach-mask main.stage .hz-part-meta .muted,
+    body.teach-mask main.stage .hz-head-py,
+    body.teach-mask main.stage .hz-word-card .py-text,
+    body.teach-mask main.stage .hz-word-card .small.muted,
+    body.teach-mask main.stage .hz-mem-tip,
+    body.teach-mask main.stage .hz-look-en,
+    body.teach-mask main.stage .fc-py,
+    body.teach-mask main.stage .fc-en,
+    body.teach-mask main.stage .gloss-py,
+    body.teach-mask main.stage .gloss-tr,
+    body.teach-mask main.stage .chip-py,
+    body.teach-mask main.stage .chip-en,
+    body.teach-mask main.stage .sp-chip-en,
+    body.teach-mask main.stage .comic-en,
+    body.teach-mask main.stage .comic-ref-py,
+    body.teach-mask main.stage .comic-ref-en,
+    body.teach-mask main.stage .comic-py-only,
+    body.teach-mask main.stage #panel-grammar .card-warm > .py-text,
+    body.teach-mask main.stage #panel-grammar .gr-desc {
       filter: blur(7px);
       cursor: pointer;
       user-select: none;
       transition: filter .18s ease;
     }
-    body.teach-mask .unmasked {
+    /* v51: Explicit global hide classes synced with #teach-dock Pinyin (P) / English (E) */
+    body.teach-hide-py .ruby-line .d-ruby rt,
+    body.teach-hide-py .slide-py,
+    body.teach-hide-py #slide-py-el,
+    body.teach-hide-py .vocab-card .py-text,
+    body.teach-hide-py .hz-word-card .py-text,
+    body.teach-hide-py .hz-head-py,
+    body.teach-hide-py .fc-py,
+    body.teach-hide-py .comic-py-only,
+    body.teach-hide-py .comic-py-sep,
+    body.teach-hide-py .comic-ref-py {
+      display: none !important;
+    }
+    body.teach-hide-en .ruby-en,
+    body.teach-hide-en .dlg-en,
+    body.teach-hide-en .slide-en,
+    body.teach-hide-en .scene-en,
+    body.teach-hide-en .vocab-card .vocab-en-line,
+    body.teach-hide-en .fc-en,
+    body.teach-hide-en .en-note,
+    body.teach-hide-en .sp-chip-en,
+    body.teach-hide-en .comic-en,
+    body.teach-hide-en .comic-ref-en,
+    body.teach-hide-en .hz-look-en,
+    body.teach-hide-en .hz-mem-tip {
+      display: none !important;
+    }
+    body.teach-mask main.stage .dlg-en:hover,
+    body.teach-mask main.stage .ruby-en:hover,
+    body.teach-mask main.stage .slide-en:hover,
+    body.teach-mask main.stage .scene-en:hover,
+    body.teach-mask main.stage .l1-line:hover,
+    body.teach-mask main.stage .tr-en:hover,
+    body.teach-mask main.stage .qa-ans:hover,
+    body.teach-mask main.stage .sample-en:hover,
+    body.teach-mask main.stage .en-note:hover,
+    body.teach-mask main.stage .opt-en:hover,
+    body.teach-mask main.stage .ruby-line:hover .d-ruby rt,
+    body.teach-mask main.stage .slide-py:hover,
+    body.teach-mask main.stage #slide-py-el:hover,
+    body.teach-mask main.stage .vocab-card .py-text:hover,
+    body.teach-mask main.stage .vocab-card .vocab-en-line:hover,
+    body.teach-mask main.stage .hz-part-meta .muted:hover,
+    body.teach-mask main.stage .hz-head-py:hover,
+    body.teach-mask main.stage .hz-word-card .py-text:hover,
+    body.teach-mask main.stage .hz-word-card .small.muted:hover,
+    body.teach-mask main.stage .hz-mem-tip:hover,
+    body.teach-mask main.stage .hz-look-en:hover,
+    body.teach-mask main.stage .fc-py:hover,
+    body.teach-mask main.stage .fc-en:hover,
+    body.teach-mask main.stage .gloss-py:hover,
+    body.teach-mask main.stage .gloss-tr:hover,
+    body.teach-mask main.stage .chip-py:hover,
+    body.teach-mask main.stage .chip-en:hover,
+    body.teach-mask main.stage .sp-chip-en:hover,
+    body.teach-mask main.stage .comic-en:hover,
+    body.teach-mask main.stage .comic-ref-py:hover,
+    body.teach-mask main.stage .comic-ref-en:hover,
+    body.teach-mask main.stage .comic-py-only:hover,
+    body.teach-mask main.stage #panel-grammar .card-warm > .py-text:hover,
+    body.teach-mask main.stage #panel-grammar .gr-desc:hover,
+    body.teach-mask main.stage .unmasked,
+    body.teach-mask main.stage .unmasked rt {
       filter: none !important;
       user-select: auto;
+    }
+    body.teach-mask .wb-overlay *,
+    body.teach-mask .wb-exp-overlay *,
+    body.teach-mask #wbDsModal * {
+      filter: none;
     }
 
     /* Live Annotation Canvas */
@@ -2925,6 +3020,82 @@
     @media (max-width: 820px) {
       .comic-grid { grid-template-columns: 1fr; }
     }
+  
+    /* v46: Compact UI chrome — smaller control text & tighter padding for maximum content space */
+    /* Main workspace top bar, nav tabs, stage & teach dock */
+    .topbar { padding: 5px 12px !important; }
+    .topbar-inner { gap: 8px !important; }
+    .stage { padding-top: 10px !important; padding-bottom: 64px !important; }
+    .subbar { gap: 6px !important; margin-bottom: 8px !important; }
+    .btn-sm { font-size: 0.76rem !important; padding: 3px 8px !important; line-height: 1.25 !important; }
+    .seg-btn { font-size: 0.76rem !important; padding: 3px 8px !important; line-height: 1.25 !important; }
+    .toggle-pill { font-size: 0.75rem !important; padding: 3px 8px !important; }
+    #teach-dock { bottom: 10px !important; padding: 4px 8px !important; gap: 4px !important; }
+    .td-btn { height: 28px !important; padding: 0 8px !important; font-size: 0.75rem !important; gap: 3px !important; }
+
+    /* Classroom whiteboard header, toolbar, input & cards (Focus/Big-Screen untouched!) */
+    .wb-header { padding: 5px 10px !important; gap: 6px !important; }
+    .wb-header > div:first-child { font-size: 0.85rem !important; gap: 6px !important; }
+    .wb-notes-col { padding: 8px 10px !important; gap: 6px !important; }
+    .wb-textarea {
+      min-height: 62px !important;
+      max-height: 130px !important;
+      font-size: 0.9rem !important;
+      line-height: 1.38 !important;
+      padding: 6px 9px !important;
+      border-radius: 9px !important;
+    }
+    .wb-notes-actions { gap: 4px !important; }
+    .wb-notes-actions .btn-sm { font-size: 0.74rem !important; padding: 3px 7px !important; }
+    #wbPreviewStatus { font-size: 0.72rem !important; line-height: 1.2 !important; }
+    .wb-preview { padding: 8px 10px !important; gap: 7px !important; border-radius: 10px !important; }
+    .wb-line-card { padding: 9px 12px !important; border-radius: 10px !important; }
+    .wb-ruby rb { font-size: calc(1.92rem * var(--wb-scale, 1)); }
+    .wb-ruby rt { font-size: calc(0.88rem * var(--wb-scale, 1)); margin-bottom: 2px; }
+    .wb-punct { font-size: calc(1.82rem * var(--wb-scale, 1)); }
+    .wb-ascii { font-size: calc(1.2rem * var(--wb-scale, 1)); }
+    .wb-line-en { font-size: calc(0.98rem * var(--wb-scale, 1)); margin-top: 4px !important; line-height: 1.35 !important; }
+    .wb-line-en-hint { font-size: calc(0.76rem * var(--wb-scale, 1)); margin-top: 4px !important; }
+    .wb-overlay.docked .wb-notes-col { padding: 6px 8px !important; }
+    .wb-overlay.docked .wb-ruby rb { font-size: calc(1.75rem * var(--wb-scale, 1)); }
+    .wb-overlay.docked .wb-ruby rt { font-size: calc(0.82rem * var(--wb-scale, 1)); }
+    .wb-overlay.docked .wb-punct { font-size: calc(1.66rem * var(--wb-scale, 1)); }
+    .wb-overlay.docked .wb-line-en { font-size: calc(0.92rem * var(--wb-scale, 1)); }
+
+    /* Post-class Notes Export Modal — compact lists to fit more rows */
+    .wb-exp-head { padding: 8px 14px !important; }
+    #wbExpModalTitle { font-size: 0.92rem !important; }
+    .wb-exp-meta { padding: 8px 14px !important; gap: 8px !important; }
+    .wb-exp-meta label { font-size: 0.72rem !important; gap: 2px !important; }
+    .wb-exp-meta input, .wb-exp-row input, .wb-exp-row select {
+      padding: 4px 7px !important;
+      font-size: 0.8rem !important;
+      border-radius: 6px !important;
+    }
+    .wb-exp-toolbar { padding: 6px 14px !important; gap: 6px !important; }
+    .wb-exp-body { padding: 10px 14px !important; gap: 10px !important; }
+    .wb-exp-sec { padding: 8px 10px !important; border-radius: 10px !important; }
+    .wb-exp-sec-head { margin-bottom: 6px !important; padding-bottom: 4px !important; }
+    .wb-exp-sec-title { font-size: 0.86rem !important; }
+    .wb-exp-row { gap: 5px !important; margin-bottom: 4px !important; }
+    .wb-exp-foot { padding: 8px 14px !important; gap: 8px !important; }
+  
+    /* v49: Unified single bottom toolbar (#teach-dock + pointer controls) */
+    body.ptr-dock-open #teach-dock { display: flex; }
+    #td-ptr-sub {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      padding-left: 4px;
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    #td-ptr-sub.open { display: inline-flex; flex-wrap: wrap; }
+    #td-ptr-sub .td-btn { height: 26px !important; padding: 0 7px !important; font-size: 0.72rem !important; }
+    #teach-dock .td-btn[data-ptool].active {
+      background: #C94B34;
+      border-color: #E06B56;
+      color: #FFFFFF;
+    }
   </style>
 </head>
 <body>
@@ -2953,6 +3124,7 @@
       <div class="top-actions">
         <button id="btn-gh-sync-top" class="btn btn-sm btn-sync-top" onclick="syncAllGitHubLessons({ autoOpenNew: true })" title="One-click sync & download all lessons from GitHub (S)">⟳ Sync</button>
       <button id="btn-script-mode" class="btn btn-sm btn-script" onclick="toggleScriptMode()" title="Switch Simplified / Traditional Chinese (G)">简 / 繁</button>
+      <button id="btn-ui-lang" class="btn btn-sm" onclick="toggleUiLang()" title="切换中文 / 英文界面 (Switch UI Language)" style="font-weight:700;">EN / 中文</button>
       <button id="btn-whiteboard" class="btn btn-sm" onclick="openClassWhiteboard()" title="Open Classroom Whiteboard (W)">Whiteboard</button>
       <button id="btn-teach-toggle" class="btn btn-sm btn-teach-top" onclick="toggleTeachMode()" title="Live Classroom Teaching Mode (T)">Teach Mode</button>
         <button id="btn-bigscreen-toggle" class="btn btn-sm" onclick="toggleBigScreen()" title="Toggle extra-large classroom display (B)">Big Screen</button>
@@ -2983,16 +3155,7 @@
 
   <!-- Electronic Pointer Canvas & Toolbar -->
   <canvas id="pointer-canvas"></canvas>
-  <div id="pointer-bar" class="pointer-bar hidden">
-    <button class="ptr-btn" data-ptool="off" onclick="setPointerTool('off')">Cursor</button>
-    <button class="ptr-btn" data-ptool="laser" onclick="setPointerTool('laser')">Laser (L)</button>
-    <button class="ptr-btn" data-ptool="red" onclick="setPointerTool('red')">Red Pen (P)</button>
-    <button class="ptr-btn" data-ptool="hilite" onclick="setPointerTool('hilite')">Highlight</button>
-    <button class="ptr-btn" data-ptool="teal" onclick="setPointerTool('teal')">Teal Pen</button>
-    <button class="ptr-btn" onclick="undoStroke()">Undo</button>
-    <button class="ptr-btn" onclick="clearStrokes()">Clear (C)</button>
-    <button class="ptr-btn" onclick="togglePointerBar(false)">Hide</button>
-  </div>
+  <!-- Unified into #teach-dock (v49) -->
 
   <!-- Slide-out Teacher Tools Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop" onclick="openToolsDrawer(false)"></div>
@@ -4925,6 +5088,8 @@
       ttsRate: 0.7,
       // Dialogue
       dlgMode: 'full',
+      dlgShowPy: true,
+      dlgShowL1: true,
       scaffolding: 'full',
       showChunks: false,
       useSandhi: true,
@@ -5003,6 +5168,7 @@
       comicShowPy: true,
       spLv: 1,
       spShowEn: true,
+      spShowPy: true,
       spInput: '',
       spShowSample: false,
       spFeedback: null,
@@ -5047,7 +5213,8 @@
           zoom: state.zoom, lang: state.lang, ttsRate: state.ttsRate,
           apiKey: state.apiKey, grShowPy: state.grShowPy, grShowL1: state.grShowL1,
           grView: state.grView, hzShowPy: state.hzShowPy, hzShowL1: state.hzShowL1,
-          showWordGloss: state.showWordGloss, spShowEn: state.spShowEn, bigScreen: state.bigScreen
+          showWordGloss: state.showWordGloss, spShowEn: state.spShowEn, spShowPy: state.spShowPy,
+          dlgShowPy: state.dlgShowPy, dlgShowL1: state.dlgShowL1, comicShowPy: state.comicShowPy, bigScreen: state.bigScreen
         }));
       } catch (e) {}
     }
@@ -5537,6 +5704,7 @@
         document.getElementById(`panel-${t}`)?.classList.toggle('hidden', t !== tab);
       });
       renderCurrentTab();
+      if (typeof updateTeachDockUI === 'function') updateTeachDockUI();
     }
     function renderCurrentTab() {
       if (state.tab === 'dialogue') renderDialogue();
@@ -5619,7 +5787,15 @@
        SECTION 6: MODULE 1 — DIALOGUE, VOCAB, LISTENING MCQ & Q&A
        ------------------------------------------------------------------- */
     function setDlgMode(m) { state.dlgMode = m; renderDialogue(); }
-    function setScaffolding(s) { state.scaffolding = s; renderDialogue(); }
+    function setScaffolding(s) {
+      state.scaffolding = s;
+      if (s === 'full') { state.dlgShowPy = true; state.dlgShowL1 = true; }
+      else if (s === 'notr') { state.dlgShowPy = true; state.dlgShowL1 = false; }
+      else if (s === 'hanzi' || s === 'blind') { state.dlgShowPy = false; state.dlgShowL1 = false; }
+      savePrefs();
+      renderDialogue();
+      if (typeof updateTeachDockUI === 'function') updateTeachDockUI();
+    }
     function toggleDlgChunks() { state.showChunks = !state.showChunks; renderDialogue(); }
     function toggleDlgSandhi() { state.useSandhi = !state.useSandhi; renderDialogue(); }
     function toggleWordGloss() { state.showWordGloss = !state.showWordGloss; savePrefs(); renderDialogue(); }
@@ -5742,16 +5918,18 @@
     }
 
     function renderVocabCardItem(v, idx) {
+      const showPy = state.dlgShowPy !== false;
+      const showEn = state.dlgShowL1 !== false;
       return `
         <div class="vocab-card" onclick="openVocabModal(${idx})">
           <div class="flex justify-between items-center gap-2">
             <div>
               <strong style="font-size:1.05rem;color:var(--ink)">${esc(v.word)}</strong>
-              <span class="py-text" style="font-size:0.84rem;margin-left:6px">${colorPy(v.pinyin)}</span>
+              ${showPy ? `<span class="py-text" style="font-size:0.84rem;margin-left:6px">${colorPy(v.pinyin)}</span>` : ''}
             </div>
             <button class="btn btn-sm" style="padding:3px 7px" onclick="event.stopPropagation();speak('${esc(v.word)}')">Play</button>
           </div>
-          <div class="small muted mt-1">${v.pos ? esc(v.pos) + ' · ' : ''}${esc(tr(v.tr))}${v.ref ? ` <span style="opacity:.82">· ${esc(v.ref)}</span>` : ''}</div>
+          ${showEn ? `<div class="small muted mt-1 vocab-en-line">${v.pos ? esc(v.pos) + ' · ' : ''}${esc(tr(v.tr))}${v.ref ? ` <span style="opacity:.82">· ${esc(v.ref)}</span>` : ''}</div>` : ''}
         </div>
       `;
     }
@@ -5761,7 +5939,7 @@
       const qs = c.listeningQuestions || [];
       if (!qs.length) return '';
       const isStu = state.viewMode === 'student' || state.isStudentExport;
-      const showEn = state.scaffolding === 'full' || state.revealAll;
+      const showEn = (state.dlgShowL1 !== false) && (state.scaffolding === 'full' || state.revealAll);
       const idPart = idAttr ? `id="${esc(idAttr)}"` : '';
       return `
         <div ${idPart} class="card mt-3">
@@ -5814,7 +5992,7 @@
       const qs = c.readingQuestions || [];
       if (!qs.length) return '';
       const isStu = state.viewMode === 'student' || state.isStudentExport;
-      const showEn = state.scaffolding === 'full' || state.revealAll;
+      const showEn = (state.dlgShowL1 !== false) && (state.scaffolding === 'full' || state.revealAll);
       const idPart = idAttr ? `id="${esc(idAttr)}"` : '';
       return `
         <div ${idPart} class="card mt-3">
@@ -5970,7 +6148,7 @@
       lines.forEach(x => { if (x.speaker && !uniqueSpeakers.includes(x.speaker)) uniqueSpeakers.push(x.speaker); });
       const muteOptionsHtml = uniqueSpeakers.map(sp => `<option value="${esc(sp)}" ${state.muteRole === sp ? 'selected' : ''}>Mute ${esc(sp)}</option>`).join('');
       const sceneHtml = (c.sceneContext && (c.sceneContext.zh || c.sceneContext.en))
-        ? `<div class="scene-banner">${c.sceneContext.zh ? `<div style="font-weight:700;color:var(--ink)">${esc(c.sceneContext.zh)}</div>` : ''}${c.sceneContext.en ? `<div class="small muted">${esc(c.sceneContext.en)}</div>` : ''}</div>`
+        ? `<div class="scene-banner">${c.sceneContext.zh ? `<div style="font-weight:700;color:var(--ink)">${esc(c.sceneContext.zh)}</div>` : ''}${(state.dlgShowL1 !== false && c.sceneContext.en) ? `<div class="small muted scene-en">${esc(c.sceneContext.en)}</div>` : ''}</div>`
         : '';
 
       const subbar = `
@@ -6007,8 +6185,8 @@
         const rk = `dlg-${c.id}-${idx}`;
         const rev = state.revealAll || !!state.revealedItems[rk];
         const isBlind = state.scaffolding === 'blind' && !rev;
-        const showPy = (state.scaffolding === 'full' || state.scaffolding === 'notr' || rev) && !isBlind;
-        const showTr = (state.scaffolding === 'full' || rev) && !isBlind;
+        const showPy = (state.dlgShowPy !== false) && (state.scaffolding === 'full' || state.scaffolding === 'notr' || rev) && !isBlind;
+        const showTr = (state.dlgShowL1 !== false) && (state.scaffolding === 'full' || rev) && !isBlind;
         const lineHasZh = /[\u4e00-\u9fff]/.test(String(d.chunks || ''));
         const pyRaw = lineHasZh ? ((state.useSandhi ? d.pinyinSandhi : d.pinyinDict) || d.pinyinDict || '') : '';
         const trRaw = tr(d.tr);
@@ -6018,7 +6196,7 @@
         const sandhiBadges = (d.sandhiNotes || []).map(n => `<span class="badge badge-v">${esc(n.rule)}</span>`).join(' ');
         const sandhiHtml = (lineHasZh && state.useSandhi && sandhiBadges && showPy) ? `<div class="small muted mt-2">${sandhiBadges}</div>` : '';
         const pySlideHtml = (lineHasZh && showPy && pyRaw) ? `<div id="slide-py-el" class="py-text slide-py" style="font-size:clamp(1.22rem,2.1vw,1.65rem);font-weight:700;white-space:nowrap">${colorPy(pyRaw, d.sandhiNotes || [])}</div>` : '';
-        const trSlideHtml = (lineHasZh && showTr && trText) ? `<div class="muted" style="font-size:clamp(1.05rem,1.5vw,1.28rem);max-width:1060px;line-height:1.42">${esc(trText)}</div>` : '';
+        const trSlideHtml = (lineHasZh && showTr && trText) ? `<div class="muted slide-en" style="font-size:clamp(1.05rem,1.5vw,1.28rem);max-width:1060px;line-height:1.42">${esc(trText)}</div>` : '';
         const slideBodyHtml = isBlind
           ? `<button class="btn btn-soft" style="padding:14px 26px;font-size:1.1rem" onclick="state.revealedItems['${rk}']=true;renderDialogue()">Audio Only · Click to reveal text</button>`
           : `${pySlideHtml}<div id="slide-zh-el" class="zh-text slide-zh" style="font-size:clamp(2.1rem,4.0vw,3.15rem);font-weight:800;line-height:1.32;white-space:nowrap">${highlightVocab(d.chunks)}</div>${trSlideHtml}${glossRowHtml}${sandhiHtml}`;
@@ -6079,8 +6257,8 @@
                     const rk = `dlg-${c.id}-${i}`;
                     const rev = state.revealAll || !!state.revealedItems[rk];
                     const isBlind = state.scaffolding === 'blind' && !rev;
-                    const showPy = (state.scaffolding === 'full' || state.scaffolding === 'notr' || rev) && !isBlind;
-                    const showTr = (state.scaffolding === 'full' || rev) && !isBlind;
+                    const showPy = (state.dlgShowPy !== false) && (state.scaffolding === 'full' || state.scaffolding === 'notr' || rev) && !isBlind;
+                    const showTr = (state.dlgShowL1 !== false) && (state.scaffolding === 'full' || rev) && !isBlind;
                     const lineHasZh = /[\u4e00-\u9fff]/.test(String(d.chunks || ''));
                     const trRaw = tr(d.tr);
                     const trText = lineHasZh ? ((trRaw && !isWordListJunk(trRaw)) ? trRaw : autoSentenceEn(d.chunks)) : '';
@@ -6163,8 +6341,8 @@
       };
     }
 
-    function toggleHzPy() { state.hzShowPy = !state.hzShowPy; savePrefs(); renderHanzi(); }
-    function toggleHzL1() { state.hzShowL1 = !state.hzShowL1; savePrefs(); renderHanzi(); }
+    function toggleHzPy() { state.hzShowPy = !state.hzShowPy; savePrefs(); renderHanzi(); if (typeof updateTeachDockUI === 'function') updateTeachDockUI(); }
+    function toggleHzL1() { state.hzShowL1 = !state.hzShowL1; savePrefs(); renderHanzi(); if (typeof updateTeachDockUI === 'function') updateTeachDockUI(); }
     function setHzSub(sub) { state.hzSub = sub; renderHanzi(); }
 
     function hashRand(seed) {
@@ -6449,8 +6627,8 @@
       const lookHtml = info.look ? `
         <div class="card-warm mt-3" style="background:#FFF8F5;border-color:#EBC4B9">
           <strong class="small" style="color:var(--vermilion)">Look-Alike: ${esc(ch)} vs ${esc(info.look.c)} ${state.hzShowPy ? `(${esc(info.look.p)})` : ''}</strong>
-          ${state.hzShowL1 && getEnHint(info.look.c, cur().vocab, cur().extraLex || {}) ? `<div class="small muted mt-1"><strong>${esc(info.look.c)}</strong>: ${esc(getEnHint(info.look.c, cur().vocab, cur().extraLex || {}))}</div>` : ''}
-          ${state.hzShowL1 ? `<div class="small mt-1">${esc(info.look.d)}</div>` : ''}
+          ${state.hzShowL1 && getEnHint(info.look.c, cur().vocab, cur().extraLex || {}) ? `<div class="small muted mt-1 hz-look-en"><strong>${esc(info.look.c)}</strong>: ${esc(getEnHint(info.look.c, cur().vocab, cur().extraLex || {}))}</div>` : ''}
+          ${state.hzShowL1 ? `<div class="small mt-1 hz-look-en">${esc(info.look.d)}</div>` : ''}
         </div>
       ` : '';
 
@@ -6672,7 +6850,7 @@
               <div>
                 <div class="flex items-center gap-2">
                   <strong style="font-size:2.6rem;line-height:1;color:var(--ink)">${esc(ch)}</strong>
-                  ${state.hzShowPy ? `<span class="py-text" style="font-size:1.3rem">${colorPy(info.py)}</span>` : ''}
+                  ${state.hzShowPy ? `<span class="py-text hz-head-py" style="font-size:1.3rem">${colorPy(info.py)}</span>` : ''}
                 </div>
                 <div class="flex flex-wrap gap-1 mt-2">
                   <span class="badge badge-ink">${esc(info.struct)}</span>
@@ -6697,7 +6875,7 @@
               `).join(state.hzSplit ? '<span style="font-size:1.3rem;font-weight:800;color:var(--vermilion)">+</span>' : '')}
             </div>
 
-            ${state.hzShowL1 ? `<div class="card-warm small mt-3"><strong>Memory Tip:</strong> ${esc(info.mem)}</div>` : ''}
+            ${state.hzShowL1 ? `<div class="card-warm small mt-3 hz-mem-tip"><strong>Memory Tip:</strong> ${esc(info.mem)}</div>` : ''}
             ${(() => {
               const sibs = getSameRadicalChars(ch);
               if (sibs.length < 2) return '';
@@ -7226,8 +7404,8 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
     /* -------------------------------------------------------------------
        SECTION 8: MODULE 3 — GRAMMAR (Pattern, Builder, Mistakes, Drills)
        ------------------------------------------------------------------- */
-    function toggleGrPy() { state.grShowPy = !state.grShowPy; savePrefs(); renderGrammar(); }
-    function toggleGrL1() { state.grShowL1 = !state.grShowL1; savePrefs(); renderGrammar(); }
+    function toggleGrPy() { state.grShowPy = !state.grShowPy; savePrefs(); renderGrammar(); if (typeof updateTeachDockUI === 'function') updateTeachDockUI(); }
+    function toggleGrL1() { state.grShowL1 = !state.grShowL1; savePrefs(); renderGrammar(); if (typeof updateTeachDockUI === 'function') updateTeachDockUI(); }
     function setGrView(v) { state.grView = v; savePrefs(); renderGrammar(); }
 
     function builderPickTile(k, idx) {
@@ -7371,7 +7549,7 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
                 <strong style="font-size:1.15rem;color:var(--ink)">${esc(gr.title)}</strong>
                 ${modes.length > 1 ? `<div class="seg-group flex-wrap" style="max-width:100%">${modes.map((m, mi) => `<button class="seg-btn ${mi === state.grModeIdx ? 'active' : ''}" onclick="state.grModeIdx=${mi};state.grExIdx=0;renderGrammar()">${esc(m.label)}</button>`).join('')}</div>` : ''}
               </div>
-              ${state.grShowL1 && mode.desc ? `<div class="small muted mt-2">${esc(tr(mode.desc))}</div>` : ''}
+              ${state.grShowL1 && mode.desc ? `<div class="small muted mt-2 gr-desc">${esc(tr(mode.desc))}</div>` : ''}
               <div class="formula-bar">
                 ${(mode.formula || []).map((f, fi) => `${fi > 0 ? '<span style="font-weight:800;color:var(--muted)">+</span>' : ''}<div class="formula-slot ${f.cls || ''}">${esc(f.t)}</div>`).join('')}
               </div>
@@ -7544,7 +7722,17 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
     /* -------------------------------------------------------------------
        SECTION 9: MODULE 4 — SPEAKING (SVG Hotspots, Ladder, Tips, Role-Play)
        ------------------------------------------------------------------- */
-    function toggleSpEn() { state.spShowEn = !state.spShowEn; savePrefs(); renderSpeaking(); }
+    function toggleSpEn() { state.spShowEn = !state.spShowEn; savePrefs(); renderSpeaking(); if (typeof updateTeachDockUI === 'function') updateTeachDockUI(); }
+    function toggleSpPy() {
+      if (state.spSub === 'comic') {
+        toggleComicPinyin();
+        return;
+      }
+      state.spShowPy = state.spShowPy === false ? true : false;
+      savePrefs();
+      renderSpeaking();
+      if (typeof updateTeachDockUI === 'function') updateTeachDockUI();
+    }
     function openLightbox() {
       const __lbRes = (typeof resolveSceneImage === 'function') ? resolveSceneImage(cur()) : { src: '' };
       document.getElementById('lightbox-body').innerHTML = __lbRes.src
@@ -7653,7 +7841,7 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
                   <strong style="color:var(--ink);font-size:1rem">${esc(tp.zh)}</strong>
                   <button class="btn btn-sm" onclick="speak(cur().speaking.tips[${ti}]?.zh)">Play</button>
                 </div>
-                <div class="small muted mt-2">${esc(tr(tp.tr))}</div>
+                ${state.spShowEn !== false ? `<div class="small muted mt-2 en-note">${esc(tr(tp.tr))}</div>` : ''}
               </div>
             `).join('') || '<div class="small muted">No speaking tips for this lesson.</div>'}
           </div>
@@ -7734,19 +7922,27 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
     }
     function togglePointerBar(force) {
       state.pointerBarOpen = typeof force === 'boolean' ? force : !state.pointerBarOpen;
-      document.getElementById('pointer-bar')?.classList.toggle('hidden', !state.pointerBarOpen);
+      document.body.classList.toggle('ptr-dock-open', !!state.pointerBarOpen);
+      document.getElementById('td-ptr-sub')?.classList.toggle('open', !!state.pointerBarOpen || state.pointerTool !== 'off');
       document.getElementById('btn-pointer-toggle')?.classList.toggle('btn-soft', state.pointerBarOpen);
       if (!state.pointerBarOpen) setPointerTool('off');
     }
     function setPointerTool(tool) {
       state.pointerTool = tool;
-      if (tool !== 'off' && !state.pointerBarOpen) {
+      const active = tool !== 'off';
+      if (active) {
         state.pointerBarOpen = true;
-        document.getElementById('pointer-bar')?.classList.remove('hidden');
+        document.body.classList.add('ptr-dock-open');
+      } else if (!document.body.classList.contains('teach-mode')) {
+        state.pointerBarOpen = false;
+        document.body.classList.remove('ptr-dock-open');
       }
+      document.getElementById('td-ptr-sub')?.classList.toggle('open', active || (!!state.pointerBarOpen && document.body.classList.contains('teach-mode')));
+      document.getElementById('btn-pointer-toggle')?.classList.toggle('btn-soft', !!state.pointerBarOpen);
       document.querySelectorAll('[data-ptool]').forEach(b => b.classList.toggle('active', b.dataset.ptool === tool));
-      pCanvas?.classList.toggle('active', tool !== 'off');
-      if (tool === 'off') { pTrail = []; redrawPointer(); }
+      pCanvas?.classList.toggle('active', active);
+      if (!active) { pTrail = []; redrawPointer(); }
+      if (typeof updateTeachDockUI === 'function') updateTeachDockUI();
     }
     function undoStroke() { state.strokes.pop(); redrawPointer(); }
     function clearStrokes() { state.strokes = []; pTrail = []; redrawPointer(); toast('Annotations cleared'); }
@@ -8914,8 +9110,22 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       const topBtn = document.getElementById('btn-teach-toggle');
       if (topBtn) topBtn.textContent = teachState.on ? 'Exit Teach (T)' : 'Teach Mode';
 
-      const pyOn = state.tab === 'hanzi' ? state.hzShowPy : state.tab === 'grammar' ? state.grShowPy : state.tab === 'speaking' ? state.spShowPy : (state.dlgMode !== 'hanzi' && state.dlgMode !== 'audio');
-      const enOn = state.tab === 'hanzi' ? state.hzShowL1 : state.tab === 'grammar' ? state.grShowL1 : state.tab === 'speaking' ? state.spShowL1 : state.dlgShowL1;
+      const pyOn = state.tab === 'hanzi'
+        ? (state.hzShowPy !== false)
+        : state.tab === 'grammar'
+          ? (state.grShowPy !== false)
+          : state.tab === 'speaking'
+            ? (state.spSub === 'comic' ? state.comicShowPy !== false : state.spShowPy !== false)
+            : (state.dlgShowPy !== false && state.scaffolding !== 'hanzi' && state.scaffolding !== 'blind');
+      const enOn = state.tab === 'hanzi'
+        ? (state.hzShowL1 !== false)
+        : state.tab === 'grammar'
+          ? (state.grShowL1 !== false)
+          : state.tab === 'speaking'
+            ? (state.spShowEn !== false)
+            : (state.dlgShowL1 !== false && state.scaffolding === 'full');
+      document.body.classList.toggle('teach-hide-py', !pyOn);
+      document.body.classList.toggle('teach-hide-en', !enOn);
       const bPy = document.getElementById('td-btn-py');
       const bEn = document.getElementById('td-btn-en');
       const bMask = document.getElementById('td-btn-mask');
@@ -8923,11 +9133,24 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       const bLaser = document.getElementById('td-btn-laser');
       const bTimer = document.getElementById('td-btn-timer');
       const bNotes = document.getElementById('td-btn-notes');
-      if (bPy) bPy.classList.toggle('active', !!pyOn);
-      if (bEn) bEn.classList.toggle('active', !!enOn);
-      if (bMask) bMask.classList.toggle('active', teachState.mask);
+      if (bPy) {
+        bPy.classList.toggle('active', !!pyOn);
+        bPy.title = pyOn ? '拼音：已显示（点击隐藏，快捷键 P）' : '拼音：已隐藏（点击显示，快捷键 P）';
+      }
+      if (bEn) {
+        bEn.classList.toggle('active', !!enOn);
+        bEn.title = enOn ? '英文：已显示（点击隐藏，快捷键 E）' : '英文：已隐藏（点击显示，快捷键 E）';
+      }
+      if (bMask) {
+        bMask.classList.toggle('active', teachState.mask);
+        bMask.title = teachState.mask
+          ? '遮罩：已开启（悬停临时预览 / 点击锁定揭开）'
+          : '遮罩：已关闭（点击模糊答案、拼音与英文）';
+      }
       if (bDraw) bDraw.classList.toggle('active', teachState.drawOn);
       if (bLaser) bLaser.classList.toggle('active', state.pointerTool === 'laser');
+      const ptrSub = document.getElementById('td-ptr-sub');
+      if (ptrSub) ptrSub.classList.toggle('open', state.pointerTool !== 'off');
       if (bTimer) bTimer.classList.toggle('active', teachState.pop === 'timer' || teachState.timerRunning);
       if (bNotes) bNotes.classList.toggle('active', teachState.pop === 'notes');
 
@@ -8977,7 +9200,12 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       else if (state.tab === 'grammar') toggleGrPy();
       else if (state.tab === 'speaking') toggleSpPy();
       else {
-        state.dlgMode = (state.dlgMode === 'hanzi' || state.dlgMode === 'audio') ? 'full' : 'hanzi';
+        const curPyOn = state.dlgShowPy !== false && state.scaffolding !== 'hanzi' && state.scaffolding !== 'blind';
+        const nextPyOn = !curPyOn;
+        state.dlgShowPy = nextPyOn;
+        if (nextPyOn && (state.scaffolding === 'hanzi' || state.scaffolding === 'blind')) {
+          state.scaffolding = state.dlgShowL1 !== false ? 'full' : 'notr';
+        }
         savePrefs(); renderDialogue();
       }
       updateTeachDockUI();
@@ -8986,8 +9214,18 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     function toggleTeachEnglish() {
       if (state.tab === 'hanzi') toggleHzL1();
       else if (state.tab === 'grammar') toggleGrL1();
-      else if (state.tab === 'speaking') toggleSpL1();
-      else { state.dlgShowL1 = !state.dlgShowL1; savePrefs(); renderDialogue(); }
+      else if (state.tab === 'speaking') toggleSpEn();
+      else {
+        const curEnOn = state.dlgShowL1 !== false && state.scaffolding === 'full';
+        const nextEnOn = !curEnOn;
+        state.dlgShowL1 = nextEnOn;
+        if (nextEnOn && state.scaffolding !== 'full') {
+          state.scaffolding = 'full';
+        } else if (!nextEnOn && state.scaffolding === 'full') {
+          state.scaffolding = state.dlgShowPy !== false ? 'notr' : 'hanzi';
+        }
+        savePrefs(); renderDialogue();
+      }
       updateTeachDockUI();
     }
 
@@ -9159,12 +9397,27 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       speak(txt);
     }
 
-    /* Click any masked element to temporarily reveal/hide it */
+    /* Click any masked element inside main.stage to toggle clear/blurred (capture prevents accidental card speak/modal on first reveal) */
+    const TEACH_MASK_SEL = '.dlg-en, .ruby-en, .slide-en, .scene-en, .l1-line, .tr-en, .qa-ans, .sample-en, .en-note, .opt-en, .ruby-line, .slide-py, #slide-py-el, .vocab-card .py-text, .vocab-card .vocab-en-line, .hz-part-meta .muted, .hz-head-py, .hz-word-card .py-text, .hz-word-card .small.muted, .hz-mem-tip, .hz-look-en, .fc-py, .fc-en, .gloss-py, .gloss-tr, .chip-py, .chip-en, .sp-chip-en, .comic-en, .comic-ref-py, .comic-ref-en, .comic-py-only, #panel-grammar .card-warm > .py-text, #panel-grammar .gr-desc';
     document.addEventListener('click', e => {
       if (!teachState.mask) return;
-      const t = e.target && e.target.closest ? e.target.closest('.dlg-en, .l1-line, .tr-en, .qa-ans, .sample-en, .hz-part-meta .muted') : null;
-      if (t) t.classList.toggle('unmasked');
-    });
+      const inStage = e.target && e.target.closest ? e.target.closest('main.stage') : null;
+      if (!inStage) return;
+      if (e.target.closest('.wb-overlay, .wb-exp-overlay, #wbDsModal, #teach-dock')) return;
+      const t = e.target.closest(TEACH_MASK_SEL);
+      if (!t) return;
+      const wasUnmasked = t.classList.contains('unmasked');
+      if (t.classList.contains('ruby-line')) {
+        // For dialogue ruby lines, only toggle rt blur when clicking directly on an rt or holding Alt; otherwise let click play audio normally
+        const onRt = !!e.target.closest('rt');
+        if (!onRt && !e.altKey) return;
+      }
+      t.classList.toggle('unmasked');
+      if (!wasUnmasked && t.closest('.vocab-card, .hz-word-card, .fc-card, .ruby-dlg-card')) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
 
     window.addEventListener('resize', resizeTeachCanvas);
     bindTeachDrawCanvas();
@@ -9242,6 +9495,10 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           if (typeof p.hzShowL1 === 'boolean') state.hzShowL1 = p.hzShowL1;
           if (typeof p.showWordGloss === 'boolean') state.showWordGloss = p.showWordGloss;
           if (typeof p.spShowEn === 'boolean') state.spShowEn = p.spShowEn;
+          if (typeof p.spShowPy === 'boolean') state.spShowPy = p.spShowPy;
+          if (typeof p.dlgShowPy === 'boolean') state.dlgShowPy = p.dlgShowPy;
+          if (typeof p.dlgShowL1 === 'boolean') state.dlgShowL1 = p.dlgShowL1;
+          if (typeof p.comicShowPy === 'boolean') state.comicShowPy = p.comicShowPy;
           if (typeof p.bigScreen === 'boolean') state.bigScreen = p.bigScreen;
         }
         // Check exported student HTML mode
@@ -9523,6 +9780,8 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         focusBtn.textContent = wbState.focusMode ? '退出专注' : '专注演示';
         focusBtn.classList.toggle('btn-soft', !!wbState.focusMode);
       }
+      const dsBtn = document.getElementById('wb-ds-btn');
+      if (dsBtn && typeof wbGetDsConfig === 'function') dsBtn.textContent = wbGetDsConfig().apiKey ? '🔑 DS✓' : '🔑 API';
       const scaleLbl = document.getElementById('wb-scale-label');
       if (scaleLbl) scaleLbl.textContent = Math.round((wbState.fontScale || 1) * 100) + '%';
       document.body.classList.toggle('wb-docked', isOpen && wbState.docked && !wbState.focusMode);
@@ -9586,7 +9845,22 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       wbState.focusMode = !wbState.focusMode;
       wbSaveState();
       wbSyncChromeUI();
+      if (typeof renderClassWbPinyin === 'function') renderClassWbPinyin();
       setTimeout(() => { if (typeof resizeClassWbCanvas === 'function') resizeClassWbCanvas(); }, 40);
+    }
+
+    function wbExitFocusAndInput() {
+      if (wbState.focusMode) {
+        wbState.focusMode = false;
+        wbSaveState();
+        wbSyncChromeUI();
+        renderClassWbPinyin();
+        setTimeout(() => { if (typeof resizeClassWbCanvas === 'function') resizeClassWbCanvas(); }, 40);
+      }
+      setTimeout(() => {
+        const inp = document.getElementById('classWbInput');
+        if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
+      }, 20);
     }
 
     function wbAdjustScale(delta) {
@@ -9829,6 +10103,174 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       return out;
     }
 
+    // ── DeepSeek Translation Integration (isolated localStorage keys, never touches hsk_sp_ai_img_*) ──
+    const STORE_DS_KEY = 'hsk_studio_deepseek_key';
+    const STORE_DS_MODEL = 'hsk_studio_deepseek_model';
+    const STORE_DS_BASE = 'hsk_studio_deepseek_base';
+
+    function wbGetDsConfig() {
+      const apiKey = String(safeStorageGet(STORE_DS_KEY) || '').trim();
+      const model = String(safeStorageGet(STORE_DS_MODEL) || 'deepseek-chat').trim() || 'deepseek-chat';
+      const base = String(safeStorageGet(STORE_DS_BASE) || 'https://api.deepseek.com').trim().replace(/\/+$/, '') || 'https://api.deepseek.com';
+      return { apiKey, model, base };
+    }
+
+    function openWbDsModal() {
+      const ov = document.getElementById('wbDsModal');
+      if (!ov) return;
+      const cfg = wbGetDsConfig();
+      const kEl = document.getElementById('wbDsKeyInput');
+      const mEl = document.getElementById('wbDsModelInput');
+      const bEl = document.getElementById('wbDsBaseInput');
+      const st = document.getElementById('wbDsStatus');
+      if (kEl) kEl.value = cfg.apiKey;
+      if (mEl) mEl.value = cfg.model;
+      if (bEl) bEl.value = cfg.base;
+      if (st) st.textContent = cfg.apiKey
+        ? `当前已配置 Key（模型：${cfg.model}），白板与笔记导出翻译将优先调用 DeepSeek。`
+        : '未配置 Key 时会自动使用原有 Google/MyMemory 免费翻译与离线词库兜底。';
+      ov.classList.add('open');
+    }
+
+    function closeWbDsModal() {
+      const ov = document.getElementById('wbDsModal');
+      if (ov) ov.classList.remove('open');
+    }
+
+    function wbSaveDsConfig() {
+      const k = String(document.getElementById('wbDsKeyInput')?.value || '').trim();
+      const m = String(document.getElementById('wbDsModelInput')?.value || 'deepseek-chat').trim() || 'deepseek-chat';
+      const b = String(document.getElementById('wbDsBaseInput')?.value || 'https://api.deepseek.com').trim().replace(/\/+$/, '') || 'https://api.deepseek.com';
+      safeStorageSet(STORE_DS_KEY, k);
+      safeStorageSet(STORE_DS_MODEL, m);
+      safeStorageSet(STORE_DS_BASE, b);
+      const btn = document.getElementById('wb-ds-btn');
+      if (btn) btn.textContent = k ? '🔑 DS✓' : '🔑 API';
+      if (typeof toast === 'function') toast(k ? '已保存 DeepSeek API 设置' : '已保存（未填 Key，将使用免费通道）');
+      closeWbDsModal();
+    }
+
+    function wbClearDsConfig() {
+      safeStorageSet(STORE_DS_KEY, '');
+      const kEl = document.getElementById('wbDsKeyInput');
+      if (kEl) kEl.value = '';
+      const st = document.getElementById('wbDsStatus');
+      if (st) st.textContent = '已清除 DeepSeek API Key，将回退到免费翻译通道与离线词库。';
+      const btn = document.getElementById('wb-ds-btn');
+      if (btn) btn.textContent = '🔑 API';
+      if (typeof toast === 'function') toast('已清除 DeepSeek API Key');
+    }
+
+    async function wbTranslateWithDeepSeek(text, kind) {
+      const clean = String(text || '').replace(/\s*\|\s*/g, '').trim();
+      if (!clean || !/[\u4e00-\u9fff]/.test(clean)) return { text: '', source: 'none' };
+      const cfg = wbGetDsConfig();
+      if (!cfg.apiKey) return { text: '', source: 'none' };
+      if (typeof fetch !== 'function') return { text: '', source: 'error' };
+
+      let sysPrompt = 'You are a concise Chinese-to-English translator for an HSK classroom whiteboard. Reply with ONLY the natural English translation, no quotes, no pinyin, no extra commentary.';
+      if (kind === 'vocab') {
+        sysPrompt = 'You are a concise Chinese-to-English dictionary for an HSK classroom. Reply with ONLY the core English meaning(s) (optional brief POS like n./v./adj.), no quotes, no pinyin, no extra commentary.';
+      } else if (kind === 'grammar') {
+        sysPrompt = 'You are an HSK Chinese grammar teacher. Give a very concise English explanation of the grammar pattern (1 short line, <= 18 words). Reply with ONLY the explanation, no markdown, no pinyin.';
+      }
+
+      const url = /\/chat\/completions$/i.test(cfg.base) ? cfg.base : `${cfg.base}/chat/completions`;
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 7500) : null;
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${cfg.apiKey}`
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [
+              { role: 'system', content: sysPrompt },
+              { role: 'user', content: clean }
+            ],
+            temperature: 0.2,
+            max_tokens: 180
+          }),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (resp.status === 401 || resp.status === 402) {
+          return { text: '', source: 'error', authError: true, status: resp.status };
+        }
+        if (!resp.ok) return { text: '', source: 'error', status: resp.status };
+        const data = await resp.json();
+        const out = String(data?.choices?.[0]?.message?.content || '').trim().replace(/^["'“”]+|["'“”]+$/g, '');
+        if (!out) return { text: '', source: 'error' };
+        return { text: out, source: 'deepseek' };
+      } catch (e) {
+        return { text: '', source: 'error' };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function wbTranslateSingleLine(line, course, kind) {
+      const clean = String(line || '').trim();
+      if (!clean || !/[\u4e00-\u9fff]/.test(clean)) return { en: '', via: 'none' };
+      const ds = await wbTranslateWithDeepSeek(clean, kind || 'auto');
+      if (ds.text) return { en: ds.text, via: 'deepseek' };
+      const authError = !!ds.authError;
+      const status = ds.status;
+      if (typeof translateZhToEnOnline === 'function') {
+        try {
+          const online = await translateZhToEnOnline(clean);
+          if (online) return { en: online, via: 'online', authError, status };
+        } catch (e) {}
+      }
+      const fb = (typeof wbGuessOfflineEn === 'function' ? wbGuessOfflineEn(clean, course) : '')
+        || (typeof wbGetOfflineEn === 'function' ? wbGetOfflineEn(clean, course) : '');
+      if (fb) return { en: fb, via: 'offline', authError, status };
+      return { en: '', via: 'none', authError, status };
+    }
+
+    async function wbOnInputKeyDown(e) {
+      if (!e || e.key !== 'Enter' || e.shiftKey) return;
+      // Critical IME guard: never trigger translation when confirming Chinese pinyin candidates
+      if (e.isComposing || e.keyCode === 229) return;
+      const ta = e.target;
+      if (!ta) return;
+      const pos = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+      const before = ta.value.slice(0, pos);
+      const lastBreak = Math.max(before.lastIndexOf('\n'), before.lastIndexOf('\r'));
+      const curLine = before.slice(lastBreak + 1).trim();
+      if (!curLine || !/[\u4e00-\u9fff]/.test(curLine)) return;
+
+      const nk = (typeof normZhKey === 'function') ? normZhKey(curLine) : curLine;
+      if (!wbState.showEn) {
+        wbState.showEn = true;
+        wbSyncChromeUI();
+      }
+      if (wbState.enMap && wbState.enMap[nk]) {
+        wbSaveState();
+        renderClassWbPinyin();
+        return;
+      }
+      const statusEl = document.getElementById('wbPreviewStatus');
+      if (statusEl) statusEl.textContent = `正在翻译「${curLine.slice(0, 12)}${curLine.length > 12 ? '…' : ''}」…`;
+      const isShort = curLine.length <= 6 && !/[。？！?!]/.test(curLine);
+      const res = await wbTranslateSingleLine(curLine, typeof cur === 'function' ? cur() : null, isShort ? 'vocab' : 'sentence');
+      if (res.en) {
+        wbState.enMap[nk] = res.en;
+        wbSaveState();
+        renderClassWbPinyin();
+        if (statusEl) {
+          if (res.authError) statusEl.textContent = `DeepSeek Key 无效或余额不足（${res.status}），已自动回退普通翻译`;
+          else statusEl.textContent = res.via === 'deepseek' ? '已用 DeepSeek 翻译' : (res.via === 'online' ? '已完成在线翻译' : '已使用本地词库释义');
+        }
+      } else if (statusEl) {
+        statusEl.textContent = res.authError
+          ? `DeepSeek Key 无效或余额不足（${res.status}），且免费通道暂不可用`
+          : '当前暂无翻译结果，可点击「翻译」重试';
+      }
+    }
+
     async function wbTranslateAll() {
       const raw = String(wbState.text || document.getElementById('classWbInput')?.value || '').trim();
       const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -9842,9 +10284,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       wbSyncChromeUI();
       if (statusEl) statusEl.textContent = '正在翻译板书内容…';
       const c = cur();
-      let onlineOk = 0;
-      let offlineOk = 0;
-      let failed = 0;
+      let dsOk = 0, onlineOk = 0, offlineOk = 0, failed = 0, authErrStatus = 0;
       for (const line of lines) {
         if (!/[\u4e00-\u9fff]/.test(line)) continue;
         const nk = (typeof normZhKey === 'function') ? normZhKey(line) : line;
@@ -9852,29 +10292,31 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           onlineOk++;
           continue;
         }
-        let en = '';
-        if (typeof translateZhToEnOnline === 'function') {
-          try { en = await translateZhToEnOnline(line); } catch (e) {}
-        }
-        if (en) {
-          wbState.enMap[nk] = en;
-          onlineOk++;
+        const isShort = line.length <= 6 && !/[。？！?!]/.test(line);
+        const res = await wbTranslateSingleLine(line, c, isShort ? 'vocab' : 'sentence');
+        if (res.authError && !authErrStatus) authErrStatus = res.status || 401;
+        if (res.en) {
+          wbState.enMap[nk] = res.en;
+          if (res.via === 'deepseek') dsOk++;
+          else if (res.via === 'online') onlineOk++;
+          else offlineOk++;
         } else {
-          const fb = wbGetOfflineEn(line, c);
-          if (fb) {
-            wbState.enMap[nk] = fb;
-            offlineOk++;
-          } else {
-            failed++;
-          }
+          failed++;
         }
       }
       wbState.translating = false;
       wbSaveState();
       if (statusEl) {
-        if (failed === 0 && onlineOk > 0) statusEl.textContent = `已完成翻译（${onlineOk} 条）`;
-        else if (onlineOk > 0 || offlineOk > 0) statusEl.textContent = `翻译完成：在线 ${onlineOk} 条` + (offlineOk ? `，本地词库 ${offlineOk} 条` : '') + (failed ? `，${failed} 条暂无释义` : '');
-        else statusEl.textContent = '当前无法联网获取翻译，请检查网络后重试';
+        if (authErrStatus) statusEl.textContent = `DeepSeek Key 无效或余额不足（${authErrStatus}），已回退普通翻译`;
+        else if (dsOk > 0 && failed === 0) statusEl.textContent = `已用 DeepSeek 翻译（${dsOk} 条${onlineOk ? `，缓存/在线 ${onlineOk} 条` : ''}）`;
+        else if (dsOk + onlineOk + offlineOk > 0) {
+          const parts = [];
+          if (dsOk) parts.push(`DeepSeek ${dsOk} 条`);
+          if (onlineOk) parts.push(`在线/缓存 ${onlineOk} 条`);
+          if (offlineOk) parts.push(`本地 ${offlineOk} 条`);
+          if (failed) parts.push(`${failed} 条暂无译文`);
+          statusEl.textContent = '翻译完成：' + parts.join('，');
+        } else statusEl.textContent = '当前无法联网获取翻译，请检查网络后重试';
       }
       renderClassWbPinyin();
     }
@@ -9886,7 +10328,9 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       if (!box) return;
       const lines = txt.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       if (!lines.length) {
-        box.innerHTML = '<div id="wbPreviewPy" class="muted" style="font-size:0.9rem;text-align:center;margin:auto 0;">在上方输入中文，自动显示声调拼音与翻译</div><div id="wbPreviewZh" class="hidden"></div>';
+        box.innerHTML = wbState.focusMode
+          ? '<button type="button" id="wbPreviewPy" class="muted" onclick="wbExitFocusAndInput()" style="font-size:1.05rem;text-align:center;margin:auto;padding:18px 26px;background:transparent;border:1.5px dashed rgba(27,59,75,0.2);border-radius:14px;cursor:pointer;font-family:inherit;color:var(--muted,#64748B);">点击此处退出专注并输入板书</button><div id="wbPreviewZh" class="hidden"></div>'
+          : '<div id="wbPreviewPy" class="muted" style="font-size:0.9rem;text-align:center;margin:auto 0;">在上方输入中文，自动显示声调拼音与翻译</div><div id="wbPreviewZh" class="hidden"></div>';
         if (statusEl && !wbState.translating) statusEl.textContent = '';
         return;
       }
@@ -9982,11 +10426,118 @@ The coordinate complex sentence “又……又……” is used before adjectiv
     function wbIsGrammarLine(line) {
       const s = String(line || '').trim();
       if (!s) return false;
+      if (/[。？！?!]$/.test(s) && !/^(语法|用法|句型|结构|把字句|被字句)/.test(s) && !/[+＋＝=→]/.test(s)) return false;
       const kw = /(把字句|被字句|越来越|因为.*所以|虽然.*但是|不但.*而且|如果.*就|只要.*就|只有.*才|除了.*以外|主语|谓语|宾语|语法|用法|句型|结构|不\/没|A\s*[+＋]\s*B|S\s*[+＋]|…+|……|\.\.\.|[+＋＝=]|→|比.*更)/i;
       if (kw.test(s)) return true;
       if (/^比\s/.test(s)) return true;
       if (/^[A-Za-z0-9\u4e00-\u9fff]+\s*\/\s*[A-Za-z0-9\u4e00-\u9fff]+/.test(s) && s.length <= 18) return true;
       return false;
+    }
+
+    // ── Auto Grammar Pattern Extractor (HSK1–6 core structures, deduplicated) ──
+    const WB_GRAMMAR_RULES = [
+      // Conjunctions & complex sentences
+      { id: 'yinwei_suoyi', re: /因为.+?所以/, zh: '因为……所以……', en: 'Cause & effect: Because..., therefore...' },
+      { id: 'suiran_danshi', re: /虽然.+?(但是|可是|不过)/, zh: '虽然……但是……', en: 'Contrast: Although..., (but)...' },
+      { id: 'budan_erqie', re: /(不但|不仅).+?(而且|还|也)/, zh: '不但……而且……', en: 'Progression: Not only..., but also...' },
+      { id: 'ruguo_jiu', re: /(如果|要是|假如).+?就/, zh: '如果……就……', en: 'Conditional: If..., then...' },
+      { id: 'zhiyao_jiu', re: /只要.+?就/, zh: '只要……就……', en: 'Sufficient condition: As long as..., then...' },
+      { id: 'zhiyou_cai', re: /只有.+?才/, zh: '只有……才……', en: 'Necessary condition: Only if..., (then)...' },
+      { id: 'yibian_yibian', re: /一边.+?一边/, zh: '一边……一边……', en: 'Simultaneous actions: doing A while doing B' },
+      { id: 'yuelaiyue', re: /越来越/, zh: '越来越 + 形容词/心理动词', en: 'Progressive change: more and more + Adj/Mental V' },
+      { id: 'yue_yue', re: /越[^来]+?越/, zh: '越……越……', en: 'Correlative degree: the more..., the more...' },
+      { id: 'yi_jiu', re: /一[\u4e00-\u9fff]{1,6}就/, zh: '一……就……', en: 'Immediate sequence: as soon as..., then...' },
+      { id: 'bushi_ershi', re: /不是.+?而是/, zh: '不是……而是……', en: 'Contrastive correction: not..., rather...' },
+      { id: 'buguan_dou', re: /(不管|无论).+?(都|也)/, zh: '不管……都……', en: 'Unconditional: no matter..., still/always...' },
+      { id: 'jiran_jiu', re: /既然.+?就/, zh: '既然……就……', en: 'Known premise: since..., then...' },
+
+      // Special sentence structures
+      { id: 'ba_sentence', re: /把[\u4e00-\u9fff]{1,8}[放拿给放做买吃喝看洗打关开送带]/, zh: '把 + 宾语 + 动词 + 其他成分（把字句）', en: 'Bǎ-sentence (disposal structure): S + 把 + O + V + result/complement' },
+      { id: 'ba_general', re: /把.+?[到在成给掉完好开着了]/, zh: '把 + 宾语 + 动词 + 其他成分（把字句）', en: 'Bǎ-sentence (disposal structure): S + 把 + O + V + result/complement' },
+      { id: 'bei_sentence', re: /被[\u4e00-\u9fff]{1,8}[吃喝拿打骂看发现忘借收抓]/, zh: '被 + 施事 + 动词（被字句）', en: 'Passive voice (bèi-sentence): O + 被 + (Agent) + V + result' },
+      { id: 'bi_comp', re: /[\u4e00-\u9fff]+比[\u4e00-\u9fff]+/, zh: 'A + 比 + B + 形容词（比较句）', en: 'Comparison: A is more + Adj than B' },
+      { id: 'meiyou_comp', re: /没有[\u4e00-\u9fff]{1,6}(那么|这么)/, zh: 'A + 没有 + B + (那么) + 形容词', en: 'Negative comparison: A is not as + Adj as B' },
+      { id: 'gen_yiyang', re: /(跟|和).+?一样/, zh: 'A + 跟/和 + B + 一样', en: 'Equality comparison: A is the same as B' },
+      { id: 'shi_de', re: /是[\u4e00-\u9fff]{2,12}的[。？！?!]?$/, zh: '是……的（强调时间/地点/方式）', en: 'Emphasis (shì...de): highlights time, place, or manner of a past action' },
+      { id: 'lian_dou', re: /连.+?(都|也)/, zh: '连……都/也……', en: 'Emphasis: even... (too/also)' },
+      { id: 'chule_yiwai', re: /除了.+?(以外|之外)?.+?(还|都|也)/, zh: '除了……以外，还/都……', en: 'Inclusion/exclusion: besides/except..., also/all...' },
+
+      // Complements, particles & adverbial patterns
+      { id: 'v_guo', re: /[\u4e00-\u9fff]过(?![去生日年])/, zh: '动词 + 过（经验）', en: 'Experiential aspect: V + 过 (have experienced doing V)' },
+      { id: 'v_zhe', re: /[\u4e00-\u9fff]着[。，、？！\s]|[\u4e00-\u9fff]着[\u4e00-\u9fff]{1,4}/, zh: '动词 + 着（持续）', en: 'Continuous/stative aspect: V + 着 (ongoing state)' },
+      { id: 'v_de_bu', re: /[\u4e00-\u9fff](得|不)(了|动|起|下|完|懂|见|到|清楚|明白|开心|舒服|快|慢|好)/, zh: '动词 + 得/不 + 结果/可能补语', en: 'Potential / degree complement: V + 得/不 + complement' },
+      { id: 'zhengzai', re: /(正在|在(?![这那哪家校桌床上下来去里外前后旁门]|北京|上海|中国|美国|医院|学校|公司|银行|酒店|机场))[\u4e00-\u9fff]{1,2}/, zh: '在/正在 + 动词（进行时）', en: 'Progressive aspect: 在/正在 + V (be doing right now)' },
+      { id: 'gang_gangcai', re: /刚才|刚刚/, zh: '刚 / 刚才', en: 'Recent past: 刚 (just, adverb) vs. 刚才 (just now, time noun)' },
+      { id: 'xian_zai_ranhou', re: /先.+?(再|然后)/, zh: '先……再……然后……', en: 'Sequence of actions: first..., then..., after that...' },
+      { id: 'dui_laishuo', re: /对.+?来说/, zh: '对……来说', en: 'Perspective: for / as far as... is concerned' },
+      { id: 'dui_xingqu', re: /对.+?感兴趣/, zh: '对……感兴趣', en: 'Expressing interest: to be interested in...' },
+      { id: 'bang_gei_ti', re: /(帮|替)[\u4e00-\u9fff]{1,4}[\u4e00-\u9fff]/, zh: '帮/给/替 + 人 + 动词', en: 'Doing something for someone: help/for + Person + V' },
+      { id: 'qing_bie_imp', re: /^(请|别|不要)[\u4e00-\u9fff]/, zh: '请 / 别 + 动词（祈使句）', en: 'Imperative (polite request / prohibition): Please do / Don\'t do' },
+
+      // Everyday questions
+      { id: 'q_shibushi', re: /是不是/, zh: '是不是……', en: 'Confirmation question: is it true that...?' },
+      { id: 'q_youmeiyou', re: /有没有/, zh: '有没有……', en: 'A-not-A question with 有: do you have / did you...?' },
+      { id: 'q_zenme_v', re: /怎么[\u4e00-\u9fff]/, zh: '怎么 + 动词', en: 'Asking how/why: how to V / why V?' },
+      { id: 'q_ma', re: /吗[？?]?$/, zh: '……吗？', en: 'Yes/No question particle: Statement + 吗?' },
+      { id: 'q_ne', re: /呢[？?]?$/, zh: '……呢？', en: 'Follow-up/location question particle: Topic + 呢?' },
+      { id: 'q_a_bu_a', re: /([\u4e00-\u9fff])不\1/, zh: 'A 不 A（正反疑问）', en: 'Affirmative-negative question: V/Adj + 不 + V/Adj?' }
+    ];
+
+    function wbExtractGrammarFromSentences(lines, course) {
+      const matched = [];
+      const seenIds = new Set();
+      const normalizeId = id => id === 'ba_general' ? 'ba_sentence' : id;
+
+      for (const raw of (lines || [])) {
+        const line = String(raw || '').trim();
+        if (!line || !/[\u4e00-\u9fff]/.test(line)) continue;
+        // Skip pure comma-separated vocab lists
+        if (/[、,，]/.test(line) && !/[。？！?!]/.test(line)) {
+          const parts = line.split(/[、,，]+/).map(x => x.trim()).filter(Boolean);
+          if (parts.length >= 2 && parts.every(p => p.length <= 6)) continue;
+        }
+        for (const rule of WB_GRAMMAR_RULES) {
+          const nid = normalizeId(rule.id);
+          if (seenIds.has(nid)) continue;
+          if (rule.re.test(line)) {
+            seenIds.add(nid);
+            matched.push({
+              zh: rule.zh,
+              py: wbAutoPinyinPlain(rule.zh, course),
+              en: rule.en
+            });
+          }
+        }
+      }
+      return matched;
+    }
+
+    function wbExportAddCourseGrammar() {
+      const c = typeof cur === 'function' ? cur() : null;
+      const gr = c && c.grammar;
+      const modes = (gr && Array.isArray(gr.modes)) ? gr.modes : [];
+      if (!gr || (!gr.title && !modes.length)) {
+        if (typeof toast === 'function') toast('当前课程暂无内置语法点');
+        return;
+      }
+      const existing = new Set(wbExportItems.filter(x => x.cat === 'grammar').map(x => x.zh));
+      let added = 0;
+      if (modes.length) {
+        modes.forEach(m => {
+          const zh = String(m?.pattern || m?.formula || m?.label || gr.title || '').trim();
+          if (!zh || existing.has(zh)) return;
+          const en = String((m?.tr && (m.tr.en || m.tr)) || m?.note || m?.desc || '').trim();
+          wbExportItems.push({ id: wbExportSeq++, cat: 'grammar', zh, py: wbAutoPinyinPlain(zh, c), en });
+          existing.add(zh);
+          added++;
+        });
+      } else if (gr.title && !existing.has(gr.title)) {
+        wbExportItems.push({ id: wbExportSeq++, cat: 'grammar', zh: gr.title, py: wbAutoPinyinPlain(gr.title, c), en: '' });
+        added++;
+      }
+      renderWbExportModal();
+      const st = document.getElementById('wbExpStatus');
+      if (st) st.textContent = added ? `已补充本课 ${added} 条语法` : '本课语法已在列表中';
     }
 
     function wbParseNotesForExport(rawText, course) {
@@ -10062,6 +10613,14 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         } else {
           pushItem('sentence', line);
         }
+      }
+      // Auto-extract grammar patterns from sentences/content on the whiteboard (deduplicated)
+      const autoGr = wbExtractGrammarFromSentences(lines, course);
+      const existingGrZh = new Set(items.filter(x => x.cat === 'grammar').map(x => x.zh));
+      for (const g of autoGr) {
+        if (existingGrZh.has(g.zh)) continue;
+        existingGrZh.add(g.zh);
+        items.push({ id: wbExportSeq++, cat: 'grammar', zh: g.zh, py: g.py, en: g.en });
       }
       return items;
     }
@@ -10154,28 +10713,28 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         return;
       }
       if (st) st.textContent = `正在补全英文翻译（共 ${targets.length} 条）…`;
-      let ok = 0;
+      let ok = 0, dsOk = 0, authErrStatus = 0;
       const c = typeof cur === 'function' ? cur() : null;
       for (const item of targets) {
         if (!item.py) item.py = wbAutoPinyinPlain(item.zh, c);
         const nk = typeof normZhKey === 'function' ? normZhKey(item.zh) : item.zh;
-        let en = '';
-        if (typeof translateZhToEnOnline === 'function') {
-          try { en = await translateZhToEnOnline(item.zh); } catch (e) {}
-        }
-        if (!en) en = wbGuessOfflineEn(item.zh, c);
-        if (en) {
-          item.en = en;
-          if (wbState.enMap) wbState.enMap[nk] = en;
+        const res = await wbTranslateSingleLine(item.zh, c, item.cat || 'auto');
+        if (res.authError && !authErrStatus) authErrStatus = res.status || 401;
+        if (res.en) {
+          item.en = res.en;
+          if (wbState.enMap) wbState.enMap[nk] = res.en;
           ok++;
+          if (res.via === 'deepseek') dsOk++;
         }
       }
       wbSaveState();
       renderWbExportModal();
       const left = wbExportItems.filter(x => /[\u4e00-\u9fff]/.test(x.zh) && !String(x.en || '').trim()).length;
-      if (st) st.textContent = left === 0
-        ? `已补全 ${ok} 条英文翻译`
-        : `已补全 ${ok} 条，仍有 ${left} 条暂无译文（可手动填写）`;
+      if (st) {
+        if (authErrStatus) st.textContent = `DeepSeek Key 无效或余额不足（${authErrStatus}），已回退补全 ${ok} 条`;
+        else if (left === 0) st.textContent = dsOk ? `已用 DeepSeek 补全 ${dsOk} 条（共 ${ok} 条）` : `已补全 ${ok} 条英文翻译`;
+        else st.textContent = `已补全 ${ok} 条，仍有 ${left} 条暂无译文（可手动填写）`;
+      }
     }
 
     function renderWbExportModal() {
@@ -10324,6 +10883,41 @@ ${wordMeta}
   ${buildTable(sentence, '三、例句 Example Sentences')}
   ${(!vocab.length && !grammar.length && !sentence.length) ? '<p style="color:#64748B;">暂无笔记条目。</p>' : ''}
   <div class="doc-footer">HSK Smart Studio · 课后双语复习讲义</div>
+  <!-- DeepSeek Translation API Settings Modal (isolated localStorage key) -->
+  <div id="wbDsModal" class="wb-exp-overlay" style="z-index:12100;" onclick="if(event.target===this)closeWbDsModal()">
+    <div class="wb-exp-modal" style="width:min(440px,94vw);" role="dialog" aria-modal="true" aria-labelledby="wbDsModalTitle">
+      <div class="wb-exp-head">
+        <div id="wbDsModalTitle" style="font-weight:800;font-size:0.95rem;color:var(--ink);">DeepSeek 翻译设置</div>
+        <button type="button" class="btn btn-sm" onclick="closeWbDsModal()">关闭</button>
+      </div>
+      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:#FBF9F4;">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:0.78rem;font-weight:700;color:var(--ink);">
+          DeepSeek API Key（仅保存在当前浏览器）
+          <input type="password" id="wbDsKeyInput" placeholder="sk-..." autocomplete="off" style="border:1px solid var(--border-strong);border-radius:8px;padding:6px 9px;font-size:0.85rem;background:#FFFFFF;color:var(--ink);" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:0.78rem;font-weight:700;color:var(--ink);">
+          模型（Model）
+          <input type="text" id="wbDsModelInput" list="wbDsModelList" placeholder="deepseek-chat" style="border:1px solid var(--border-strong);border-radius:8px;padding:6px 9px;font-size:0.85rem;background:#FFFFFF;color:var(--ink);" />
+          <datalist id="wbDsModelList">
+            <option value="deepseek-chat"></option>
+            <option value="deepseek-reasoner"></option>
+          </datalist>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:0.78rem;font-weight:700;color:var(--ink);">
+          Base URL（默认 https://api.deepseek.com）
+          <input type="text" id="wbDsBaseInput" placeholder="https://api.deepseek.com" style="border:1px solid var(--border-strong);border-radius:8px;padding:6px 9px;font-size:0.85rem;background:#FFFFFF;color:var(--ink);" />
+        </label>
+        <div id="wbDsStatus" style="font-size:0.76rem;color:var(--muted,#64748B);line-height:1.4;">未配置 Key 时会自动使用原有 Google/MyMemory 免费翻译与离线词库兜底。</div>
+      </div>
+      <div class="wb-exp-foot" style="justify-content:space-between;">
+        <button type="button" class="btn btn-sm" onclick="wbClearDsConfig()">清除 Key</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-sm" onclick="closeWbDsModal()">取消</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="wbSaveDsConfig()">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>`;
     }
@@ -10461,7 +11055,7 @@ ${wordMeta}
             <div>
               <div class="fc-py">${state.hzShowPy !== false ? colorPy(py, []) : ''}</div>
               <div class="fc-zh">${esc(disp)}</div>
-              <div class="fc-en">${esc(en)}</div>
+              ${state.hzShowL1 !== false ? `<div class="fc-en">${esc(en)}</div>` : ''}
             </div>
             <div class="small muted" style="font-size:0.72rem;margin-top:6px;">Click card to flip</div>
           </div>
@@ -12955,7 +13549,10 @@ ${wordMeta}
 
     function toggleComicPinyin() {
       state.comicShowPy = state.comicShowPy === false ? true : false;
+      state.spShowPy = state.comicShowPy;
+      savePrefs();
       renderSpeaking();
+      if (typeof updateTeachDockUI === 'function') updateTeachDockUI();
     }
 
     function openComicLightbox(idx) {
@@ -13085,6 +13682,208 @@ ${wordMeta}
         if (typeof toast === 'function') toast(`已在新标签页打开，请右键另存为 ${fname}`);
       }
     }
+  
+    // ── v50: Non-invasive Bilingual UI Switcher (中文 / EN) — persists to hsk_studio_ui_lang ──
+    const STORE_UI_LANG = 'hsk_studio_ui_lang';
+
+    // Exact bidirectional UI string pairs: [zh, en]
+    const UI_I18N_PAIRS = [
+      // Topbar & navigation tabs
+      ['1 对话', '1 Dialogue'],
+      ['2 汉字', '2 Characters'],
+      ['3 语法', '3 Grammar'],
+      ['4 口语', '4 Speaking'],
+      ['⟳ 同步', '⟳ Sync'],
+      ['白板', 'Whiteboard'],
+      ['教学模式', 'Teach Mode'],
+      ['退出教学', 'Exit Teach'],
+      ['大屏', 'Big Screen'],
+      ['工具', 'Tools'],
+      ['关闭', 'Close'],
+      ['教师工具', 'Teacher Tools'],
+      ['当前课程', 'Active Lesson'],
+      ['导入课程', 'Import Lesson'],
+      ['导出', 'Export'],
+      ['重置', 'Reset'],
+      ['拼音', 'Pinyin'],
+      ['英文', 'English'],
+      ['翻译', 'Translate'],
+      ['学生版', 'Student'],
+      ['教师版', 'Teacher'],
+      ['练习', 'Practice'],
+      ['生词', 'Vocabulary'],
+      ['词汇', 'Vocabulary'],
+      ['连环画', 'Comic'],
+      ['连环画 Comic', 'Comic Story'],
+
+      // Common sub-tabs inside modules
+      ['① 句型与例句', '① Pattern & Examples'],
+      ['② 连词成句', '② Sentence Builder'],
+      ['③ 改错练习', '③ Fix the Mistake'],
+      ['④ 完成句子', '④ Complete Sentences'],
+      ['脚手架 Scaffolding', 'Scaffolding'],
+      ['口语技巧 Tips', 'Speaking Tips'],
+      ['角色扮演 Role-Play', 'Role-Play'],
+
+      // Unified bottom teaching dock (#teach-dock)
+      ['拼音 (P)', 'Pinyin (P)'],
+      ['英文 (E)', 'English (E)'],
+      ['遮罩', 'Mask'],
+      ['画笔', 'Draw'],
+      ['激光笔 (L)', 'Laser (L)'],
+      ['红笔', 'Red'],
+      ['荧光笔', 'Highlight'],
+      ['青笔', 'Teal'],
+      ['撤销', 'Undo'],
+      ['清屏', 'Clear'],
+      ['光标', 'Cursor'],
+      ['计时器', 'Timer'],
+      ['板书', 'Notes'],
+      ['退出', 'Exit'],
+
+      // Classroom Whiteboard (#classWbOverlay)
+      ['课堂白板 · 书写板书', 'Whiteboard · Notes'],
+      ['双栏', 'Split'],
+      ['手写', 'Draw'],
+      ['专注演示', 'Focus Mode'],
+      ['退出专注', 'Exit Focus'],
+      ['右侧分屏', 'Dock Right'],
+      ['居中弹窗', 'Center'],
+      ['插入当前生词', 'Insert Word'],
+      ['插入当前句子', 'Insert Sentence'],
+      ['拼音：开', 'Pinyin: On'],
+      ['拼音：关', 'Pinyin: Off'],
+      ['翻译：开', 'Trans: On'],
+      ['翻译：关', 'Trans: Off'],
+      ['朗读', 'Speak'],
+      ['复制', 'Copy'],
+      ['清空文字', 'Clear Text'],
+      ['下载笔记', 'Export Notes'],
+      ['空白', 'Blank'],
+      ['田字格', 'Tianzi Grid'],
+      ['米字格', 'Mizi Grid'],
+      ['细', 'Fine'],
+      ['中', 'Med'],
+      ['粗', 'Bold'],
+      ['橡皮擦', 'Eraser'],
+      ['清空画布', 'Clear Canvas'],
+      ['在上方输入中文，自动显示声调拼音与翻译', 'Type Chinese above for instant tone pinyin & translation'],
+      ['点击此处退出专注并输入板书', 'Click here to exit Focus Mode and type notes'],
+
+      // Post-class Notes Export Modal (#wbExportModal)
+      ['课后笔记整理与导出（中英双语 · 带拼音）', 'Export Bilingual Notes (Chinese · Pinyin · English)'],
+      ['自动归类词汇、语法、例句，支持自由编辑、切换分类并导出 Word 或 PDF', 'Auto-sorts vocabulary, grammar & sentences. Edit freely and export Word or PDF.'],
+      ['课程名称 / 标题', 'Lesson Title'],
+      ['学生姓名（可选）', 'Student Name (optional)'],
+      ['上课日期', 'Date'],
+      ['重新从白板整理', 'Re-parse Whiteboard'],
+      ['+ 补充本课生词', '+ Add Lesson Vocab'],
+      ['+ 补充本课语法', '+ Add Lesson Grammar'],
+      ['一键补全英文翻译', 'Auto-fill English'],
+      ['下载 Word (.doc)', 'Download Word (.doc)'],
+      ['下载 PDF（另存为 PDF）', 'Download PDF (Save as PDF)'],
+      ['PDF 导出提示：点击后在打印对话框选择「另存为 PDF」即可保存清晰排版', 'PDF tip: choose "Save as PDF" in the print dialog for crisp output.'],
+      ['1. 词汇（Vocabulary）', '1. Vocabulary'],
+      ['2. 语法（Grammar）', '2. Grammar'],
+      ['3. 例句（Example Sentences）', '3. Example Sentences'],
+      ['+ 添加', '+ Add'],
+      ['暂无条目', 'No items yet'],
+      ['语法', 'Grammar'],
+      ['例句', 'Sentence'],
+
+      // DeepSeek API Modal (#wbDsModal)
+      ['DeepSeek 翻译设置', 'DeepSeek Translation Settings'],
+      ['DeepSeek API Key（仅保存在当前浏览器）', 'DeepSeek API Key (stored locally only)'],
+      ['模型（Model）', 'Model'],
+      ['Base URL（默认 https://api.deepseek.com）', 'Base URL (default https://api.deepseek.com)'],
+      ['未配置 Key 时会自动使用原有 Google/MyMemory 免费翻译与离线词库兜底。', 'Without a key, Google/MyMemory & offline dictionary fallbacks are used automatically.'],
+      ['清除 Key', 'Clear Key'],
+      ['取消', 'Cancel'],
+      ['保存', 'Save']
+    ];
+
+    const UI_ZH_TO_EN = new Map(UI_I18N_PAIRS);
+    const UI_EN_TO_ZH = new Map(UI_I18N_PAIRS.map(([zh, en]) => [en, zh]));
+
+    const UI_PLACEHOLDER_PAIRS = [
+      ['输入或粘贴多行中文词语/句子（回车自动翻译当前行），实时生成声调拼音与翻译…', 'Type or paste Chinese words/sentences (Enter translates current line) for instant pinyin & translation…'],
+      ['例如：HSK 课堂笔记', 'e.g. HSK Class Notes'],
+      ['例如：Alex', 'e.g. Alex'],
+      ['中文', 'Chinese'],
+      ['拼音', 'Pinyin'],
+      ['英文翻译（可手动填）', 'English translation (editable)']
+    ];
+    const UI_PH_ZH_TO_EN = new Map(UI_PLACEHOLDER_PAIRS);
+    const UI_PH_EN_TO_ZH = new Map(UI_PLACEHOLDER_PAIRS.map(([zh, en]) => [en, zh]));
+
+    function getUiLang() {
+      const saved = String(safeStorageGet(STORE_UI_LANG) || '').toLowerCase();
+      return (saved === 'en' || saved === 'zh') ? saved : 'zh';
+    }
+
+    function translateUiString(text, lang) {
+      const raw = String(text || '');
+      const trimmed = raw.trim();
+      if (!trimmed) return raw;
+      const target = lang === 'en' ? UI_ZH_TO_EN.get(trimmed) : UI_EN_TO_ZH.get(trimmed);
+      if (!target) return raw;
+      return raw.replace(trimmed, target);
+    }
+
+    function shouldSkipUiNode(el) {
+      if (!el || el.nodeType !== 1) return true;
+      const tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'CODE' || tag === 'PRE') return true;
+      // Never touch lesson content, student whiteboard notes, ruby pinyin, or vocab/comic text
+      if (el.closest && el.closest('.wb-line-card, .wb-line-ruby, .wb-line-en, .wb-ruby, .ruby-dlg-list, .comic-card, .comic-story-text')) return true;
+      return false;
+    }
+
+    function applyUiLang(lang) {
+      const mode = lang === 'en' ? 'en' : 'zh';
+      try { document.documentElement.lang = mode === 'en' ? 'en' : 'zh-CN'; } catch (e) {}
+      const btn = document.getElementById('btn-ui-lang');
+      if (btn) btn.textContent = mode === 'en' ? '中文' : 'EN';
+
+      // Translate safe UI text nodes (buttons, labels, tabs, modal headers, placeholders)
+      const root = document.body;
+      if (!root || typeof document.createTreeWalker !== 'function') return;
+
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p || shouldSkipUiNode(p)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      let n;
+      while ((n = walker.nextNode())) {
+        const curText = n.nodeValue;
+        if (!curText || !curText.trim()) continue;
+        const nextText = translateUiString(curText, mode);
+        if (nextText !== curText) n.nodeValue = nextText;
+      }
+
+      // Translate placeholders on inputs/textareas
+      document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+        const ph = el.getAttribute('placeholder') || '';
+        const nextPh = mode === 'en' ? UI_PH_ZH_TO_EN.get(ph) : UI_PH_EN_TO_ZH.get(ph);
+        if (nextPh && nextPh !== ph) el.setAttribute('placeholder', nextPh);
+      });
+    }
+
+    function toggleUiLang() {
+      const next = getUiLang() === 'zh' ? 'en' : 'zh';
+      safeStorageSet(STORE_UI_LANG, next);
+      applyUiLang(next);
+    }
+
+    // Auto-apply saved UI language on load
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => applyUiLang(getUiLang()));
+    } else {
+      setTimeout(() => applyUiLang(getUiLang()), 0);
+    }
   </script>
 
   <!-- Teaching Mode Overlay & Floating Teacher Dock -->
@@ -13136,7 +13935,15 @@ ${wordMeta}
     <button id="td-btn-mask" class="td-btn" onclick="toggleTeachMask()" title="Blur / Hide Answers">Mask</button>
     <span class="td-sep"></span>
     <button id="td-btn-draw" class="td-btn" onclick="toggleTeachDraw()" title="Annotation Pen">Draw</button>
-    <button id="td-btn-laser" class="td-btn" onclick="toggleTeachLaser()" title="Laser Pointer (L)">Laser</button>
+    <button id="td-btn-laser" class="td-btn" data-ptool="laser" onclick="toggleTeachLaser()" title="Laser Pointer (L)">Laser (L)</button>
+    <span id="td-ptr-sub" role="group" aria-label="Pointer tools">
+      <button type="button" class="td-btn" data-ptool="red" onclick="setPointerTool('red')" title="Red Pen">Red</button>
+      <button type="button" class="td-btn" data-ptool="hilite" onclick="setPointerTool('hilite')" title="Highlighter">Highlight</button>
+      <button type="button" class="td-btn" data-ptool="teal" onclick="setPointerTool('teal')" title="Teal Pen">Teal</button>
+      <button type="button" class="td-btn" onclick="undoStroke()" title="Undo Stroke">Undo</button>
+      <button type="button" class="td-btn" onclick="clearStrokes()" title="Clear Annotations (C)">Clear</button>
+      <button type="button" class="td-btn" data-ptool="off" onclick="setPointerTool('off')" title="Back to Cursor">Cursor</button>
+    </span>
     <span class="td-sep"></span>
     <button id="td-btn-timer" class="td-btn" onclick="toggleTeachPop('timer')" title="Class Countdown Timer">Timer <span id="td-timer-mini" class="td-timer-badge">02:00</span></button>
     <button id="td-btn-notes" class="td-btn" onclick="toggleTeachPop('notes')" title="Live Blackboard Notes">Notes</button>
@@ -13173,7 +13980,7 @@ ${wordMeta}
       <div class="wb-body">
         <!-- Left/Top: Multi-line Live Notes + Auto-Pinyin + Translation -->
         <div class="wb-notes-col">
-          <textarea id="classWbInput" class="wb-textarea" placeholder="输入或粘贴多行中文词语/句子，实时生成声调拼音标注与英文翻译…" oninput="wbOnTextInput(this.value)"></textarea>
+          <textarea id="classWbInput" class="wb-textarea" placeholder="输入或粘贴多行中文词语/句子（回车自动翻译当前行），实时生成声调拼音与翻译…" oninput="wbOnTextInput(this.value)" onkeydown="wbOnInputKeyDown(event)"></textarea>
           <div class="wb-notes-actions">
             <button type="button" class="btn btn-sm" onclick="wbInsertCurrentWord()">插入当前生词</button>
             <button type="button" class="btn btn-sm" onclick="wbInsertCurrentSentence()">插入当前句子</button>
@@ -13184,6 +13991,7 @@ ${wordMeta}
             <button type="button" class="btn btn-sm" onclick="wbCopyNotes()">复制</button>
             <button type="button" class="btn btn-sm" onclick="wbClearText()">清空文字</button>
             <button type="button" id="wb-export-btn" class="btn btn-sm" style="border-color:var(--vermilion);color:var(--vermilion);font-weight:700;" onclick="openWbExportModal()" title="自动整理词汇、语法、例句并导出 Word / PDF">下载笔记</button>
+            <button type="button" id="wb-ds-btn" class="btn btn-sm" onclick="openWbDsModal()" title="配置 DeepSeek API Key（用于白板与笔记导出翻译，仅存本机浏览器）">🔑 API</button>
           </div>
           <div id="wbPreviewStatus" class="small muted" style="font-size:0.74rem"></div>
           <div id="wbPreview" class="wb-preview">
@@ -13253,6 +14061,7 @@ ${wordMeta}
       <div class="wb-exp-toolbar">
         <button type="button" class="btn btn-sm" onclick="wbExportReparse()">重新从白板整理</button>
         <button type="button" class="btn btn-sm" onclick="wbExportAddCourseVocab()">+ 补充本课生词</button>
+        <button type="button" class="btn btn-sm" onclick="wbExportAddCourseGrammar()">+ 补充本课语法</button>
         <button type="button" class="btn btn-sm btn-primary" onclick="wbExportFillTranslations()">一键补全英文翻译</button>
         <span id="wbExpStatus" style="font-size:0.8rem;color:var(--muted,#64748B);margin-left:auto;"></span>
       </div>
