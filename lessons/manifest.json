@@ -1,10 +1,8 @@
 {
-  "generatedAt": "2026-12-25T10:00:32Z",
+  "generatedAt": "2026-12-25T10:02:00Z",
   "lessons": [
     "lessons/HSK2-lesson1-text1-机场接机.txt",
-    "lessons/HSK3-2.txt",
-    "lessons/HSK4/READ.md",
-    "lessons/HSK5/READ.md"
+    "lessons/HSK3-2.txt"
   ],
   "images": [
     "lessons/image/lesson1-text1-机场接机.jpeg"
