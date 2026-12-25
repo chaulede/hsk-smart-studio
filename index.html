@@ -3174,6 +3174,33 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .lp-item-right {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .lp-del-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid #DFD5C7;
+      background: #FFFDF9;
+      color: #8C7F70;
+      font-size: 0.78rem;
+      line-height: 1;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .lp-del-btn:hover {
+      border-color: #C94B34;
+      background: #FDECEA;
+      color: #B42318;
+    }
     .lp-badge {
       flex-shrink: 0;
       font-size: 0.64rem;
@@ -3297,6 +3324,7 @@
       <div id="gh-load-status" class="small muted mt-1 hidden"></div>
       <div class="flex items-center gap-2 mt-2">
         <button id="btn-refresh-current-lesson" class="btn btn-sm" style="flex:1;white-space:nowrap" onclick="refreshCurrentLessonFromGitHub()" title="强制从 GitHub 重新拉取当前课程（绕过缓存）">↻ 刷新本课</button>
+        <button id="btn-clear-lesson-cache" class="btn btn-sm" style="flex:1;white-space:nowrap;border-color:#E5B8B2;color:#9B3228;background:#FFF7F6" onclick="clearAllLessonCache()" title="清空所有本地缓存课程（保留内置课程、API Key 和白板笔记）">清空缓存</button>
         <button id="btn-delete-course" class="btn btn-danger btn-sm hidden" style="flex:1" onclick="deleteCurrentCustomCourse()">Delete Custom Lesson</button>
       </div>
     </div>
@@ -12479,6 +12507,128 @@ ${wordMeta}
       }
     }
 
+    function isBuiltinLessonId(id) {
+      const s = String(id || '').trim();
+      if (!s) return false;
+      if (s === 'lesson-4-1' || s === 'lesson-4-2') return true;
+      if (typeof LESSON_4_1 !== 'undefined' && LESSON_4_1 && s === String(LESSON_4_1.id)) return true;
+      if (typeof LESSON_4_2 !== 'undefined' && LESSON_4_2 && s === String(LESSON_4_2.id)) return true;
+      return !(s.startsWith('custom-') || s.startsWith('gh-') || s.startsWith('gh:'));
+    }
+
+    function getDefaultBuiltinCourseId() {
+      if (typeof LESSON_4_1 !== 'undefined' && LESSON_4_1 && courses.some(c => c && c.id === LESSON_4_1.id)) return LESSON_4_1.id;
+      if (typeof LESSON_4_2 !== 'undefined' && LESSON_4_2 && courses.some(c => c && c.id === LESSON_4_2.id)) return LESSON_4_2.id;
+      const firstBuiltin = (courses || []).find(c => c && isBuiltinLessonId(c.id));
+      return firstBuiltin ? firstBuiltin.id : ((courses && courses[0]) ? courses[0].id : '');
+    }
+
+    function deleteLessonCacheByKey(itemKey, ev) {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const items = buildUnifiedPickerItems();
+      const item = items.find(x => x.key === itemKey);
+      if (!item || item.status === 'online' || isBuiltinLessonId(item.id)) return false;
+
+      const label = item.title || item.id;
+      const msg = isZh
+        ? `确定删除「${label}」的本地缓存吗？\n仅删除浏览器本地缓存，不会影响 GitHub 上的原文件。`
+        : `Remove local cache for "${label}"?\nThis only deletes the browser cache and does not affect files on GitHub.`;
+      if (typeof confirm === 'function' && !confirm(msg)) return false;
+
+      const normBase = (raw) => {
+        const s = String(raw || '').trim().replace(/\\/g, '/').replace(/^\.?\/?lessons\//i, '').replace(/^\/+/, '').replace(/\.(md|txt)$/i, '');
+        return (s.split('/').pop() || s).trim().toLowerCase();
+      };
+      const targetId = String(item.id || '');
+      const targetStem = String(item.stem || '');
+      const targetBase = normBase(item.stem || item.id);
+      const wasActive = String(state.activeCourseId || '') === targetId;
+
+      courses = (courses || []).filter(c => {
+        if (!c || !c.id) return false;
+        const cid = String(c.id);
+        if (isBuiltinLessonId(cid)) return true;
+        if (cid === targetId) return false;
+        if (targetStem && String(c.ghStem || '') === targetStem) return false;
+        return true;
+      });
+      if (typeof saveCourses === 'function') saveCourses();
+
+      if (ghOfflineMap && typeof ghOfflineMap === 'object') {
+        Object.keys(ghOfflineMap).forEach(k => {
+          const obj = ghOfflineMap[k];
+          const kBase = normBase(k);
+          if (k === targetStem || (obj && String(obj.id || '') === targetId) || (targetBase && kBase === targetBase)) {
+            delete ghOfflineMap[k];
+          }
+        });
+        try { safeStorageSet(STORE_GH_OFFLINE_MAP, JSON.stringify(ghOfflineMap)); } catch (e) {}
+      }
+
+      if (wasActive) {
+        const fallbackId = getDefaultBuiltinCourseId();
+        if (fallbackId && typeof switchCourse === 'function') {
+          switchCourse(fallbackId);
+        }
+      }
+      if (typeof syncCourseSelect === 'function') syncCourseSelect();
+      renderLessonPicker();
+      if (typeof renderCurrentTab === 'function' && wasActive) renderCurrentTab();
+      const doneMsg = isZh ? `已删除本地缓存：${label}` : `Removed local cache: ${label}`;
+      if (typeof setGhStatus === 'function') setGhStatus(doneMsg);
+      if (typeof toast === 'function') toast(doneMsg);
+      return true;
+    }
+
+    function clearAllLessonCache() {
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const nonBuiltinCourses = (courses || []).filter(c => c && c.id && !isBuiltinLessonId(c.id));
+      const offlineKeys = (ghOfflineMap && typeof ghOfflineMap === 'object') ? Object.keys(ghOfflineMap) : [];
+      const indexCount = Array.isArray(ghLessonsIndex) ? ghLessonsIndex.length : 0;
+      const countSet = new Set();
+      nonBuiltinCourses.forEach(c => countSet.add(String(c.id)));
+      offlineKeys.forEach(k => countSet.add('gh-' + k));
+      const totalCached = countSet.size || offlineKeys.length || nonBuiltinCourses.length;
+
+      if (totalCached === 0 && indexCount === 0) {
+        const noneMsg = isZh ? '当前没有可清空的本地课程缓存' : 'No cached lessons to clear';
+        if (typeof setGhStatus === 'function') setGhStatus(noneMsg);
+        if (typeof toast === 'function') toast(noneMsg);
+        return false;
+      }
+
+      const msg = isZh
+        ? `确定清空全部本地课程缓存（共 ${totalCached} 课）及目录索引吗？\n内置课程、API Key 和白板笔记会被保留，GitHub 原文件不受影响。`
+        : `Clear all local lesson cache (${totalCached} lessons) and catalog index?\nBuilt-in lessons, API keys, and whiteboard notes will be kept. GitHub files are unaffected.`;
+      if (typeof confirm === 'function' && !confirm(msg)) return false;
+
+      const wasNonBuiltin = !isBuiltinLessonId(state.activeCourseId);
+      courses = (courses || []).filter(c => c && c.id && isBuiltinLessonId(c.id));
+      if (typeof saveCourses === 'function') saveCourses();
+
+      ghOfflineMap = {};
+      try { safeStorageSet(STORE_GH_OFFLINE_MAP, JSON.stringify({})); } catch (e) {}
+
+      ghLessonsIndex = [];
+      try { safeStorageSet(STORE_GH_INDEX, JSON.stringify({ ts: 0, items: [] })); } catch (e) {}
+
+      if (wasNonBuiltin) {
+        const fallbackId = getDefaultBuiltinCourseId();
+        if (fallbackId && typeof switchCourse === 'function') {
+          switchCourse(fallbackId);
+        }
+      }
+      if (typeof syncCourseSelect === 'function') syncCourseSelect();
+      renderLessonPicker();
+      if (typeof renderCurrentTab === 'function' && wasNonBuiltin) renderCurrentTab();
+      const doneMsg = isZh ? '已清空本地课程缓存' : 'Local lesson cache cleared';
+      if (typeof setGhStatus === 'function') setGhStatus(doneMsg);
+      if (typeof toast === 'function') toast(doneMsg);
+      return true;
+    }
+
     function renderLessonPicker() {
       const chipsEl = document.getElementById('lesson-picker-chips');
       const listEl = document.getElementById('lesson-picker-list');
@@ -12527,24 +12677,43 @@ ${wordMeta}
       });
 
       const htmlParts = [];
+      const delLabel = isZh ? '删除' : 'Remove';
+      const delTitle = isZh ? '删除此课本地缓存（不影响 GitHub）' : 'Remove local cache (does not affect GitHub)';
       grouped.forEach((arr, bk) => {
         htmlParts.push(`<div class="lp-group-title">${esc(bk)}</div>`);
         arr.forEach(it => {
           const actCls = it.status === 'active' ? ' active' : '';
+          const canDel = it.status !== 'online' && !isBuiltinLessonId(it.id);
+          const delBtnHtml = canDel
+            ? `<button type="button" class="lp-del-btn" data-lp-del="${esc(it.key)}" title="${esc(delTitle)}" aria-label="${esc(delLabel)}">×</button>`
+            : '';
           htmlParts.push(
-            `<button type="button" class="lp-item${actCls}" data-lp-key="${esc(it.key)}">` +
+            `<div role="button" tabindex="0" class="lp-item${actCls}" data-lp-key="${esc(it.key)}">` +
               `<div class="lp-item-main">` +
                 `<div class="lp-item-title">${esc(it.title)}</div>` +
                 `<div class="lp-item-sub">${esc(it.subtitle)}</div>` +
               `</div>` +
-              `<span class="lp-badge ${it.status}">${esc(statusText(it))}</span>` +
-            `</button>`
+              `<div class="lp-item-right">` +
+                `<span class="lp-badge ${it.status}">${esc(statusText(it))}</span>` +
+                delBtnHtml +
+              `</div>` +
+            `</div>`
           );
         });
       });
       listEl.innerHTML = htmlParts.join('');
-      listEl.querySelectorAll('[data-lp-key]').forEach(btn => {
-        btn.onclick = () => selectLessonFromPicker(btn.getAttribute('data-lp-key') || '');
+      listEl.querySelectorAll('[data-lp-del]').forEach(btn => {
+        btn.onclick = (e) => deleteLessonCacheByKey(btn.getAttribute('data-lp-del') || '', e);
+      });
+      listEl.querySelectorAll('[data-lp-key]').forEach(row => {
+        row.onclick = () => selectLessonFromPicker(row.getAttribute('data-lp-key') || '');
+        row.onkeydown = (e) => {
+          if (e.target && e.target.closest && e.target.closest('[data-lp-del]')) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectLessonFromPicker(row.getAttribute('data-lp-key') || '');
+          }
+        };
       });
     }
 
@@ -14871,7 +15040,9 @@ ${wordMeta}
       ['未配置 Key 时会自动使用原有 Google/MyMemory 免费翻译与离线词库兜底。', 'Without a key, Google/MyMemory & offline dictionary fallbacks are used automatically.'],
       ['清除 Key', 'Clear Key'],
       ['取消', 'Cancel'],
-      ['保存', 'Save']
+      ['保存', 'Save'],
+      ['清空缓存', 'Clear Cache'],
+      ['删除', 'Remove']
     ];
 
     const UI_ZH_TO_EN = new Map(UI_I18N_PAIRS);
