@@ -3186,6 +3186,13 @@
     .lp-badge.active { background: #C94B34; color: #FFFFFF; }
     .lp-badge.cached { background: #ECF7F2; color: #1E6B52; border-color: #CBE7DA; }
     .lp-badge.online { background: #F4F1EC; color: #6B6359; border-color: #E2D9CE; }
+    /* v60: Global TTS toggle button */
+    #btn-tts-toggle.tts-off,
+    #btn-hz-breakdown-toggle.bd-off {
+      background: #FFF5F5;
+      border-color: #D88A80;
+      color: #A63A2B;
+    }
     .lp-empty {
       font-size: 0.75rem;
       color: #7A6E61;
@@ -3224,6 +3231,7 @@
       <button id="btn-ui-lang" class="btn btn-sm" onclick="toggleUiLang()" title="切换中文 / 英文界面 (Switch UI Language)" style="font-weight:700;">EN / 中文</button>
       <button id="btn-whiteboard" class="btn btn-sm" onclick="openClassWhiteboard()" title="Open Classroom Whiteboard (W)">Whiteboard</button>
       <button id="btn-teach-toggle" class="btn btn-sm btn-teach-top" onclick="toggleTeachMode()" title="Live Classroom Teaching Mode (T)">Teach Mode</button>
+        <button id="btn-tts-toggle" class="btn btn-sm" onclick="toggleTtsEnabled()" title="朗读已开启（点击静音）">🔊 朗读开</button>
         <button id="btn-bigscreen-toggle" class="btn btn-sm" onclick="toggleBigScreen()" title="Toggle extra-large classroom display (B)">Big Screen</button>
         <button id="btn-pointer-toggle" class="btn btn-sm" onclick="togglePointerBar()">Pointer</button>
         <button class="btn btn-ink btn-sm" onclick="togglePresentMode()">Present (F)</button>
@@ -3267,13 +3275,6 @@
         <label class="small muted" style="font-weight:700">Active Lesson</label>
         <button id="btn-sync-gh" class="btn btn-sm" style="padding:2px 8px;font-size:.75rem" onclick="syncAllGitHubLessons({ autoOpenNew: false })" title="Refresh .md / .txt lessons from GitHub lessons/ folder">Sync GitHub</button>
       </div>
-      <div style="margin-bottom:6px">
-        <label class="small muted" for="syncDirInput" style="display:block;font-weight:600;margin-bottom:3px">教材课程目录</label>
-        <div class="flex items-center gap-2">
-          <input id="syncDirInput" type="text" class="input" style="flex:1;min-width:0;padding:5px 8px;font-size:.82rem" placeholder="输入教材目录，如 HSK2 或 lessons/HSK3，留空同步全部" oninput="saveSyncDirInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();syncAllGitHubLessons({ autoOpenNew: false });}" />
-          <button id="btn-sync-dir" class="btn btn-sm" style="padding:5px 10px;font-size:.78rem;white-space:nowrap" onclick="syncAllGitHubLessons({ autoOpenNew: false })">同步</button>
-        </div>
-      </div>
       <div id="lesson-picker" class="lp-wrap">
         <div class="flex items-center gap-2" style="margin-bottom:6px">
           <input id="lessonPickerSearch" type="text" class="input" style="flex:1;min-width:0;padding:4px 8px;font-size:.8rem" placeholder="搜索课号或标题，如 2 / 机场 / 假期" oninput="onLessonPickerSearch(this.value)" />
@@ -3281,6 +3282,16 @@
         </div>
         <div id="lesson-picker-chips" class="lp-chips"></div>
         <div id="lesson-picker-list" class="lp-list"></div>
+        <details style="margin-top:6px;border-top:1px dashed #E6DDD2;padding-top:5px">
+          <summary class="small muted" style="cursor:pointer;font-size:.72rem;font-weight:600;user-select:none">按目录批量同步</summary>
+          <div style="margin-top:5px">
+            <label class="small muted" for="syncDirInput" style="display:block;font-weight:600;margin-bottom:3px;font-size:.72rem">教材课程目录</label>
+            <div class="flex items-center gap-2">
+              <input id="syncDirInput" type="text" class="input" style="flex:1;min-width:0;padding:4px 8px;font-size:.78rem" placeholder="输入教材目录，如 HSK2 或 lessons/HSK3，留空同步全部" oninput="saveSyncDirInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();syncAllGitHubLessons({ autoOpenNew: false });}" />
+              <button id="btn-sync-dir" class="btn btn-sm" style="padding:4px 9px;font-size:.75rem;white-space:nowrap" onclick="syncAllGitHubLessons({ autoOpenNew: false })">同步</button>
+            </div>
+          </div>
+        </details>
       </div>
       <select id="course-select" class="input" onchange="switchCourse(this.value)"></select>
       <div id="gh-load-status" class="small muted mt-1 hidden"></div>
@@ -5531,7 +5542,49 @@
       savePrefs();
       toast(`Speed set to ${state.ttsRate}×`);
     }
+    const STORE_TTS_ENABLED = 'hsk_studio_tts_enabled';
+    function isTtsEnabled() {
+      const raw = String(safeStorageGet(STORE_TTS_ENABLED) ?? '').trim().toLowerCase();
+      if (raw === '0' || raw === 'false') return false;
+      return true;
+    }
+    function updateTtsToggleUI() {
+      const btn = document.getElementById('btn-tts-toggle');
+      if (!btn) return;
+      const on = isTtsEnabled();
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      btn.textContent = on ? (isZh ? '🔊 朗读开' : '🔊 Audio On') : (isZh ? '🔇 朗读关' : '🔇 Audio Off');
+      btn.classList.toggle('tts-off', !on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.title = on
+        ? (isZh ? '朗读已开启（点击静音并立即停止播放）' : 'Audio ON (click to mute and stop speech)')
+        : (isZh ? '朗读已关闭/静音（点击重新开启）' : 'Audio OFF / Muted (click to unmute)');
+    }
+    function toggleTtsEnabled(force) {
+      const next = (typeof force === 'boolean') ? force : !isTtsEnabled();
+      safeStorageSet(STORE_TTS_ENABLED, next ? '1' : '0');
+      if (!next) {
+        try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+        if (typeof seqPlaying !== 'undefined' && seqPlaying) {
+          seqPlaying = false;
+          if (typeof seqTimer !== 'undefined' && seqTimer) { try { clearTimeout(seqTimer); } catch (e) {} seqTimer = null; }
+          if (typeof renderDialogue === 'function' && typeof state !== 'undefined' && state.tab === 'dialogue') {
+            try { renderDialogue(); } catch (e) {}
+          }
+        }
+      }
+      updateTtsToggleUI();
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      if (typeof toast === 'function') {
+        toast(next ? (isZh ? '朗读已开启' : 'Audio ON') : (isZh ? '朗读已关闭（静音）' : 'Audio OFF (Muted)'));
+      }
+      return next;
+    }
     function speak(text, onEnd) {
+      if (!isTtsEnabled()) {
+        if (onEnd) onEnd();
+        return;
+      }
       const clean = String(text || '').replace(/\s*\|\s*/g, state.showChunks ? '，' : '').replace(/________/g, '什么').trim();
       if (!clean || !('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
       let finished = false;
@@ -6099,6 +6152,11 @@
         renderDialogue();
         return;
       }
+      if (typeof isTtsEnabled === 'function' && !isTtsEnabled()) {
+        const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+        if (typeof toast === 'function') toast(isZh ? '当前已关闭朗读' : 'Audio is muted');
+        return;
+      }
       const lines = cur().dialogue || [];
       if (!lines.length) return;
       seqPlaying = true;
@@ -6565,6 +6623,22 @@
       };
     }
 
+    const STORE_HZ_BREAKDOWN_ON = 'hsk_studio_hz_breakdown_on';
+    function isHzBreakdownOn() {
+      const raw = String(safeStorageGet(STORE_HZ_BREAKDOWN_ON) ?? '').trim().toLowerCase();
+      if (raw === '0' || raw === 'false') return false;
+      return true;
+    }
+    function toggleHzBreakdown(force) {
+      const next = (typeof force === 'boolean') ? force : !isHzBreakdownOn();
+      safeStorageSet(STORE_HZ_BREAKDOWN_ON, next ? '1' : '0');
+      if (typeof renderHanzi === 'function') renderHanzi();
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      if (typeof toast === 'function') {
+        toast(next ? (isZh ? '已显示汉字拆解' : 'Character breakdown ON') : (isZh ? '已隐藏汉字拆解' : 'Character breakdown OFF'));
+      }
+      return next;
+    }
     function toggleHzPy() { state.hzShowPy = !state.hzShowPy; savePrefs(); renderHanzi(); if (typeof updateTeachDockUI === 'function') updateTeachDockUI(); }
     function toggleHzL1() { state.hzShowL1 = !state.hzShowL1; savePrefs(); renderHanzi(); if (typeof updateTeachDockUI === 'function') updateTeachDockUI(); }
     function setHzSub(sub) { state.hzSub = sub; renderHanzi(); }
@@ -7081,12 +7155,22 @@
                   <span class="badge badge-v">${esc(info.type)}</span>
                 </div>
               </div>
-              <div class="flex gap-2">
-                <button class="btn btn-sm" onclick="state.hzSplit=!state.hzSplit;renderHanzi()">${state.hzSplit ? 'Merge Character' : 'Split Components'}</button>
+              <div class="flex gap-2 flex-wrap">
+                ${(() => {
+                  const _bdOn = isHzBreakdownOn();
+                  const _isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+                  const _bdLabel = _bdOn ? (_isZh ? '拆解开' : 'Breakdown On') : (_isZh ? '拆解关' : 'Breakdown Off');
+                  const _bdTitle = _bdOn
+                    ? (_isZh ? '当前显示部件拆解与记忆提示（点击隐藏）' : 'Component breakdown & memory tip visible (click to hide)')
+                    : (_isZh ? '已隐藏部件拆解与记忆提示（点击恢复显示）' : 'Component breakdown & memory tip hidden (click to show)');
+                  return `<button id="btn-hz-breakdown-toggle" class="btn btn-sm ${_bdOn ? '' : 'bd-off'}" onclick="toggleHzBreakdown()" title="${_bdTitle}" aria-pressed="${_bdOn ? 'true' : 'false'}">${_bdLabel}</button>` +
+                    (_bdOn ? `<button class="btn btn-sm" onclick="state.hzSplit=!state.hzSplit;renderHanzi()">${state.hzSplit ? 'Merge Character' : 'Split Components'}</button>` : '');
+                })()}
                 <button class="btn btn-primary btn-sm" onclick="speak('${esc(ch)}')">Read</button>
               </div>
             </div>
 
+            ${isHzBreakdownOn() ? `
             <div class="hz-split-stage ${state.hzSplit ? '' : 'merged'} mt-3">
               ${info.parts.map(pt => `
                 <div class="hz-part-box ${pt.r}">
@@ -7100,6 +7184,7 @@
             </div>
 
             ${state.hzShowL1 ? `<div class="card-warm small mt-3 hz-mem-tip"><strong>Memory Tip:</strong> ${esc(info.mem)}</div>` : ''}
+            ` : ''}
             ${(() => {
               const sibs = getSameRadicalChars(ch);
               if (sibs.length < 2) return '';
@@ -10015,6 +10100,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         const keyInput = document.getElementById('api-key-input');
         if (keyInput) keyInput.value = state.apiKey;
         if (typeof syncAiProviderUI === 'function') syncAiProviderUI();
+        if (typeof updateTtsToggleUI === 'function') updateTtsToggleUI();
         document.querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('active', Number(b.dataset.rate) === state.ttsRate));
         syncCourseSelect();
         initMandarinVoice();
@@ -12059,11 +12145,22 @@ ${wordMeta}
     function makeReadableLessonTitle(rawTitle, stem) {
       const t = String(rawTitle || '').trim();
       const st = String(stem || '').trim();
-      if (t && t !== st) return t;
-      // Strip common leading folder/book prefixes for a cleaner display title while keeping subtitle intact
-      const base = st.split('/').pop() || st;
+      const base = (st.split('/').pop() || st).replace(/\.(md|txt)$/i, '').trim();
+      const isBareNumericOrShort = (val) => {
+        const s = String(val || '').trim();
+        if (!s) return true;
+        if (/^[\d.\-_\s]+$/.test(s)) return true;
+        if (!/[\u4e00-\u9fff]/.test(s) && s.length < 2) return true;
+        return false;
+      };
+      if (t && t !== st) {
+        if (!isBareNumericOrShort(t)) return t;
+        return base || t;
+      }
+      // Strip common leading folder/book prefixes only when a meaningful topic title remains
       const cleaned = base.replace(/^HSK\s*\d+[-_\s]+(?:lesson\s*\d+[-_\s]+)?(?:text\s*\d+[-_\s]+)?/i, '').trim();
-      return cleaned || base || st;
+      if (!isBareNumericOrShort(cleaned)) return cleaned;
+      return base || st;
     }
 
     function buildUnifiedPickerItems() {
@@ -12071,6 +12168,12 @@ ${wordMeta}
       const defaultBook = isZh ? '内置/本地' : 'Built-in / Local';
       const activeId = String(state.activeCourseId || '');
       const map = new Map();
+      const statusRank = { active: 3, cached: 2, online: 1 };
+      const normBase = (raw) => {
+        const s = String(raw || '').trim().replace(/\\/g, '/').replace(/^\.?\/?lessons\//i, '').replace(/^\/+/, '').replace(/\.(md|txt)$/i, '');
+        return (s.split('/').pop() || s).trim().toLowerCase();
+      };
+      const makeDedupKey = (book, rawPath) => `${String(book || '').trim().toLowerCase()}::${normBase(rawPath)}`;
 
       // 1) Loaded/cached/built-in courses
       (courses || []).forEach(c => {
@@ -12078,12 +12181,13 @@ ${wordMeta}
         const cid = String(c.id);
         const isGh = cid.startsWith('gh-') || cid.startsWith('gh:');
         const stem = c.ghStem || (isGh ? cid.slice(3) : cid);
-        const key = (isGh ? 'gh:' + stem : 'id:' + cid).toLowerCase();
         const book = extractLessonBook({ book: c.book, filename: c.ghFilename || stem }) || defaultBook;
+        const key = makeDedupKey(book, c.ghFilename || stem || cid);
         const title = makeReadableLessonTitle(c.title, stem);
-        const subtitle = `${book} · ${c.ghFilename || stem}`;
+        const cleanPath = String(c.ghFilename || stem).replace(/\.(md|txt)$/i, '');
+        const subtitle = `${book} · ${cleanPath}`;
         const status = (cid === activeId) ? 'active' : 'cached';
-        map.set(key, {
+        const candidate = {
           key,
           id: cid,
           stem,
@@ -12092,23 +12196,29 @@ ${wordMeta}
           title,
           subtitle,
           status,
-          sortKey: `${book}::${c.ghFilename || stem}`,
+          sortKey: `${book}::${cleanPath}`,
           searchBlob: `${title} ${c.title || ''} ${stem} ${c.ghFilename || ''} ${book} ${subtitle}`.toLowerCase()
-        });
+        };
+        if (!map.has(key) || statusRank[status] > statusRank[map.get(key).status]) {
+          map.set(key, candidate);
+        }
       });
 
       // 2) Remote/cached index entries (lightweight catalog)
       (ghLessonsIndex || []).forEach(e => {
         if (!e || !e.stem) return;
         const stem = String(e.stem);
-        const key = ('gh:' + stem).toLowerCase();
         const cachedCourse = ghOfflineMap && ghOfflineMap[stem];
         const book = extractLessonBook(e) || (isZh ? '其他教材' : 'Other');
+        const key = makeDedupKey(book, e.filename || e.path || stem);
         const rawTitle = (cachedCourse && cachedCourse.title) || e.label || '';
         const title = makeReadableLessonTitle(rawTitle, stem);
-        const subtitle = `${book} · ${e.filename || stem}`;
+        const cleanPath = String(e.filename || stem).replace(/\.(md|txt)$/i, '');
+        const subtitle = `${book} · ${cleanPath}`;
         const isActive = activeId === ('gh-' + stem) || activeId === ('gh:' + stem);
         const status = isActive ? 'active' : (cachedCourse ? 'cached' : 'online');
+        const searchBlob = `${title} ${rawTitle} ${stem} ${e.filename || ''} ${e.path || ''} ${book} ${subtitle}`.toLowerCase();
+
         if (!map.has(key)) {
           map.set(key, {
             key,
@@ -12119,11 +12229,18 @@ ${wordMeta}
             title,
             subtitle,
             status,
-            sortKey: `${book}::${e.filename || stem}`,
-            searchBlob: `${title} ${rawTitle} ${stem} ${e.filename || ''} ${e.path || ''} ${book} ${subtitle}`.toLowerCase()
+            sortKey: `${book}::${cleanPath}`,
+            searchBlob
           });
-        } else if (isActive) {
-          map.get(key).status = 'active';
+        } else {
+          const prev = map.get(key);
+          // Merge: keep highest priority status (active > cached > online), real loaded id, and clearer path subtitle
+          if (statusRank[status] > statusRank[prev.status]) prev.status = status;
+          if (cleanPath.includes('/') && !String(prev.subtitle || '').includes('/')) {
+            prev.subtitle = subtitle;
+          }
+          if ((!prev.title || prev.title === prev.stem) && title) prev.title = title;
+          prev.searchBlob = `${prev.searchBlob} ${searchBlob}`;
         }
       });
 
@@ -14512,6 +14629,7 @@ ${wordMeta}
       ['关闭', 'Close'],
       ['教师工具', 'Teacher Tools'],
       ['当前课程', 'Active Lesson'],
+      ['按目录批量同步', 'Batch sync by folder'],
       ['教材课程目录', 'Lesson Folder'],
       ['同步', 'Sync'],
       ['获取目录', 'Browse'],
@@ -14523,6 +14641,12 @@ ${wordMeta}
       ['Gemini API Key（可选 · 支持离线兜底）', 'Gemini API Key (Optional · offline fallback)'],
       ['DeepSeek API Key（与白板共用）', 'DeepSeek API Key (Shared with Whiteboard)'],
       ['模型', 'Model'],
+      ['🔊 朗读开', '🔊 Audio On'],
+      ['🔇 朗读关', '🔇 Audio Off'],
+      ['朗读开', 'Audio On'],
+      ['朗读关', 'Audio Off'],
+      ['拆解开', 'Breakdown On'],
+      ['拆解关', 'Breakdown Off'],
       ['导入课程', 'Import Lesson'],
       ['导出', 'Export'],
       ['重置', 'Reset'],
@@ -14700,6 +14824,7 @@ ${wordMeta}
       safeStorageSet(STORE_UI_LANG, next);
       applyUiLang(next);
       if (typeof renderLessonPicker === 'function') renderLessonPicker();
+      if (typeof updateTtsToggleUI === 'function') updateTtsToggleUI();
     }
 
     // Auto-apply saved UI language on load
