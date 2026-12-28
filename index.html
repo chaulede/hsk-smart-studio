@@ -3750,6 +3750,42 @@
       }
     }
 
+
+    /* v72: Repo image sync bar */
+    .repo-img-extra-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--ink, #1B3B4B);
+    }
+    .repo-img-extra-bar input {
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid #D5C8B8;
+      font-size: 0.75rem;
+      width: 130px;
+      background: #FFFDF9;
+    }
+    .repo-img-thumb-btn {
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px solid #D5C8B8;
+      background: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .repo-img-thumb-btn.active {
+      border-color: #C94B34;
+      background: #C94B34;
+      color: #FFFFFF;
+    }
+
 </style>
 </head>
 <body>
@@ -14624,7 +14660,11 @@ ${wordMeta}
     async function downloadCurrentSceneImage() {
       const c = cur();
       if (!c) return;
-      const res = resolveSceneImage(c);
+      const _rawRes = resolveSceneImage(c);
+      const _repoEntry = (typeof getSyncedRepoImage === 'function') ? getSyncedRepoImage(c.id || 'default') : null;
+      const res = (_repoEntry && _repoEntry.url && ((sceneImgPrefMap[c.id || 'default'] || 'auto') === 'repo' || ((sceneImgPrefMap[c.id || 'default'] || 'auto') === 'auto' && _rawRes.mode !== 'upload' && _rawRes.mode !== 'ai-photo' && _rawRes.mode !== 'ai-illust')))
+        ? { mode: 'repo', src: _repoEntry.url, fallback: _repoEntry.fallback || '', label: _repoEntry.filename || 'Repo Image' }
+        : _rawRes;
       if (!res || !res.src) {
         if (typeof toast === 'function') toast('当前没有可下载的图片');
         return;
@@ -14958,6 +14998,7 @@ ${wordMeta}
     }
 
     function resetSceneImage() {
+      if (typeof clearSyncedRepoImage === 'function' && cur()) clearSyncedRepoImage(cur().id || 'default');
       const c = cur();
       if (!c) return;
       delete sceneImgUploadMap[c.id];
@@ -15063,6 +15104,7 @@ ${wordMeta}
             <option value="svg" ${curPref === 'svg' ? 'selected' : ''}>SVG Default</option>
           </select>
           <button class="btn btn-sm btn-sp-ai-toggle ${aiImgState.panelOpen ? 'btn-soft' : ''}" onclick="toggleSpAiPanel()" title="展开/收起 AI 生图面板">${aiImgState.panelOpen ? '收起 AI' : 'AI 生图'}</button>
+          <button id="btn-sync-repo-img" type="button" class="btn btn-sm" onclick="syncRepoImageForCurrentCourse()" title="同步 GitHub 仓库匹配图片（如 lessons/image/HSK1-1.*，格式不限）" aria-label="同步仓库图片">⟳ 仓库图</button>
           <button class="btn btn-sm" ${aiImgState.loading ? 'disabled' : ''} onclick="regenerateAiSceneImage('ai-photo')" title="Generate AI scene photo">${aiImgState.loading ? '生成中…' : 'AI Photo'}</button>
           ${isAiMode ? `<button class="btn btn-sm" ${aiImgState.loading ? 'disabled' : ''} onclick="regenerateAiSceneImage()" title="Generate a new AI variation">↻ New</button>` : ''}
           ${res.src ? `<button class="btn btn-sm" onclick="downloadCurrentSceneImage()" title="Download image to upload to GitHub lessons/image/">下载图片</button>` : ''}
@@ -15074,6 +15116,7 @@ ${wordMeta}
         </div>
         ${aiPanel}
         ${statusBar}
+        ${(typeof renderRepoImgExtraBarHtml === 'function') ? renderRepoImgExtraBarHtml(c) : ''}
       `;
 
       const visual = res.src
@@ -16776,6 +16819,235 @@ ${wordMeta}
         btn.textContent = collapsed ? '▴' : '▾';
         btn.title = collapsed ? '展开教学工具栏' : '折叠教学工具栏';
       }
+    }
+
+    /* =====================================================================
+       v72 GITHUB REPOSITORY IMAGE SYNC (HSK1-1.* / Any Image Format)
+       - Scans real repo dir 'lessons/image/' (+ common fallback dirs)
+       - Supports .png/.jpg/.jpeg/.webp/.gif/.svg/.avif/.bmp (case-insensitive)
+       - Multi-image match support (e.g. HSK1-1.png + HSK1-1-2.jpg)
+       - Isolated localStorage key 'hsk_studio_repo_images_v1'
+       - Fallback raw.githubusercontent.com probe if API rate-limited
+       ===================================================================== */
+    const STORE_REPO_IMAGES = 'hsk_studio_repo_images_v1';
+    const REPO_IMG_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'avif', 'bmp'];
+    const REPO_IMG_DIRS_PRIORITY = ['lessons/image/', 'lessons/images/', 'lessons/', 'images/', 'assets/', ''];
+    const repoImgRuntime = {
+      treeCache: null,
+      treeCacheTs: 0,
+      notFoundByCourse: {},
+      manualNameByCourse: {},
+      busy: false
+    };
+
+    function loadRepoImagesMap() {
+      try {
+        const raw = safeStorageGet(STORE_REPO_IMAGES);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveRepoImagesMap(map) {
+      try { safeStorageSet(STORE_REPO_IMAGES, JSON.stringify(map || {})); } catch (e) {}
+    }
+
+    function getSyncedRepoImage(cid) {
+      const map = loadRepoImagesMap();
+      return map[cid || 'default'] || null;
+    }
+
+    function clearSyncedRepoImage(cid) {
+      const map = loadRepoImagesMap();
+      delete map[cid || 'default'];
+      saveRepoImagesMap(map);
+      delete repoImgRuntime.notFoundByCourse[cid || 'default'];
+    }
+
+    function extractRepoImgCandidates(course, manualOverride) {
+      const out = [];
+      const add = (val) => {
+        const clean = String(val || '').trim().replace(/\\/g, '/').split('/').pop()
+          .replace(/\.(md|txt|json|png|jpe?g|webp|gif|svg|avif|bmp)$/i, '')
+          .trim().toLowerCase();
+        if (clean && !out.includes(clean)) out.push(clean);
+      };
+      if (manualOverride && String(manualOverride).trim()) {
+        add(manualOverride);
+      }
+      if (!course) return out;
+      if (course.ghStem) add(course.ghStem);
+      if (course.ghFilename) add(course.ghFilename);
+      const cid = String(course.id || '');
+      if (cid) {
+        add(cid.replace(/^(gh[-:]|custom-)/i, ''));
+        const mLesson = cid.match(/^lesson[-_\s]*(\d+)[-_\s]*(\d+(?:\.\d+)?)$/i);
+        if (mLesson) {
+          add(`hsk${mLesson[1]}-${mLesson[2]}`);
+          add(`lesson-${mLesson[1]}-${mLesson[2]}`);
+          add(`${mLesson[1]}-${mLesson[2]}`);
+        }
+      }
+      const title = String(course.title || '');
+      const mHsk = title.match(/hsk\s*(\d+)\s*[-_–·第\s]*(\d+(?:\.\d+)?)/i);
+      if (mHsk) add(`hsk${mHsk[1]}-${mHsk[2]}`);
+      return out;
+    }
+
+    function matchRepoImagesFromPaths(paths, candidates) {
+      if (!Array.isArray(paths) || !Array.isArray(candidates) || !candidates.length) return [];
+      const imgPaths = paths.filter(p => {
+        const low = String(p || '').toLowerCase();
+        return REPO_IMG_EXTS.some(ext => low.endsWith('.' + ext));
+      });
+      const scored = [];
+      imgPaths.forEach(p => {
+        const norm = String(p).replace(/\\/g, '/');
+        const fname = norm.split('/').pop() || norm;
+        const base = fname.replace(/\.[^.]+$/, '').trim().toLowerCase();
+        const dirRank = REPO_IMG_DIRS_PRIORITY.findIndex(d => d === '' || norm.toLowerCase().startsWith(d));
+        const prioDir = dirRank >= 0 ? dirRank : 99;
+        for (let ci = 0; ci < candidates.length; ci++) {
+          const cand = candidates[ci];
+          if (base === cand) {
+            scored.push({ path: norm, filename: fname, base, url: `https://raw.githubusercontent.com/chaulede/hsk-smart-studio/main/${norm.split('/').map(encodeURIComponent).join('/')}`, score: ci * 100 + prioDir });
+            break;
+          }
+          if (base.startsWith(cand + '-') || base.startsWith(cand + '_')) {
+            scored.push({ path: norm, filename: fname, base, url: `https://raw.githubusercontent.com/chaulede/hsk-smart-studio/main/${norm.split('/').map(encodeURIComponent).join('/')}`, score: ci * 100 + prioDir + 20 });
+            break;
+          }
+        }
+      });
+      scored.sort((a, b) => a.score - b.score || a.filename.localeCompare(b.filename));
+      return scored;
+    }
+
+    async function fetchRepoBlobPathsCached(force) {
+      const now = Date.now();
+      if (!force && repoImgRuntime.treeCache && (now - repoImgRuntime.treeCacheTs < 300000)) {
+        return repoImgRuntime.treeCache;
+      }
+      const r = await fetch(`https://api.github.com/repos/chaulede/hsk-smart-studio/git/trees/main?recursive=1&t=${now}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`GitHub API HTTP ${r.status}`);
+      const data = await r.json();
+      const paths = (data && Array.isArray(data.tree))
+        ? data.tree.filter(t => t && t.type === 'blob' && t.path).map(t => t.path)
+        : [];
+      repoImgRuntime.treeCache = paths;
+      repoImgRuntime.treeCacheTs = now;
+      return paths;
+    }
+
+    function probeImageLoad(url) {
+      return new Promise(resolve => {
+        const img = new Image();
+        const timer = setTimeout(() => resolve(false), 3500);
+        img.onload = () => { clearTimeout(timer); resolve(true); };
+        img.onerror = () => { clearTimeout(timer); resolve(false); };
+        img.src = url;
+      });
+    }
+
+    async function probeRawFallbackImages(candidates) {
+      const probeDirs = ['lessons/image/', 'lessons/', 'images/'];
+      const probeExts = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+      for (const cand of candidates.slice(0, 2)) {
+        const variants = [cand, cand.toUpperCase()];
+        for (const dir of probeDirs) {
+          for (const v of variants) {
+            for (const ext of probeExts) {
+              const path = `${dir}${v}.${ext}`;
+              const url = `https://raw.githubusercontent.com/chaulede/hsk-smart-studio/main/${path.split('/').map(encodeURIComponent).join('/')}`;
+              if (await probeImageLoad(url)) {
+                return [{ path, filename: `${v}.${ext}`, base: cand, url, score: 0 }];
+              }
+            }
+          }
+        }
+      }
+      return [];
+    }
+
+    async function syncRepoImageForCurrentCourse(manualName) {
+      const c = cur();
+      if (!c) return false;
+      const cid = c.id || 'default';
+      if (repoImgRuntime.busy) return false;
+      repoImgRuntime.busy = true;
+      const btn = document.getElementById('btn-sync-repo-img');
+      if (btn) { btn.disabled = true; btn.textContent = '⟳ 同步中…'; }
+      try {
+        const candidates = extractRepoImgCandidates(c, manualName || repoImgRuntime.manualNameByCourse[cid]);
+        let matches = [];
+        try {
+          const paths = await fetchRepoBlobPathsCached(true);
+          matches = matchRepoImagesFromPaths(paths, candidates);
+        } catch (apiErr) {
+          matches = await probeRawFallbackImages(candidates);
+        }
+
+        if (matches.length) {
+          const map = loadRepoImagesMap();
+          map[cid] = {
+            url: matches[0].url,
+            path: matches[0].path,
+            filename: matches[0].filename,
+            activeIdx: 0,
+            matches: matches.slice(0, 8).map(m => ({ url: m.url, path: m.path, filename: m.filename }))
+          };
+          saveRepoImagesMap(map);
+          sceneImgPrefMap[cid] = 'repo';
+          delete repoImgRuntime.notFoundByCourse[cid];
+          aiImgState.statusMap[cid] = { kind: 'ok', text: `已同步仓库图片：${matches[0].filename}${matches.length > 1 ? `（共 ${matches.length} 张可切换）` : ''}` };
+          if (typeof toast === 'function') toast(`已同步仓库图片：${matches[0].filename}`);
+        } else {
+          repoImgRuntime.notFoundByCourse[cid] = candidates[0] || cid;
+          aiImgState.statusMap[cid] = { kind: 'error', text: `未找到匹配图片（已尝试：${(candidates.slice(0, 3).join(', ') || cid)}.*），可下方手动输入文件名重试` };
+          if (typeof toast === 'function') toast(`未找到 ${candidates[0] || cid}.*`);
+        }
+      } finally {
+        repoImgRuntime.busy = false;
+        if (btn) { btn.disabled = false; btn.textContent = '⟳ 仓库图'; }
+        if (typeof renderSpeaking === 'function' && state.tab === 'speaking') renderSpeaking();
+      }
+      return true;
+    }
+
+    function selectSyncedRepoImageIdx(idx) {
+      const c = cur();
+      if (!c) return;
+      const cid = c.id || 'default';
+      const map = loadRepoImagesMap();
+      const entry = map[cid];
+      if (!entry || !Array.isArray(entry.matches) || !entry.matches[idx]) return;
+      entry.activeIdx = idx;
+      entry.url = entry.matches[idx].url;
+      entry.path = entry.matches[idx].path;
+      entry.filename = entry.matches[idx].filename;
+      saveRepoImagesMap(map);
+      sceneImgPrefMap[cid] = 'repo';
+      if (typeof renderSpeaking === 'function') renderSpeaking();
+    }
+
+    function renderRepoImgExtraBarHtml(c) {
+      const cid = (c && c.id) || 'default';
+      const entry = getSyncedRepoImage(cid);
+      const nf = repoImgRuntime.notFoundByCourse[cid];
+      const parts = [];
+      if (entry && Array.isArray(entry.matches) && entry.matches.length > 1) {
+        const thumbs = entry.matches.map((m, i) =>
+          `<button type="button" class="repo-img-thumb-btn${(entry.activeIdx || 0) === i ? ' active' : ''}" onclick="selectSyncedRepoImageIdx(${i})" title="${esc(m.filename)}">${i + 1}</button>`
+        ).join('');
+        parts.push(`<div class="repo-img-extra-bar"><span class="muted">多图切换：</span>${thumbs}</div>`);
+      }
+      if (nf) {
+        parts.push(`<div class="repo-img-extra-bar">
+          <input id="repo-img-manual-input" placeholder="如 HSK1-1 或 lesson1" value="${esc(repoImgRuntime.manualNameByCourse[cid] || nf)}" oninput="repoImgRuntime.manualNameByCourse['${esc(cid)}']=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();syncRepoImageForCurrentCourse(this.value);}" />
+          <button type="button" class="btn btn-sm" onclick="syncRepoImageForCurrentCourse(document.getElementById('repo-img-manual-input')?.value)">重试匹配</button>
+        </div>`);
+      }
+      return parts.join('');
     }
 </script>
 
