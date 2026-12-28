@@ -4724,6 +4724,56 @@
       '年夜饭': { py: 'niányèfàn', en: 'New Year\'s Eve dinner' },
       '有趣': { py: 'yǒuqù', en: 'interesting' },
       '一副': { py: 'yī fù', en: 'a pair/set of' },
+      // v76: Common HSK 2 words & drill option glosses (zero API keys)
+      '但': { py: 'dàn', en: 'but' },
+      '但是': { py: 'dànshì', en: 'but; however' },
+      '间': { py: 'jiān', en: 'room (measure word)' },
+      '车站': { py: 'chēzhàn', en: 'station / bus stop' },
+      '打车': { py: 'dǎchē', en: 'take a taxi' },
+      '过来': { py: 'guòlái', en: 'come over' },
+      '你家': { py: 'nǐ jiā', en: 'your home' },
+      '我家': { py: 'wǒ jiā', en: 'my home' },
+      '太': { py: 'tài', en: 'too; very' },
+      '教室': { py: 'jiàoshì', en: 'classroom' },
+      '上课': { py: 'shàngkè', en: 'have class' },
+      '让': { py: 'ràng', en: 'ask; let' },
+      '接': { py: 'jiē', en: 'pick up' },
+      '请问': { py: 'qǐngwèn', en: 'excuse me' },
+      '前边': { py: 'qiánbian', en: 'in front' },
+      '不远': { py: 'bù yuǎn', en: 'not far' },
+      '帮个忙': { py: 'bāng gè máng', en: 'do a favor' },
+      '帮忙': { py: 'bāngmáng', en: 'help out' },
+      '不好意思': { py: 'bù hǎoyìsi', en: 'sorry / excuse me' },
+      '外边': { py: 'wàibian', en: 'outside' },
+      '旅游': { py: 'lǚyóu', en: 'travel' },
+      '大学': { py: 'dàxué', en: 'university' },
+      '北京': { py: 'Běijīng', en: 'Beijing' },
+      '北京大学': { py: 'Běijīng Dàxué', en: 'Peking University' },
+      '那儿': { py: 'nàr', en: 'there' },
+      '就在': { py: 'jiù zài', en: 'right at' },
+      '没时间': { py: 'méi shíjiān', en: 'no time' },
+      '有时间': { py: 'yǒu shíjiān', en: 'have time' },
+      '大': { py: 'dà', en: 'big' },
+      '那': { py: 'nà', en: 'that' },
+      '这': { py: 'zhè', en: 'this' },
+      '一': { py: 'yī', en: 'one' },
+      '是': { py: 'shì', en: 'be (is/are)' },
+      '的': { py: 'de', en: '(particle)' },
+      '了': { py: 'le', en: '(particle)' },
+      '我': { py: 'wǒ', en: 'I / me' },
+      '你': { py: 'nǐ', en: 'you' },
+      '他': { py: 'tā', en: 'he / him' },
+      '她': { py: 'tā', en: 'she / her' },
+      '去': { py: 'qù', en: 'go' },
+      '在': { py: 'zài', en: 'at / in' },
+      '想': { py: 'xiǎng', en: 'would like / want' },
+      '请': { py: 'qǐng', en: 'please / invite' },
+      '有': { py: 'yǒu', en: 'have' },
+      '吗': { py: 'ma', en: '(question)' },
+      '呢': { py: 'ne', en: '(particle)' },
+      '在哪儿': { py: 'zài nǎr', en: 'where is' },
+      '哪儿': { py: 'nǎr', en: 'where' },
+      '近': { py: 'jìn', en: 'near' },
     };
 
     /* Single-character pinyin fallback so Hanzi never leaks into the pinyin line */
@@ -5150,6 +5200,162 @@
         if (g) parts.push(g);
       });
       return parts.length ? parts.join(' · ') : '';
+    }
+
+    /* =====================================================================
+       v76: Drill EN/Word-Bank Auto-Gloss & Speaking Exam-Leak Filter
+       ===================================================================== */
+    function translateWordBankOptions(hintText, vocabList, extraLex) {
+      const raw = String(hintText || '').trim();
+      if (!raw) return '';
+      const m = raw.match(/^(?:Hint\s*:\s*)?(?:选项|备选词|Word\s*Bank|Options?)\s*[:：]\s*(.+)$/i);
+      if (!m) return raw;
+      const body = m[1].trim();
+      // Split by | or ／ or multiple spaces
+      let parts = body.split(/\s*[|｜／]\s*/).map(s => s.trim()).filter(Boolean);
+      if (parts.length <= 1) {
+        const spaced = body.split(/(?=\b[A-H][.、\s])/).map(s => s.trim()).filter(Boolean);
+        if (spaced.length > 1) parts = spaced;
+      }
+      const mapped = parts.map(opt => {
+        const om = opt.match(/^([A-H])[.、\s]+([\u4e00-\u9fff]+)(?:\s*[（(]([^）)]+)[）)])?$/);
+        if (om) {
+          const letter = om[1];
+          const word = om[2];
+          if (om[3]) return `${letter} ${word} (${om[3].trim()})`;
+          const gloss = (typeof getEnHint === 'function') ? getEnHint(word, vocabList, extraLex) : '';
+          return gloss ? `${letter} ${word} (${gloss})` : `${letter} ${word}`;
+        }
+        if (/^[\u4e00-\u9fff]+$/.test(opt)) {
+          const gloss = (typeof getEnHint === 'function') ? getEnHint(opt, vocabList, extraLex) : '';
+          return gloss ? `${opt} (${gloss})` : opt;
+        }
+        return opt;
+      });
+      return `Hint: Options: ${mapped.join(' | ')}`;
+    }
+
+    function formatBlankSentenceGloss(zh, course) {
+      const raw = String(zh || '').replace(/\s*\|\s*/g, ' ').trim();
+      if (!raw || !/[\u4e00-\u9fff]/.test(raw)) return '';
+      const BLANK_MARK = '___BLANK___';
+      const normalized = raw.replace(/(?:_{2,}|＿{2,})/g, BLANK_MARK)
+        .replace(/[（(][a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s,'’\-–]+,\s*[^）)]+[）)]/g, '')
+        .trim();
+      // Preserve dialogue speaker labels (e.g. A：... B：...)
+      const segments = normalized.split(new RegExp(`(${BLANK_MARK})`));
+      const out = [];
+      segments.forEach(seg => {
+        if (seg === BLANK_MARK) {
+          out.push('___');
+          return;
+        }
+        const s = seg.trim();
+        if (!s) return;
+        const toks = tokenizeChinese(s, course?.vocab || [], course?.extraLex || {});
+        const words = [];
+        toks.forEach(t => {
+          if (t.isPunct) {
+            if (/[。？！?!]/.test(t.zh) && words.length) words[words.length - 1] += (t.zh === '。' ? '.' : t.zh);
+            else if (/[，,]/.test(t.zh) && words.length) words[words.length - 1] += ',';
+            return;
+          }
+          if (/^[AB][:：]?$/.test(t.zh)) { words.push(t.zh.replace('：', ':')); return; }
+          const rawEn = (t.tr && t.tr.en) ? String(t.tr.en).replace(/\(.*?\)/g, '').split(/[;,/]/)[0].trim() : '';
+          if (rawEn) words.push(rawEn);
+          else if (/^[A-Za-z0-9:：]+$/.test(t.zh)) words.push(t.zh.replace('：', ':'));
+        });
+        if (words.length) out.push(words.join(' '));
+      });
+      const res = out.join(' ').replace(/\s+([.,?!])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+      return /[A-Za-z]/.test(res) ? res : '';
+    }
+
+    function resolveDrillPromptDisplay(d, course) {
+      if (!d) return { sentenceEn: '', hintEn: '', isAutoGloss: false };
+      const rawL1 = (typeof tr === 'function') ? tr(d.l1) : (d.l1?.en || '');
+      const cleanRawL1 = isWordListJunk(rawL1) ? '' : String(rawL1 || '').trim();
+      let fullEn = '';
+      let hintPart = '';
+
+      if (cleanRawL1) {
+        const combo = cleanRawL1.match(/^(.*?)\s*\((Hint\s*:.*)\)$/i);
+        if (combo) {
+          fullEn = combo[1].trim();
+          hintPart = combo[2].trim();
+        } else if (/^(?:Hint\s*:|选项|备选词|Word\s*Bank|Options?)/i.test(cleanRawL1)) {
+          hintPart = cleanRawL1;
+        } else {
+          fullEn = cleanRawL1;
+        }
+      }
+      if (!hintPart && d.rawHint) hintPart = String(d.rawHint).trim();
+
+      const translatedHint = hintPart ? translateWordBankOptions(hintPart, course?.vocab || [], course?.extraLex || {}) : '';
+      let sentenceEn = fullEn;
+      let isAutoGloss = false;
+      if (!sentenceEn) {
+        const cached = autoSentenceEn(d.p);
+        if (cached) {
+          sentenceEn = cached;
+        } else {
+          const gloss = formatBlankSentenceGloss(d.p, course);
+          if (gloss) {
+            sentenceEn = gloss;
+            isAutoGloss = true;
+          }
+        }
+      }
+      return { sentenceEn, hintEn: translatedHint, isAutoGloss };
+    }
+
+    function isExamQuestionText(s) {
+      const str = String(s || '').trim();
+      if (!str) return false;
+      if (/(?:_{2,}|＿{2,})/.test(str)) return true;
+      if (/(?:选项|备选词|Word\s*Bank|选择题|判断正误|参考答案|选词填空|改写句子|Fill\s*in\s*the\s*blanks|True\s*or\s*False)\s*[:：]?/i.test(str)) return true;
+      if (/[（(][\s　]*[）)]/.test(str)) return true;
+      return false;
+    }
+
+    function stripExamSentences(s) {
+      const raw = String(s || '').trim();
+      if (!raw) return '';
+      const parts = raw.split(/(?<=[。？！?!\n])\s*/).map(x => x.trim()).filter(Boolean);
+      const clean = parts.filter(p => !isExamQuestionText(p));
+      return clean.join(' ').trim();
+    }
+
+    function buildCleanSpeakingLv1(course) {
+      const ctxZh = (course?.sceneContext?.zh || '').trim();
+      const topWords = (course?.vocab || []).slice(0, 6).map(v => v.word).filter(Boolean);
+      if (topWords.length) {
+        return `${ctxZh ? ctxZh + ' ' : ''}请看图，用本课关键词「${topWords.join('、')}」说 2–3 句话。`;
+      }
+      return ctxZh ? `${ctxZh} 请看图描述场景。` : '请看图，用本课句型和生词描述场景。';
+    }
+
+    function buildCleanSpeakingLv1En(course) {
+      const ctxEn = (course?.sceneContext?.en || '').trim();
+      return ctxEn
+        ? `${ctxEn} Describe the scene in 2–3 sentences using the lesson keywords.`
+        : 'Look at the picture and describe the scene in 2–3 sentences using the lesson keywords.';
+    }
+
+    function sanitizeSpeakingObj(sp, course) {
+      const src = sp || {};
+      const out = { ...src };
+      if (!out._lv1Edited && isExamQuestionText(out.lv1)) {
+        const stripped = stripExamSentences(out.lv1);
+        out.lv1 = (stripped && !isExamQuestionText(stripped)) ? stripped : buildCleanSpeakingLv1(course);
+        if (!out.lv1En || isExamQuestionText(out.lv1En)) {
+          out.lv1En = buildCleanSpeakingLv1En(course);
+        }
+      }
+      if (Array.isArray(out.tips)) {
+        out.tips = out.tips.filter(tp => tp && !isExamQuestionText(tp.zh));
+      }
+      return out;
     }
 
     function isGoodTranslation(zh, en) {
@@ -9237,19 +9443,24 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
               const val = state.drillVals[dk] || '';
               const openRef = !!state.drillRefOpen[dk];
               const fb = state.drillFb[dk] || '';
-              const rawL1 = tr(d.l1);
-              const cleanRawL1 = isWordListJunk(rawL1) ? '' : rawL1;
-              const autoPromptEn = autoSentenceEn(d.p);
-              const drillPromptEn = cleanRawL1
-                ? ((/^Hint:/i.test(cleanRawL1) && autoPromptEn) ? `${autoPromptEn} (${cleanRawL1})` : cleanRawL1)
-                : autoPromptEn;
+              const drillEnInfo = resolveDrillPromptDisplay(d, c);
               const rawSampleEn = tr(d.sL1);
-              const drillSampleEn = (rawSampleEn && !isWordListJunk(rawSampleEn)) ? rawSampleEn : autoSentenceEn(d.s);
+              const drillSampleEn = (rawSampleEn && !isWordListJunk(rawSampleEn)) ? rawSampleEn : (autoSentenceEn(d.s) || formatBlankSentenceGloss(d.s, c));
               return `
                 <div class="card">
-                  <div style="font-weight:700;color:var(--ink);font-size:${state.grView === 'slide' ? '1.35rem' : '1.05rem'}">(${i + 1}) ${esc(d.p)}</div>
+                  <div class="flex justify-between items-start gap-2">
+                    <div style="font-weight:700;color:var(--ink);font-size:${state.grView === 'slide' ? '1.35rem' : '1.05rem'}">(${i + 1}) ${esc(d.p)}</div>
+                    <button type="button" class="inline-edit-chip" title="编辑此题英文/提示" aria-label="编辑此题英文/提示" onclick="event.stopPropagation();openCourseEditorModal('drills',false,${i})">✏️</button>
+                  </div>
                   ${state.grShowPy && d.py ? `<div class="py-text mt-1">${colorPy(d.py)}</div>` : ''}
-                  ${state.grShowL1 && drillPromptEn ? `<div class="en-note">${esc(drillPromptEn)}</div>` : ''}
+                  ${state.grShowL1 ? (
+                    (drillEnInfo.sentenceEn || drillEnInfo.hintEn)
+                      ? `<div class="en-note drill-en-wrap" style="margin-top:6px;line-height:1.45">
+                          ${drillEnInfo.sentenceEn ? `<div class="drill-en-sent">${drillEnInfo.isAutoGloss ? '<span style="opacity:0.75;font-size:0.86em">Auto gloss: </span>' : ''}${esc(drillEnInfo.sentenceEn)}</div>` : ''}
+                          ${drillEnInfo.hintEn ? `<div class="drill-en-hint" style="margin-top:2px;font-size:0.92em;opacity:0.9">${esc(drillEnInfo.hintEn)}</div>` : ''}
+                        </div>`
+                      : `<div class="en-note muted" style="margin-top:6px;font-size:0.88em;font-style:italic">No English translation yet — click ✏️ in Edit mode to add one.</div>`
+                  ) : ''}
                   <div class="flex flex-wrap gap-2 mt-3">
                     <input class="input" style="flex:1;min-width:220px" value="${esc(val)}" oninput="state.drillVals['${dk}']=this.value" placeholder="Type your Chinese sentence…" />
                     <button class="btn btn-primary btn-sm" onclick="gradeDrill(${i})">Check</button>
@@ -9338,9 +9549,40 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
       speak(reply);
     }
 
+    function quickCleanSpeakingLv(lv) {
+      const c = cur();
+      if (!c) return;
+      const sp = deepCloneCourseObj(c.speaking || { lv1:'', lv1En:'', chips:[], lv2:[], sample:'', sampleEn:'', tips:[], replies:[] });
+      if (lv === 1) {
+        if (isExamQuestionText(sp.lv1)) {
+          const stripped = stripExamSentences(sp.lv1);
+          sp.lv1 = (stripped && !isExamQuestionText(stripped)) ? stripped : buildCleanSpeakingLv1(c);
+          sp.lv1En = buildCleanSpeakingLv1En(c);
+          sp._lv1Edited = true;
+          commitCourseOverride(c.id, { speaking: sp });
+          if (typeof toast === 'function') toast('已移除混入的填空试题并恢复干净口语框架');
+          return;
+        }
+        sp.lv1 = '';
+        sp.lv1En = '';
+        sp._lv1Edited = true;
+        commitCourseOverride(c.id, { speaking: sp });
+        if (typeof toast === 'function') toast('已清空 Lv.1 口语框架（可点 ✏️ 编辑）');
+      } else if (lv === 2) {
+        sp.lv2 = [];
+        commitCourseOverride(c.id, { speaking: sp });
+        if (typeof toast === 'function') toast('已清空 Lv.2 关键词');
+      } else {
+        sp.sample = '';
+        sp.sampleEn = '';
+        commitCourseOverride(c.id, { speaking: sp });
+        if (typeof toast === 'function') toast('已清空 Lv.3 参考回答');
+      }
+    }
+
     function renderSpeaking() {
       const c = cur();
-      const sp = c.speaking || { lv1:'', chips:[], lv2:[], sample:'', tips:[], replies:[] };
+      const sp = sanitizeSpeakingObj(c.speaking || { lv1:'', chips:[], lv2:[], sample:'', tips:[], replies:[] }, c);
       const lv1En = sp.lv1En || autoSentenceEn(sp.lv1);
       const sampleEnRaw = sp.sampleEn || '';
       const sampleEn = (sampleEnRaw && !isWordListJunk(sampleEnRaw)) ? sampleEnRaw : autoSentenceEn(sp.sample);
@@ -9348,14 +9590,20 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
       let right = '';
       if (state.spSub === 'ladder') {
         right = `
-          <div class="seg-group" style="margin-bottom:10px">
-            <button class="seg-btn ${state.spLv === 1 ? 'active' : ''}" onclick="state.spLv=1;renderSpeaking()">Lv.1 Frame</button>
-            <button class="seg-btn ${state.spLv === 2 ? 'active' : ''}" onclick="state.spLv=2;renderSpeaking()">Lv.2 Keywords</button>
-            <button class="seg-btn ${state.spLv === 3 ? 'active' : ''}" onclick="state.spLv=3;renderSpeaking()">Lv.3 Free</button>
+          <div class="flex justify-between items-center gap-2" style="margin-bottom:10px;flex-wrap:wrap">
+            <div class="seg-group">
+              <button class="seg-btn ${state.spLv === 1 ? 'active' : ''}" onclick="state.spLv=1;renderSpeaking()">Lv.1 Frame</button>
+              <button class="seg-btn ${state.spLv === 2 ? 'active' : ''}" onclick="state.spLv=2;renderSpeaking()">Lv.2 Keywords</button>
+              <button class="seg-btn ${state.spLv === 3 ? 'active' : ''}" onclick="state.spLv=3;renderSpeaking()">Lv.3 Free</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" class="inline-edit-chip" title="编辑口语框架" aria-label="编辑口语框架" onclick="openCourseEditorModal('speaking')">✏️</button>
+              <button type="button" class="inline-edit-chip" title="删除混入试题或清空当前口语框架" aria-label="删除混入试题或清空当前口语框架" onclick="quickCleanSpeakingLv(state.spLv)">🗑</button>
+            </div>
           </div>
           ${state.spLv === 1 ? `
-            <div class="card-warm small">
-              <div style="font-size:1.15rem;line-height:1.58;color:var(--ink);font-weight:600">${esc(sp.lv1)}</div>
+            <div class="card-warm small" style="position:relative">
+              <div style="font-size:1.15rem;line-height:1.58;color:var(--ink);font-weight:600">${sp.lv1 ? esc(sp.lv1) : '<span class="muted" style="font-weight:400;font-size:0.95rem">暂无框架文本（开启编辑模式点 ✏️ 添加）</span>'}</div>
               ${state.spShowEn && lv1En ? `<div class="en-note en-note-divider">${esc(lv1En)}</div>` : ''}
               <div class="flex flex-wrap gap-2 mt-3">
                 ${(sp.chips || []).map(ch => {
@@ -9369,7 +9617,7 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
               ${(sp.lv2 || []).map(k => {
                 const ke = state.spShowEn ? getEnHint(k, c.vocab, c.extraLex || {}) : '';
                 return `<button class="btn btn-sm sp-chip" data-chip="${esc(k)}" onclick="speak(this.dataset.chip);state.spInput+=this.dataset.chip+' ';renderSpeaking()"><span class="sp-chip-zh">${esc(k)}</span>${ke ? `<span class="sp-chip-en">${esc(ke)}</span>` : ''}</button>`;
-              }).join('')}
+              }).join('') || '<span class="small muted">暂无关键词（开启编辑模式点 ✏️ 添加）</span>'}
             </div>
           ` : `<div class="card-warm small muted">Hints hidden — describe the picture freely in Chinese!</div>`}
           <textarea class="textarea mt-2" rows="4" placeholder="Describe the picture in Chinese…" oninput="state.spInput=this.value">${esc(state.spInput)}</textarea>
@@ -9396,7 +9644,10 @@ document.getElementById('panel-hanzi').innerHTML = subbar + body;
               <div class="card-warm">
                 <div class="flex justify-between items-center gap-2">
                   <strong style="color:var(--ink);font-size:1rem">${esc(tp.zh)}</strong>
-                  <button class="btn btn-sm" onclick="speak(cur().speaking.tips[${ti}]?.zh)">Play</button>
+                  <div class="flex items-center gap-1">
+                    <button type="button" class="inline-edit-chip" title="编辑口语提示" aria-label="编辑口语提示" onclick="openCourseEditorModal('speaking')">✏️</button>
+                    <button class="btn btn-sm" onclick="speak(cur().speaking.tips[${ti}]?.zh)">Play</button>
+                  </div>
                 </div>
                 ${state.spShowEn !== false ? `<div class="small muted mt-2 en-note">${esc(tr(tp.tr))}</div>` : ''}
               </div>
@@ -10820,12 +11071,16 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         const promptEn = autoSentenceEn(dr.prompt);
         const cleanPromptZh = String(dr.prompt || '').replace(/[（(][a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s,'’\-]+,\s*[^）)]+[）)]/g, '');
         const fullPromptPy = buildDialoguePinyin(cleanPromptZh, vocab, extraLex).pinyinSandhi || dr.hintPy || '';
+        const rawHint = dr.hintEn ? `Hint: ${dr.hintEn}` : '';
+        const hintEnTranslated = rawHint ? translateWordBankOptions(rawHint, vocab, extraLex) : '';
+        const combinedEn = promptEn
+          ? (hintEnTranslated ? `${promptEn} (${hintEnTranslated})` : promptEn)
+          : hintEnTranslated;
         return {
           p: dr.prompt,
           py: fullPromptPy,
-          l1: dr.hintEn
-            ? { en: promptEn ? `${promptEn} (Hint: ${dr.hintEn})` : `Hint: ${dr.hintEn}` }
-            : { en: promptEn || '' },
+          rawHint,
+          l1: { en: combinedEn || '' },
           s: dr.answer || '',
           sPy: dr.answer ? buildDialoguePinyin(dr.answer, vocab, extraLex).pinyinSandhi : '',
           sL1: { en: dr.answer ? autoSentenceEn(dr.answer) : '' }
@@ -10890,12 +11145,10 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         speaking: {
           lv1: sceneId === 'restaurant'
             ? '他们在饭馆看________点菜。因为飞了很远，白家月现在________。她想喝________，吃________。'
-            : (drills.length && drills[0].p.includes('__')
-              ? drills.map(dr => dr.p).join(' ')
-              : `${d.sceneContext?.zh ? d.sceneContext.zh + ' ' : ''}请用本课生词描述场景：${topWords.map(() => '________').join('、')}。`),
+            : buildCleanSpeakingLv1({ sceneContext: d.sceneContext, vocab }),
           lv1En: sceneId === 'restaurant'
             ? 'They are looking at the ________ to order in a restaurant. After flying far, Bai Jiayue feels ________. She wants to drink ________ and eat ________.'
-            : (d.sceneContext?.en ? `${d.sceneContext.en} Describe the scene using the lesson keywords.` : 'Describe the scene using lesson keywords.'),
+            : buildCleanSpeakingLv1En({ sceneContext: d.sceneContext, vocab }),
           chips: sceneId === 'restaurant' ? ['菜单','又饿又渴','绿茶','饺子','别客气'] : topWords,
           lv2: topWords,
           sample: sceneId === 'restaurant'
@@ -16600,6 +16853,12 @@ ${wordMeta}
       if (Array.isArray(ov.vocab)) target.vocab = deepCloneCourseObj(ov.vocab);
       if (Array.isArray(ov.dialogue)) target.dialogue = deepCloneCourseObj(ov.dialogue);
       if (Array.isArray(ov.grammar)) target.grammar = deepCloneCourseObj(ov.grammar);
+      if (Array.isArray(ov.grammarDrills) && target.grammar && !Array.isArray(target.grammar)) {
+        target.grammar.drills = deepCloneCourseObj(ov.grammarDrills);
+      }
+      if (ov.speaking && typeof ov.speaking === 'object') {
+        target.speaking = deepCloneCourseObj(ov.speaking);
+      }
       if (Array.isArray(ov.hanziList)) target.hanziList = deepCloneCourseObj(ov.hanziList);
       target._hasLocalEdits = true;
       return true;
@@ -16664,7 +16923,13 @@ ${wordMeta}
       editModeState.draft = deepCloneCourseObj(c);
       if (!Array.isArray(editModeState.draft.vocab)) editModeState.draft.vocab = [];
       if (!Array.isArray(editModeState.draft.dialogue)) editModeState.draft.dialogue = [];
-      if (!Array.isArray(editModeState.draft.grammar)) editModeState.draft.grammar = [];
+      if (!editModeState.draft.grammar) editModeState.draft.grammar = [];
+      if (!editModeState.draft.speaking || typeof editModeState.draft.speaking !== 'object') {
+        editModeState.draft.speaking = { lv1:'', lv1En:'', chips:[], lv2:[], sample:'', sampleEn:'', tips:[], replies:[] };
+      }
+      if (editModeState.draft.grammar && !Array.isArray(editModeState.draft.grammar) && !Array.isArray(editModeState.draft.grammar.drills)) {
+        editModeState.draft.grammar.drills = [];
+      }
       if (!editModeState.draft.sceneContext) editModeState.draft.sceneContext = { zh: '', en: '' };
       editModeState.tab = tab || 'dialogue';
       editModeState.focusIdx = (typeof focusIdx === 'number' && focusIdx >= 0) ? focusIdx : -1;
@@ -16856,7 +17121,8 @@ ${wordMeta}
         }).join('');
         body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="small muted">共 ${d.dialogue.length} 句课文，修改后跳过旧音频并自动使用实时中文 TTS 朗读。</span><button type="button" class="btn btn-sm btn-primary" onclick="addEditorRow('dialogue')">+ 新增句子</button></div>${rows || '<div class="muted small">暂无课文句子</div>'}`;
       } else {
-        const gRows = (d.grammar || []).map((g, i) => {
+        const gArr = Array.isArray(d.grammar) ? d.grammar : [];
+        const gRows = gArr.map((g, i) => {
           const gEn = (g.exp && typeof g.exp === 'object') ? (g.exp.en || '') : (g.explanation || '');
           return `
             <div class="edit-row-card">
@@ -16877,7 +17143,7 @@ ${wordMeta}
             <input value="${esc((d.sceneContext && d.sceneContext.en) || '')}" placeholder="Scene description (EN)" oninput="editDraftField('meta',0,'sceneEn',this.value)" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-            <strong class="small">语法要点（${(d.grammar || []).length}）</strong>
+            <strong class="small">语法要点（${gArr.length}）</strong>
             <button type="button" class="btn btn-sm" onclick="addEditorRow('grammar')">+ 新增语法</button>
           </div>
           ${gRows || '<div class="muted small">本课暂无独立语法数组（保存时不影响自动提取的语法点）</div>'}
@@ -16898,7 +17164,11 @@ ${wordMeta}
         sceneContext: target.sceneContext ? deepCloneCourseObj(target.sceneContext) : undefined,
         vocab: deepCloneCourseObj(target.vocab || []),
         dialogue: deepCloneCourseObj(target.dialogue || []),
-        grammar: Array.isArray(target.grammar) ? deepCloneCourseObj(target.grammar) : undefined
+        grammar: Array.isArray(target.grammar) ? deepCloneCourseObj(target.grammar) : undefined,
+        grammarDrills: (target.grammar && !Array.isArray(target.grammar) && Array.isArray(target.grammar.drills))
+          ? deepCloneCourseObj(target.grammar.drills)
+          : undefined,
+        speaking: target.speaking ? deepCloneCourseObj(target.speaking) : undefined
       };
       saveCourseOverridesMap(map);
       if (typeof saveCourses === 'function') saveCourses();
@@ -16914,6 +17184,9 @@ ${wordMeta}
       if (!d || !d.id) return;
       d.vocab = (d.vocab || []).filter(v => String(v.word || '').trim() || String(v.pinyin || '').trim());
       d.dialogue = (d.dialogue || []).filter(l => String(l.chunks || '').trim());
+      if (d.grammar && !Array.isArray(d.grammar) && Array.isArray(d.grammar.drills)) {
+        d.grammarDrills = deepCloneCourseObj(d.grammar.drills);
+      }
       commitCourseOverride(d.id, d);
       closeCourseEditorModal();
       if (typeof toast === 'function') toast('已保存并同步全部模块');
@@ -17261,15 +17534,185 @@ ${wordMeta}
       `;
     }
 
-    // Wrap renderCourseEditorBody to handle 'hanzi' tab
+    function editSpeakingField(field, val) {
+      const d = editModeState.draft;
+      if (!d) return;
+      d.speaking = d.speaking || { lv1:'', lv1En:'', chips:[], lv2:[], sample:'', sampleEn:'', tips:[], replies:[] };
+      if (field === 'chips' || field === 'lv2') {
+        d.speaking[field] = String(val || '').split(/[，,、\n]+/).map(s => s.trim()).filter(Boolean);
+      } else if (field === 'replies') {
+        d.speaking.replies = String(val || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      } else {
+        d.speaking[field] = val;
+        if (field === 'lv1') d.speaking._lv1Edited = true;
+      }
+    }
+
+    function editSpeakingTip(idx, field, val) {
+      const d = editModeState.draft;
+      if (!d || !d.speaking || !Array.isArray(d.speaking.tips) || !d.speaking.tips[idx]) return;
+      if (field === 'en') {
+        d.speaking.tips[idx].tr = Object.assign({}, d.speaking.tips[idx].tr || {}, { en: val });
+      } else {
+        d.speaking.tips[idx].zh = val;
+      }
+    }
+
+    function addSpeakingTipRow() {
+      const d = editModeState.draft;
+      if (!d) return;
+      d.speaking = d.speaking || { lv1:'', lv1En:'', chips:[], lv2:[], sample:'', sampleEn:'', tips:[], replies:[] };
+      if (!Array.isArray(d.speaking.tips)) d.speaking.tips = [];
+      d.speaking.tips.push({ zh: '', tr: { en: '' } });
+      renderCourseEditorBody();
+    }
+
+    function removeSpeakingTipRow(idx) {
+      const d = editModeState.draft;
+      if (!d || !d.speaking || !Array.isArray(d.speaking.tips)) return;
+      d.speaking.tips.splice(idx, 1);
+      renderCourseEditorBody();
+    }
+
+    function stripExamFromSpeakingDraft() {
+      const d = editModeState.draft;
+      if (!d) return;
+      d.speaking = d.speaking || { lv1:'', lv1En:'', chips:[], lv2:[], sample:'', sampleEn:'', tips:[], replies:[] };
+      const stripped = stripExamSentences(d.speaking.lv1);
+      d.speaking.lv1 = (stripped && !isExamQuestionText(stripped)) ? stripped : buildCleanSpeakingLv1(d);
+      d.speaking.lv1En = buildCleanSpeakingLv1En(d);
+      d.speaking._lv1Edited = true;
+      if (Array.isArray(d.speaking.tips)) d.speaking.tips = d.speaking.tips.filter(tp => tp && !isExamQuestionText(tp.zh));
+      renderCourseEditorBody();
+      if (typeof toast === 'function') toast('已过滤填空试题，请点击「保存并同步全部模块」生效');
+    }
+
+    function editDrillDraftField(idx, field, val) {
+      const d = editModeState.draft;
+      if (!d || !d.grammar || Array.isArray(d.grammar) || !Array.isArray(d.grammar.drills) || !d.grammar.drills[idx]) return;
+      const item = d.grammar.drills[idx];
+      if (field === 'en') {
+        item.l1 = Object.assign({}, item.l1 || {}, { en: val });
+      } else if (field === 'sEn') {
+        item.sL1 = Object.assign({}, item.sL1 || {}, { en: val });
+      } else {
+        item[field] = val;
+      }
+    }
+
+    function autoFillDrillDraftEn(idx) {
+      const d = editModeState.draft;
+      if (!d || !d.grammar || Array.isArray(d.grammar) || !Array.isArray(d.grammar.drills) || !d.grammar.drills[idx]) return;
+      const item = d.grammar.drills[idx];
+      const info = resolveDrillPromptDisplay(item, d);
+      const parts = [];
+      if (info.sentenceEn) parts.push(info.sentenceEn);
+      if (info.hintEn) parts.push(info.hintEn);
+      item.l1 = { en: parts.join(' | ') };
+      renderCourseEditorBody();
+      if (typeof toast === 'function') toast('已按内置词库生成英文提示');
+    }
+
+    function removeDrillDraftRow(idx) {
+      const d = editModeState.draft;
+      if (!d || !d.grammar || Array.isArray(d.grammar) || !Array.isArray(d.grammar.drills)) return;
+      d.grammar.drills.splice(idx, 1);
+      renderCourseEditorBody();
+    }
+
+    function renderDrillsEditorSection(body) {
+      const d = editModeState.draft;
+      const drills = (d && d.grammar && !Array.isArray(d.grammar) && Array.isArray(d.grammar.drills)) ? d.grammar.drills : [];
+      const rows = drills.map((dr, i) => {
+        const enVal = (dr.l1 && typeof dr.l1 === 'object') ? (dr.l1.en || '') : (dr.l1 || '');
+        return `
+          <div id="edit-row-drills-${i}" class="edit-row-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+              <strong class="small">题目 #${i + 1}</strong>
+              <div style="display:flex;gap:4px">
+                <button type="button" class="btn btn-sm" onclick="autoFillDrillDraftEn(${i})">自动补 EN</button>
+                <button type="button" class="btn btn-sm" style="color:#9B3228" onclick="removeDrillDraftRow(${i})">删</button>
+              </div>
+            </div>
+            <input value="${esc(dr.p || '')}" placeholder="中文题目（保留 ______ 填空）" oninput="editDrillDraftField(${i},'p',this.value)" />
+            <input style="margin-top:4px" value="${esc(enVal)}" placeholder="英文翻译 / Hint: Options: ..." oninput="editDrillDraftField(${i},'en',this.value)" />
+            <input style="margin-top:4px" value="${esc(dr.rawHint || '')}" placeholder="原始选项提示（如 Hint: 选项：A 但 | B 间 ...）" oninput="editDrillDraftField(${i},'rawHint',this.value)" />
+          </div>`;
+      }).join('');
+      body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="small muted">共 ${drills.length} 道练习题（保存后实时同步到「3 语法 → ④ Complete Sentences」）。</span></div>${rows || '<div class="muted small">本课暂无练习题</div>'}`;
+    }
+
+    function renderSpeakingEditorSection(body) {
+      const d = editModeState.draft;
+      const sp = d.speaking || { lv1:'', lv1En:'', chips:[], lv2:[], sample:'', sampleEn:'', tips:[], replies:[] };
+      const tips = Array.isArray(sp.tips) ? sp.tips : [];
+      const hasLeak = isExamQuestionText(sp.lv1);
+      body.innerHTML = `
+        <div class="edit-row-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+            <strong class="small">Lv.1 Frame 口语框架 ${hasLeak ? '<span style="color:#B91C1C;font-weight:700">（检测到疑似混入试题）</span>' : ''}</strong>
+            <button type="button" class="btn btn-sm" style="border-color:#E5B8B2;color:#9B3228" onclick="stripExamFromSpeakingDraft()">一键过滤试题</button>
+          </div>
+          <label class="small muted">中文框架</label>
+          <textarea rows="3" placeholder="口语框架中文引导..." oninput="editSpeakingField('lv1',this.value)">${esc(sp.lv1 || '')}</textarea>
+          <label class="small muted" style="margin-top:6px;display:block">英文提示</label>
+          <textarea rows="2" placeholder="English prompt for Lv.1 Frame..." oninput="editSpeakingField('lv1En',this.value)">${esc(sp.lv1En || '')}</textarea>
+        </div>
+        <div class="edit-row-card">
+          <label class="small muted" style="font-weight:700">Lv.1 快捷词卡（用逗号分隔）</label>
+          <input value="${esc((sp.chips || []).join('，'))}" placeholder="如：打车，车站，过来" oninput="editSpeakingField('chips',this.value)" />
+          <label class="small muted" style="font-weight:700;margin-top:6px;display:block">Lv.2 Keywords 关键词（用逗号分隔）</label>
+          <input value="${esc((sp.lv2 || []).join('，'))}" placeholder="如：教室，忙，时间" oninput="editSpeakingField('lv2',this.value)" />
+        </div>
+        <div class="edit-row-card">
+          <label class="small muted" style="font-weight:700">参考回答 Sample（中文）</label>
+          <textarea rows="2" placeholder="Sample answer in Chinese..." oninput="editSpeakingField('sample',this.value)">${esc(sp.sample || '')}</textarea>
+          <label class="small muted" style="font-weight:700;margin-top:6px;display:block">参考回答 Sample（英文）</label>
+          <textarea rows="2" placeholder="Sample answer in English..." oninput="editSpeakingField('sampleEn',this.value)">${esc(sp.sampleEn || '')}</textarea>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+          <strong class="small">Speaking Tips（${tips.length}）</strong>
+          <button type="button" class="btn btn-sm" onclick="addSpeakingTipRow()">+ 新增提示</button>
+        </div>
+        ${tips.map((tp, ti) => `
+          <div class="edit-row-card">
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center">
+              <input value="${esc(tp.zh || '')}" placeholder="中文提示" oninput="editSpeakingTip(${ti},'zh',this.value)" />
+              <input value="${esc((tp.tr && tp.tr.en) || '')}" placeholder="英文说明" oninput="editSpeakingTip(${ti},'en',this.value)" />
+              <button type="button" class="btn btn-sm" style="color:#9B3228" onclick="removeSpeakingTipRow(${ti})">删</button>
+            </div>
+          </div>
+        `).join('') || '<div class="small muted">暂无 Speaking Tips</div>'}
+        <div class="edit-row-card">
+          <label class="small muted" style="font-weight:700">Role-Play 预设回复（每行一句）</label>
+          <textarea rows="2" placeholder="每行一句回复..." oninput="editSpeakingField('replies',this.value)">${esc((sp.replies || []).join('\n'))}</textarea>
+        </div>
+      `;
+    }
+
+    // Wrap renderCourseEditorBody to handle 'hanzi', 'drills', and 'speaking' tabs
     const _origRenderCourseEditorBody = renderCourseEditorBody;
     renderCourseEditorBody = function () {
       const body = document.getElementById('edit-modal-body');
-      if (editModeState.tab === 'hanzi' && body) {
+      if (body && editModeState.tab === 'hanzi') {
         document.querySelectorAll('#edit-modal-tabs .seg-btn').forEach(b => {
           b.classList.toggle('active', b.getAttribute('data-edittab') === 'hanzi');
         });
         renderHanziEditorSection(body);
+        return;
+      }
+      if (body && editModeState.tab === 'drills') {
+        document.querySelectorAll('#edit-modal-tabs .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-edittab') === 'drills');
+        });
+        renderDrillsEditorSection(body);
+        return;
+      }
+      if (body && editModeState.tab === 'speaking') {
+        document.querySelectorAll('#edit-modal-tabs .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-edittab') === 'speaking');
+        });
+        renderSpeakingEditorSection(body);
         return;
       }
       return _origRenderCourseEditorBody();
@@ -18260,6 +18703,8 @@ ${wordMeta}
           <div class="seg-group" id="edit-modal-tabs">
             <button type="button" class="seg-btn active" data-edittab="vocab" onclick="switchEditorTab('vocab')">生词 Vocab</button>
             <button type="button" class="seg-btn" data-edittab="dialogue" onclick="switchEditorTab('dialogue')">课文 Dialogue</button>
+            <button type="button" class="seg-btn" data-edittab="drills" onclick="switchEditorTab('drills')">练习 Drills</button>
+            <button type="button" class="seg-btn" data-edittab="speaking" onclick="switchEditorTab('speaking')">口语 Speaking</button>
             <button type="button" class="seg-btn" data-edittab="meta" onclick="switchEditorTab('meta')">标题与语法</button>
             <button type="button" class="seg-btn" data-edittab="hanzi" onclick="switchEditorTab('hanzi')">汉字拆解 (Hanzi)</button>
           </div>
