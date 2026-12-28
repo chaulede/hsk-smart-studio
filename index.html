@@ -3227,7 +3227,530 @@
       padding: 12px 6px;
       line-height: 1.45;
     }
-  </style>
+  
+    /* v64 Dialogue Teleprompter Auto-Scroll Bar */
+    .dlg-autoscroll-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      margin: 0 0 10px 0;
+      border-radius: 10px;
+      background: #FFFDF8;
+      border: 1px solid #E5DBD0;
+      box-shadow: 0 1px 2px rgba(27, 59, 75, 0.04);
+      font-size: 0.78rem;
+      color: var(--ink, #1B3B4B);
+    }
+    .dlg-autoscroll-bar .as-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid #D8CEC0;
+      background: #FFFFFF;
+      color: #1B3B4B;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .dlg-autoscroll-bar .as-btn:hover {
+      border-color: #C94B34;
+      background: #FFF6F3;
+    }
+    .dlg-autoscroll-bar .as-btn.active {
+      border-color: #C94B34;
+      background: #C94B34;
+      color: #FFFFFF;
+    }
+    .dlg-autoscroll-bar .as-select {
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid #D8CEC0;
+      background: #FFFFFF;
+      color: #1B3B4B;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dlg-autoscroll-bar .as-status {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #8A5A44;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #FDF1EC;
+      white-space: nowrap;
+    }
+    .dlg-autoscroll-bar .as-status.hidden { display: none; }
+    .dlg-autoscroll-bar .as-hint {
+      font-size: 0.7rem;
+      color: #7E7468;
+      white-space: nowrap;
+    }
+
+
+    /* v65: Default Right Half-Screen Split (50vw) + Left Auto-Shrink + Enlarged Notes Area */
+    .wb-overlay.docked {
+      inset: 0 0 0 auto !important;
+      width: 50vw !important;
+      max-width: 50vw !important;
+      height: 100vh !important;
+    }
+    body.wb-docked {
+      overflow-x: hidden !important;
+    }
+    body.wb-docked .topbar {
+      width: 50vw !important;
+      max-width: 50vw !important;
+      margin-left: 0 !important;
+      margin-right: auto !important;
+      box-sizing: border-box !important;
+    }
+    body.wb-docked .topbar-inner {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      box-sizing: border-box !important;
+    }
+    body.wb-docked .stage {
+      width: 50vw !important;
+      max-width: 50vw !important;
+      margin-left: 0 !important;
+      margin-right: auto !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      box-sizing: border-box !important;
+    }
+    /* Enlarge circled top area (input + actions + live pinyin/translation preview) in Split (双栏) mode */
+    .wb-overlay.docked .wb-body {
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+    .wb-overlay.docked .wb-panel:not(.wb-view-notes):not(.wb-view-canvas) .wb-notes-col {
+      flex: 1 1 72% !important;
+      min-height: 0 !important;
+      max-height: 75% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 10px 12px !important;
+      gap: 6px !important;
+      overflow: hidden !important;
+      border-right: none !important;
+      border-bottom: 1.5px solid var(--border-strong) !important;
+    }
+    .wb-overlay.docked .wb-panel:not(.wb-view-notes):not(.wb-view-canvas) .wb-textarea {
+      flex: 0 0 auto !important;
+      min-height: 112px !important;
+      max-height: 170px !important;
+      resize: vertical !important;
+    }
+    .wb-overlay.docked .wb-panel:not(.wb-view-notes):not(.wb-view-canvas) .wb-notes-actions {
+      flex: 0 0 auto !important;
+      gap: 4px !important;
+    }
+    .wb-overlay.docked .wb-panel:not(.wb-view-notes):not(.wb-view-canvas) .wb-preview {
+      flex: 1 1 0 !important;
+      min-height: 180px !important;
+      overflow-y: auto !important;
+    }
+    .wb-overlay.docked .wb-panel:not(.wb-view-notes):not(.wb-view-canvas) .wb-canvas-col {
+      flex: 0 0 28% !important;
+      min-height: 165px !important;
+      max-height: 30% !important;
+      overflow: hidden !important;
+    }
+    /* Notes-only (板书) mode fills entire panel height */
+    .wb-overlay.docked .wb-panel.wb-view-notes .wb-notes-col {
+      flex: 1 1 100% !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .wb-overlay.docked .wb-panel.wb-view-notes .wb-preview {
+      flex: 1 1 0 !important;
+      min-height: 260px !important;
+      overflow-y: auto !important;
+    }
+    /* Draw-only (手写) mode fills entire panel height */
+    .wb-overlay.docked .wb-panel.wb-view-canvas .wb-canvas-col {
+      flex: 1 1 100% !important;
+      max-height: none !important;
+      min-height: 480px !important;
+    }
+    /* Keep mobile responsive */
+    @media (max-width: 860px) {
+      .wb-overlay.docked {
+        width: 100vw !important;
+        max-width: 100vw !important;
+      }
+      body.wb-docked .topbar,
+      body.wb-docked .stage {
+        width: 100vw !important;
+        max-width: 100vw !important;
+      }
+    }
+
+
+    /* v66: Global Live Course Editor & Cross-Module Sync */
+    #btn-edit-mode.edit-on {
+      border-color: #C94B34;
+      background: #C94B34;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .edit-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 14px;
+      background: #FFF6EE;
+      border-bottom: 1.5px solid #E5B8A8;
+      box-shadow: 0 2px 8px rgba(27, 59, 75, 0.08);
+      font-size: 0.78rem;
+      color: var(--ink, #1B3B4B);
+    }
+    .edit-toolbar.hidden { display: none !important; }
+    body.wb-docked .edit-toolbar {
+      width: 50vw !important;
+      max-width: 50vw !important;
+      box-sizing: border-box !important;
+    }
+    .edit-toolbar .et-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .edit-toolbar .et-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #FDE7DF;
+      color: #9B3228;
+      font-weight: 700;
+      font-size: 0.7rem;
+    }
+    body.edit-mode-on .dlg-card,
+    body.edit-mode-on .vocab-card,
+    body.edit-mode-on .fc-card,
+    body.edit-mode-on .scene-banner {
+      outline: 1.5px dashed rgba(201, 75, 52, 0.42);
+      outline-offset: 2px;
+    }
+    .edit-modal-backdrop {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      background: rgba(23, 33, 43, 0.56);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .edit-modal-backdrop.hidden { display: none !important; }
+    .edit-modal-card {
+      width: min(980px, 96vw);
+      max-height: 90vh;
+      background: #FFFDF8;
+      border: 1.5px solid var(--border-strong, #D5C8B8);
+      border-radius: 16px;
+      box-shadow: 0 22px 60px rgba(27, 59, 75, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .edit-modal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #FAF2E6;
+      border-bottom: 1px solid var(--border, #E5DBD0);
+    }
+    .edit-modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .edit-modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #FAF2E6;
+      border-top: 1px solid var(--border, #E5DBD0);
+    }
+    .edit-row-card {
+      border: 1px solid #E2D7C9;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .edit-grid-vocab {
+      display: grid;
+      grid-template-columns: minmax(90px, 1.1fr) minmax(100px, 1.2fr) minmax(60px, 0.6fr) minmax(130px, 1.6fr) minmax(100px, 1.2fr) auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .edit-grid-dlg {
+      display: grid;
+      grid-template-columns: minmax(76px, 0.7fr) minmax(180px, 2fr) minmax(180px, 2fr) auto;
+      gap: 6px;
+      align-items: start;
+    }
+    .edit-row-card input,
+    .edit-row-card textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #D5C8B8;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      color: var(--ink, #1B3B4B);
+      background: #FFFDF9;
+    }
+    .edit-row-card textarea {
+      min-height: 44px;
+      resize: vertical;
+    }
+    @media (max-width: 820px) {
+      .edit-grid-vocab, .edit-grid-dlg {
+        grid-template-columns: 1fr;
+      }
+      body.wb-docked .edit-toolbar {
+        width: 100vw !important;
+        max-width: 100vw !important;
+      }
+    }
+
+
+    /* v67: Hanzi Breakdown Live Editor */
+    body:not(.edit-mode-on) #btn-hz-edit-cur { display: none !important; }
+    #btn-hz-edit-cur {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-color: #E2BFB5;
+      color: #9B3228;
+      background: #FFF8F5;
+      border-radius: 50%;
+      font-size: 0.82rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #btn-hz-edit-cur:hover {
+      background: #C94B34;
+      color: #FFFFFF;
+    }
+    .edit-hz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 6px;
+    }
+    .edit-hz-part-row {
+      display: grid;
+      grid-template-columns: minmax(60px, 0.7fr) minmax(110px, 1fr) minmax(140px, 1.8fr) auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .edit-hz-part-row select {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #D5C8B8;
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 0.82rem;
+      background: #FFFDF9;
+      color: var(--ink, #1B3B4B);
+    }
+
+
+    /* v68: Inline quick-edit buttons (shown only when edit mode is ON) & row highlight */
+    body:not(.edit-mode-on) .inline-edit-chip { display: none !important; }
+    .inline-edit-chip {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid #E2BFB5;
+      background: #FFF8F5;
+      color: #9B3228;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+    .inline-edit-chip:hover {
+      background: #C94B34;
+      color: #FFFFFF;
+    }
+    .edit-row-card.edit-row-focus {
+      border-color: #C94B34 !important;
+      background: #FFF6F3 !important;
+      box-shadow: 0 0 0 2px rgba(201, 75, 52, 0.22);
+    }
+    body.edit-mode-on .ruby-dlg-card {
+      outline: 1.5px dashed rgba(201, 75, 52, 0.45);
+      outline-offset: 2px;
+    }
+
+
+    /* v70: Unified compact icon-only buttons to maximize teaching space */
+    .icon-btn {
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 8px !important;
+      font-size: 0.9rem !important;
+      line-height: 1 !important;
+      flex-shrink: 0;
+    }
+    .icon-btn-sm {
+      width: 26px !important;
+      height: 26px !important;
+      min-width: 26px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 7px !important;
+      font-size: 0.82rem !important;
+      line-height: 1 !important;
+      flex-shrink: 0;
+    }
+    #wb-ds-btn.ds-ready {
+      border-color: #2B7A57 !important;
+      background: #EDF8F2 !important;
+    }
+    .wb-notes-actions .icon-btn-sm,
+    .wb-canvas-toolbar .icon-btn-sm {
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+    }
+    .top-actions {
+      gap: 4px !important;
+    }
+    .edit-toolbar {
+      padding: 5px 10px !important;
+      gap: 4px !important;
+    }
+    .edit-toolbar .et-group {
+      gap: 4px !important;
+    }
+
+
+    /* v71: Ultra-compact single-line Teach Mode dock pill */
+    #teach-dock {
+      flex-wrap: nowrap !important;
+      padding: 3px 6px !important;
+      gap: 3px !important;
+      bottom: 8px !important;
+      border-radius: 999px !important;
+      opacity: 0.80;
+      transition: opacity 0.16s ease, left 0.18s ease, transform 0.18s ease;
+      max-width: calc(100vw - 16px) !important;
+      overflow-x: auto !important;
+      scrollbar-width: none !important;
+      box-sizing: border-box !important;
+    }
+    #teach-dock::-webkit-scrollbar { display: none; }
+    #teach-dock:hover,
+    #teach-dock:focus-within { opacity: 1; }
+    #teach-dock .td-btn {
+      height: 26px !important;
+      min-width: 26px !important;
+      padding: 0 7px !important;
+      font-size: 12px !important;
+      line-height: 1 !important;
+      border-radius: 999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    #teach-dock .td-btn.td-ico {
+      width: 26px !important;
+      padding: 0 !important;
+    }
+    #teach-dock .td-sep {
+      height: 14px !important;
+      margin: 0 1px !important;
+      flex-shrink: 0 !important;
+    }
+    #teach-dock .td-timer-badge {
+      font-size: 11px !important;
+      font-variant-numeric: tabular-nums;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      color: inherit !important;
+    }
+    #teach-dock.td-collapsed > :not(#td-btn-collapse) {
+      display: none !important;
+    }
+    #teach-dock.td-collapsed {
+      padding: 3px !important;
+      width: auto !important;
+      opacity: 0.72;
+    }
+    body.teach-mode .stage {
+      padding-bottom: 56px !important;
+    }
+    body.wb-docked #teach-dock {
+      left: 25vw !important;
+      transform: translateX(-50%) !important;
+      max-width: calc(50vw - 16px) !important;
+    }
+    @media (max-width: 860px) {
+      body.wb-docked #teach-dock {
+        left: 50vw !important;
+        max-width: calc(100vw - 16px) !important;
+      }
+    }
+
+</style>
 </head>
 <body>
   <!-- Sticky Minimal Screen-Share Top Bar -->
@@ -3253,15 +3776,15 @@
       </nav>
 
       <div class="top-actions">
-        <button id="btn-gh-sync-top" class="btn btn-sm btn-sync-top" onclick="syncAllGitHubLessons({ autoOpenNew: true })" title="One-click sync & download all lessons from GitHub (S)">⟳ Sync</button>
+        <button id="btn-gh-sync-top" class="btn btn-sm btn-sync-top icon-btn" onclick="syncAllGitHubLessons({ autoOpenNew: true })" title="从 GitHub 同步课程" aria-label="从 GitHub 同步课程">⟳</button>
       <button id="btn-script-mode" class="btn btn-sm btn-script" onclick="toggleScriptMode()" title="Switch Simplified / Traditional Chinese (G)">简 / 繁</button>
       <button id="btn-ui-lang" class="btn btn-sm" onclick="toggleUiLang()" title="切换中文 / 英文界面 (Switch UI Language)" style="font-weight:700;">EN / 中文</button>
       <button id="btn-whiteboard" class="btn btn-sm" onclick="openClassWhiteboard()" title="Open Classroom Whiteboard (W)">Whiteboard</button>
       <button id="btn-teach-toggle" class="btn btn-sm btn-teach-top" onclick="toggleTeachMode()" title="Live Classroom Teaching Mode (T)">Teach Mode</button>
-        <button id="btn-tts-toggle" class="btn btn-sm" onclick="toggleTtsEnabled()" title="朗读已开启（点击静音）">🔊 朗读开</button>
-        <button id="btn-bigscreen-toggle" class="btn btn-sm" onclick="toggleBigScreen()" title="Toggle extra-large classroom display (B)">Big Screen</button>
-        <button id="btn-pointer-toggle" class="btn btn-sm" onclick="togglePointerBar()">Pointer</button>
-        <button class="btn btn-ink btn-sm" onclick="togglePresentMode()">Present (F)</button>
+        <button id="btn-tts-toggle" class="btn btn-sm icon-btn" onclick="toggleTtsEnabled()" title="朗读已开启（点击静音）" aria-label="朗读开关">🔊</button>
+        <button id="btn-bigscreen-toggle" class="btn btn-sm icon-btn" onclick="toggleBigScreen()" title="大屏显示切换 (B)" aria-label="大屏显示">🖥</button>
+        <button id="btn-pointer-toggle" class="btn btn-sm icon-btn" onclick="togglePointerBar()" title="电子教鞭与画笔工具栏" aria-label="电子教鞭">👆</button>
+        <button class="btn btn-ink btn-sm icon-btn" onclick="togglePresentMode()" title="全屏演示 (F)" aria-label="全屏演示">⛶</button>
         <select id="lang-select" class="ctrl-select" onchange="setLang(this.value)" title="Explanation language">
           <option value="en">EN English</option>
           <option value="es">ES Español</option>
@@ -3270,6 +3793,7 @@
           <option value="ko">KO 한국어</option>
           <option value="vi">VI Tiếng Việt</option>
         </select>
+        <button id="btn-edit-mode" class="btn btn-sm" onclick="toggleEditMode()" title="开启/关闭全局编辑模式（默认关闭，防止上课误改）">✏️ 编辑: OFF</button>
         <button class="btn btn-sm" onclick="openToolsDrawer(true)">Tools</button>
       </div>
     </div>
@@ -3278,6 +3802,26 @@
   <button class="btn btn-ink btn-sm present-exit-pill" onclick="togglePresentMode()">Exit Present (F)</button>
 
   <!-- Main Module Panels -->
+  <div id="edit-toolbar" class="edit-toolbar hidden" role="region" aria-label="课程编辑工具条">
+    <div class="et-group">
+      <strong>✏️ 编辑模式</strong>
+      <span id="et-course-label" class="muted" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+      <span id="et-dirty-badge" class="et-badge hidden"></span>
+    </div>
+    <div class="et-group">
+      <button type="button" class="btn btn-sm btn-primary" onclick="openCourseEditorModal('dialogue')" title="打开课程编辑器">编辑</button>
+      <button type="button" class="btn btn-sm" onclick="openCourseEditorModal('vocab', true)" title="新增生词">+词</button>
+      <button type="button" class="btn btn-sm" onclick="openCourseEditorModal('dialogue', true)" title="新增课文句子">+句</button>
+      <button type="button" class="btn btn-sm" onclick="openCourseEditorModal('hanzi')" title="编辑汉字拆解、部件与常用词">字</button>
+      <button type="button" class="btn btn-sm icon-btn-sm" onclick="exportEditedHtmlFile()" title="导出含全部改动的新 HTML" aria-label="导出新 HTML">⬇</button>
+      <button type="button" class="btn btn-sm icon-btn-sm" onclick="exportCourseEditsJson()" title="导出 JSON 备份" aria-label="导出 JSON">📤</button>
+      <button type="button" class="btn btn-sm icon-btn-sm" onclick="triggerImportCourseEditsJson()" title="导入 JSON 备份" aria-label="导入 JSON">📥</button>
+      <input type="file" id="edit-json-file-input" accept=".json,application/json" style="display:none" onchange="handleImportCourseEditsFile(this)" />
+      <button type="button" class="btn btn-sm icon-btn-sm" style="border-color:#E5B8B2;color:#9B3228" onclick="resetCurrentCourseEdits()" title="恢复本课默认内容" aria-label="恢复本课默认">↺</button>
+      <button type="button" class="btn btn-sm icon-btn-sm" onclick="toggleEditMode(false)" title="关闭编辑模式" aria-label="关闭编辑">×</button>
+    </div>
+  </div>
+
   <main class="stage">
     <section id="panel-dialogue"></section>
     <section id="panel-hanzi" class="hidden"></section>
@@ -5584,7 +6128,7 @@
       if (!btn) return;
       const on = isTtsEnabled();
       const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
-      btn.textContent = on ? (isZh ? '🔊 朗读开' : '🔊 Audio On') : (isZh ? '🔇 朗读关' : '🔇 Audio Off');
+      btn.textContent = on ? '🔊' : '🔇';
       btn.classList.toggle('tts-off', !on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       btn.title = on
@@ -5983,6 +6527,7 @@
         return;
       }
       if (!courses.some(c => c.id === id)) return;
+      if (typeof stopDialogueAutoScroll === 'function') stopDialogueAutoScroll(false);
       state.activeCourseId = id;
       state.dlgFocusIdx = 0; state.hzIdx = 0; state.clozeIdx = 0; state.reorderIdx = 0;
       state.grModeIdx = 0; state.grExIdx = 0; state.builderIdx = 0; state.mistakeIdx = 0; state.drillIdx = 0;
@@ -5993,6 +6538,7 @@
       syncCourseSelect();
       renderCurrentTab();
       toast(`Opened: ${cur().title}`);
+      if (typeof syncEditToolbarUI === 'function') syncEditToolbarUI();
       const cNow = cur();
       if (cNow && collectMissingEnTasks(cNow, false).length) {
         setTimeout(() => { autoTranslateMissingEn(cNow, { upgradeGloss: false }).catch(() => {}); }, 120);
@@ -6006,6 +6552,7 @@
       toast(`Deleted custom lesson`);
     }
     function switchTab(tab) {
+      if (tab !== 'dialogue' && typeof stopDialogueAutoScroll === 'function') stopDialogueAutoScroll(false);
       state.tab = tab;
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       ['dialogue','hanzi','grammar','speaking'].forEach(t => {
@@ -6190,6 +6737,7 @@
       }
       const lines = cur().dialogue || [];
       if (!lines.length) return;
+      if (typeof stopDialogueAutoScroll === 'function') stopDialogueAutoScroll(false);
       seqPlaying = true;
       let i = 0;
       const next = () => {
@@ -6240,7 +6788,10 @@
               <strong style="font-size:1.05rem;color:var(--ink)">${esc(v.word)}</strong>
               ${showPy ? `<span class="py-text" style="font-size:0.84rem;margin-left:6px">${colorPy(v.pinyin)}</span>` : ''}
             </div>
-            <button class="btn btn-sm" style="padding:3px 7px" onclick="event.stopPropagation();speak('${esc(v.word)}')">Play</button>
+            <div style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
+              <button type="button" class="inline-edit-chip" title="编辑此词" aria-label="编辑此词" onclick="event.stopPropagation();openCourseEditorModal('vocab',false,${idx})">✏️</button>
+              <button class="btn btn-sm icon-btn-sm" title="朗读此词" aria-label="朗读此词" onclick="event.stopPropagation();speak('${esc(v.word)}')">🔊</button>
+            </div>
           </div>
           ${showEn ? `<div class="small muted mt-1 vocab-en-line">${v.pos ? esc(v.pos) + ' · ' : ''}${esc(tr(v.tr))}${v.ref ? ` <span style="opacity:.82">· ${esc(v.ref)}</span>` : ''}</div>` : ''}
         </div>
@@ -6452,6 +7003,276 @@
       return `<div class="ruby-line${showPy ? '' : ' no-py'}">${segs.map(renderSeg).join(sep)}</div>`;
     }
 
+    /* =====================================================================
+       v64 DIALOGUE TELEPROMPTER AUTO-SCROLL
+       - Smooth sub-pixel requestAnimationFrame scrolling (accumulates float)
+       - Works on inner scrollable dialogue container OR window page scroll
+       - Auto-pauses on mouse hover; stops cleanly on wheel/touch/tab/course
+       - Shortcut: S (when in Dialogue tab and not typing in an input)
+       ===================================================================== */
+    const STORE_DLG_SCROLL_SPEED = 'hsk_studio_dlg_scroll_speed';
+    const DLG_SCROLL_SPEED_MAP = {
+      '0.5': 16,
+      '1': 28,
+      '1.5': 44,
+      '2': 68
+    };
+    const dlgScrollState = {
+      active: false,
+      pausedByHover: false,
+      reachedBottom: false,
+      statusKey: '',
+      speed: (() => {
+        try {
+          const saved = String(safeStorageGet(STORE_DLG_SCROLL_SPEED) || '0.5');
+          return DLG_SCROLL_SPEED_MAP[saved] ? saved : '0.5';
+        } catch (e) { return '0.5'; }
+      })(),
+      rafId: null,
+      lastTs: 0,
+      acc: 0,
+      bound: false
+    };
+
+    function getDialogueScrollTarget() {
+      const panel = document.getElementById('panel-dialogue');
+      if (panel) {
+        const candidates = [panel, ...panel.querySelectorAll('.dlg-list, .slide-wrap')];
+        for (const el of candidates) {
+          try {
+            const st = window.getComputedStyle(el);
+            const ov = st && st.overflowY;
+            if ((ov === 'auto' || ov === 'scroll') && el.scrollHeight > el.clientHeight + 8) {
+              return el;
+            }
+          } catch (e) {}
+        }
+      }
+      return window;
+    }
+
+    function getScrollMetrics(target) {
+      if (target && target !== window) {
+        return {
+          current: target.scrollTop || 0,
+          viewH: target.clientHeight || 0,
+          maxH: target.scrollHeight || 0
+        };
+      }
+      const docEl = document.scrollingElement || document.documentElement || document.body;
+      return {
+        current: window.scrollY || docEl.scrollTop || 0,
+        viewH: window.innerHeight || docEl.clientHeight || 0,
+        maxH: Math.max(docEl.scrollHeight || 0, document.body ? document.body.scrollHeight : 0)
+      };
+    }
+
+    function applyScrollDelta(target, px) {
+      if (!px) return;
+      if (target && target !== window) {
+        target.scrollTop += px;
+      } else {
+        window.scrollBy({ top: px, left: 0, behavior: 'auto' });
+      }
+    }
+
+    function getDialogueAutoScrollStatusText() {
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      if (dlgScrollState.statusKey === 'hover') return isZh ? '悬停已暂停' : 'Paused (hover)';
+      if (dlgScrollState.statusKey === 'manual') return isZh ? '已手动暂停' : 'Paused manually';
+      if (dlgScrollState.statusKey === 'bottom') return isZh ? '已到达底部' : 'Reached bottom';
+      return '';
+    }
+
+    function buildDialogueAutoScrollBarHtml() {
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const spd = dlgScrollState.speed || '0.5';
+      const playLbl = dlgScrollState.active ? '⏸' : '▶';
+      const topLbl = '↑';
+      const statusTxt = getDialogueAutoScrollStatusText();
+      const hintTxt = 'S';
+      const btnTitle = isZh ? '开始或暂停课文自动下滚（快捷键 S）' : 'Start or pause teleprompter auto-scroll (key S)';
+      const topTitle = isZh ? '回到课文顶部' : 'Scroll back to top';
+      return `
+        <div id="dlg-autoscroll-bar" class="dlg-autoscroll-bar" role="region" aria-label="${isZh ? '课文自动滚动控制' : 'Dialogue auto-scroll controls'}">
+          <button type="button" id="btn-dlg-autoscroll" class="as-btn icon-btn-sm${dlgScrollState.active ? ' active' : ''}" onclick="toggleDialogueAutoScroll()" title="${btnTitle}" aria-label="自动滚动开关">${playLbl}</button>
+          <select id="dlg-autoscroll-speed" class="as-select" onchange="setDialogueAutoScrollSpeed(this.value)" aria-label="${isZh ? '滚动速度' : 'Scroll speed'}">
+            <option value="0.5" ${spd === '0.5' ? 'selected' : ''}>0.5×</option>
+            <option value="1" ${spd === '1' ? 'selected' : ''}>1×</option>
+            <option value="1.5" ${spd === '1.5' ? 'selected' : ''}>1.5×</option>
+            <option value="2" ${spd === '2' ? 'selected' : ''}>2×</option>
+          </select>
+          <button type="button" id="btn-dlg-scroll-top" class="as-btn icon-btn-sm" onclick="scrollDialogueToTop()" title="${topTitle}" aria-label="回到顶部">${topLbl}</button>
+          <span id="dlg-autoscroll-status" class="as-status${statusTxt ? '' : ' hidden'}">${statusTxt}</span>
+          <span class="as-hint">${hintTxt}</span>
+        </div>
+      `;
+    }
+
+    function syncDialogueAutoScrollUI() {
+      const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+      const btn = document.getElementById('btn-dlg-autoscroll');
+      if (btn) {
+        btn.classList.toggle('active', !!dlgScrollState.active);
+        btn.textContent = dlgScrollState.active ? '⏸' : '▶';
+      }
+      const sel = document.getElementById('dlg-autoscroll-speed');
+      if (sel && sel.value !== dlgScrollState.speed) sel.value = dlgScrollState.speed;
+      const st = document.getElementById('dlg-autoscroll-status');
+      if (st) {
+        const txt = getDialogueAutoScrollStatusText();
+        st.textContent = txt;
+        st.classList.toggle('hidden', !txt);
+      }
+      bindDialogueAutoScrollGuards();
+    }
+
+    function bindDialogueAutoScrollGuards() {
+      if (dlgScrollState.bound) return;
+      dlgScrollState.bound = true;
+
+      const onManualStop = () => {
+        if (dlgScrollState.active) {
+          stopDialogueAutoScroll(false, 'manual');
+        }
+      };
+      window.addEventListener('wheel', onManualStop, { passive: true });
+      window.addEventListener('touchstart', onManualStop, { passive: true });
+      window.addEventListener('touchmove', onManualStop, { passive: true });
+
+      const panel = document.getElementById('panel-dialogue');
+      if (panel) {
+        panel.addEventListener('mouseover', (e) => {
+          if (!dlgScrollState.active) return;
+          if (e.target && e.target.closest && e.target.closest('#dlg-autoscroll-bar')) return;
+          if (!dlgScrollState.pausedByHover) {
+            dlgScrollState.pausedByHover = true;
+            dlgScrollState.statusKey = 'hover';
+            dlgScrollState.lastTs = 0;
+            syncDialogueAutoScrollUI();
+          }
+        });
+        panel.addEventListener('mouseleave', () => {
+          if (dlgScrollState.pausedByHover) {
+            dlgScrollState.pausedByHover = false;
+            if (dlgScrollState.active) {
+              dlgScrollState.statusKey = '';
+              dlgScrollState.lastTs = 0;
+            }
+            syncDialogueAutoScrollUI();
+          }
+        });
+      }
+    }
+
+    function dialogueAutoScrollStep(ts) {
+      if (!dlgScrollState.active) return;
+      if (state.tab !== 'dialogue') {
+        stopDialogueAutoScroll(false);
+        return;
+      }
+      if (!dlgScrollState.pausedByHover) {
+        if (!dlgScrollState.lastTs) dlgScrollState.lastTs = ts;
+        const dt = Math.min(0.1, Math.max(0, (ts - dlgScrollState.lastTs) / 1000));
+        dlgScrollState.lastTs = ts;
+        const pxPerSec = DLG_SCROLL_SPEED_MAP[dlgScrollState.speed] || 16;
+        dlgScrollState.acc += pxPerSec * dt;
+
+        if (dlgScrollState.acc >= 1) {
+          const step = Math.floor(dlgScrollState.acc);
+          dlgScrollState.acc -= step;
+          const target = getDialogueScrollTarget();
+          const m = getScrollMetrics(target);
+          if (m.maxH <= m.viewH + 2 || m.current + m.viewH >= m.maxH - 2) {
+            dlgScrollState.reachedBottom = true;
+            stopDialogueAutoScroll(true, 'bottom');
+            return;
+          }
+          applyScrollDelta(target, step);
+          const mAfter = getScrollMetrics(target);
+          if (mAfter.current + mAfter.viewH >= mAfter.maxH - 2) {
+            dlgScrollState.reachedBottom = true;
+            stopDialogueAutoScroll(true, 'bottom');
+            return;
+          }
+        }
+      } else {
+        dlgScrollState.lastTs = ts;
+      }
+      dlgScrollState.rafId = requestAnimationFrame(dialogueAutoScrollStep);
+    }
+
+    function startDialogueAutoScroll() {
+      if (state.tab !== 'dialogue') return;
+      if (typeof seqPlaying !== 'undefined' && seqPlaying) {
+        seqPlaying = false;
+        clearTimeout(seqTimer);
+        window.speechSynthesis?.cancel();
+      }
+      const target = getDialogueScrollTarget();
+      const m = getScrollMetrics(target);
+      if (m.maxH <= m.viewH + 2) {
+        const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+        if (typeof toast === 'function') toast(isZh ? '当前页面内容已完整显示，无需滚动' : 'Content fits on screen; no scrolling needed');
+        return;
+      }
+      if (m.current + m.viewH >= m.maxH - 2) {
+        scrollDialogueToTop(true);
+      }
+      dlgScrollState.active = true;
+      dlgScrollState.pausedByHover = false;
+      dlgScrollState.reachedBottom = false;
+      dlgScrollState.statusKey = '';
+      dlgScrollState.lastTs = 0;
+      dlgScrollState.acc = 0;
+      if (dlgScrollState.rafId) cancelAnimationFrame(dlgScrollState.rafId);
+      syncDialogueAutoScrollUI();
+      dlgScrollState.rafId = requestAnimationFrame(dialogueAutoScrollStep);
+    }
+
+    function stopDialogueAutoScroll(showBottomToast, statusKey) {
+      dlgScrollState.active = false;
+      dlgScrollState.pausedByHover = false;
+      dlgScrollState.lastTs = 0;
+      dlgScrollState.acc = 0;
+      if (dlgScrollState.rafId) {
+        cancelAnimationFrame(dlgScrollState.rafId);
+        dlgScrollState.rafId = null;
+      }
+      if (typeof statusKey === 'string') dlgScrollState.statusKey = statusKey;
+      else dlgScrollState.statusKey = '';
+      syncDialogueAutoScrollUI();
+      if (showBottomToast && typeof toast === 'function') {
+        const isZh = (typeof getUiLang === 'function') ? getUiLang() === 'zh' : true;
+        toast(isZh ? '已自动滚动至课文底部' : 'Reached the bottom of the lesson');
+      }
+    }
+
+    function toggleDialogueAutoScroll() {
+      if (dlgScrollState.active) stopDialogueAutoScroll(false);
+      else startDialogueAutoScroll();
+    }
+
+    function setDialogueAutoScrollSpeed(val) {
+      const k = String(val || '0.5');
+      dlgScrollState.speed = DLG_SCROLL_SPEED_MAP[k] ? k : '0.5';
+      try { safeStorageSet(STORE_DLG_SCROLL_SPEED, dlgScrollState.speed); } catch (e) {}
+      syncDialogueAutoScrollUI();
+    }
+
+    function scrollDialogueToTop(instant) {
+      stopDialogueAutoScroll(false);
+      dlgScrollState.reachedBottom = false;
+      const target = getDialogueScrollTarget();
+      const behavior = instant ? 'auto' : 'smooth';
+      if (target && target !== window) {
+        target.scrollTo({ top: 0, behavior });
+      } else {
+        window.scrollTo({ top: 0, behavior });
+      }
+      syncDialogueAutoScrollUI();
+    }
+
     function renderDialogue() {
       const c = cur();
       const lines = c.dialogue || [];
@@ -6587,7 +7408,10 @@
                       <div class="ruby-dlg-card ${isFoc ? 'focused' : ''} ${state.dlgMode === 'focus' && !isFoc ? 'dim' : ''}" onclick="state.dlgFocusIdx=${i};renderDialogue();speakLine(${i})">
                         <span class="sp-pill sp-${pillIdx}" title="${esc(spEn || d.speaker)}">${esc(d.speaker)}</span>
                         <div class="ruby-dlg-center">${rowBodyHtml}</div>
-                        <button class="ruby-play-btn" title="朗读此句" onclick="event.stopPropagation();state.dlgFocusIdx=${i};speakLine(${i})">🔊</button>
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;">
+                          <button class="ruby-play-btn" title="朗读此句" onclick="event.stopPropagation();state.dlgFocusIdx=${i};speakLine(${i})">🔊</button>
+                          <button type="button" class="inline-edit-chip" title="编辑此句" aria-label="编辑此句" onclick="event.stopPropagation();openCourseEditorModal('dialogue',false,${i})">✏️</button>
+                        </div>
                       </div>
                     `;
                   }).join('')}
@@ -6606,7 +7430,9 @@
           </div>
         `;
       }
-      document.getElementById('panel-dialogue').innerHTML = subbar + content;
+      const autoscrollBar = (typeof buildDialogueAutoScrollBarHtml === 'function') ? buildDialogueAutoScrollBarHtml() : '';
+      document.getElementById('panel-dialogue').innerHTML = subbar + autoscrollBar + content;
+      if (typeof syncDialogueAutoScrollUI === 'function') syncDialogueAutoScrollUI();
     }
 
     /* -------------------------------------------------------------------
@@ -7197,7 +8023,8 @@
                   return `<button id="btn-hz-breakdown-toggle" class="btn btn-sm ${_bdOn ? '' : 'bd-off'}" onclick="toggleHzBreakdown()" title="${_bdTitle}" aria-pressed="${_bdOn ? 'true' : 'false'}">${_bdLabel}</button>` +
                     (_bdOn ? `<button class="btn btn-sm" onclick="state.hzSplit=!state.hzSplit;renderHanzi()">${state.hzSplit ? 'Merge Character' : 'Split Components'}</button>` : '');
                 })()}
-                <button class="btn btn-primary btn-sm" onclick="speak('${esc(ch)}')">Read</button>
+                <button id="btn-hz-edit-cur" class="btn btn-sm" onclick="openHanziEditorFor('${esc(ch)}')" title="编辑此字" aria-label="编辑此字">✏️</button>
+                <button class="btn btn-primary btn-sm icon-btn" title="朗读此字" aria-label="朗读此字" onclick="speak('${esc(ch)}')">🔊</button>
               </div>
             </div>
 
@@ -10052,6 +10879,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       else if (e.key.toLowerCase() === 'b') toggleBigScreen();
       else if (e.key === '+' || e.key === '=') adjustZoom(0.05);
       else if (e.key === '-') adjustZoom(-0.05);
+      else if (e.key.toLowerCase() === 's' && !e.ctrlKey && !e.metaKey && !e.altKey && state.tab === 'dialogue') { e.preventDefault(); toggleDialogueAutoScroll(); }
       else if (e.key === '?') toggleModal('help-modal', true);
     });
 
@@ -10118,6 +10946,9 @@ The coordinate complex sentence “又……又……” is used before adjectiv
           let repaired = false;
           validCustom.forEach(c => { if (repairCustomCourse(c)) repaired = true; });
           courses = [...validCustom, LESSON_4_2, LESSON_4_1];
+          if (typeof snapshotOriginalCoursesOnce === 'function') snapshotOriginalCoursesOnce();
+          if (typeof applyAllCourseOverrides === 'function') applyAllCourseOverrides();
+          if (typeof applyAllHanziOverrides === 'function') applyAllHanziOverrides();
           if (repaired) {
             safeStorageSet(STORE_COURSES, JSON.stringify(validCustom));
           }
@@ -10301,7 +11132,7 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       text: '',
       showPy: true,
       showEn: true,
-      docked: false,
+      docked: true,
       view: 'both',      // both | notes | canvas
       grid: 'blank',     // blank | tian | mi
       width: 4.5,
@@ -10375,7 +11206,12 @@ The coordinate complex sentence “又……又……” is used before adjectiv
         focusBtn.classList.toggle('btn-soft', !!wbState.focusMode);
       }
       const dsBtn = document.getElementById('wb-ds-btn');
-      if (dsBtn && typeof wbGetDsConfig === 'function') dsBtn.textContent = wbGetDsConfig().apiKey ? '🔑 DS✓' : '🔑 API';
+      if (dsBtn && typeof wbGetDsConfig === 'function') {
+        const _hasDs = !!wbGetDsConfig().apiKey;
+        dsBtn.textContent = '🔑';
+        dsBtn.classList.toggle('ds-ready', _hasDs);
+        dsBtn.title = _hasDs ? 'DeepSeek API Key 已配置（点击修改）' : '配置 DeepSeek API Key';
+      }
       const scaleLbl = document.getElementById('wb-scale-label');
       if (scaleLbl) scaleLbl.textContent = Math.round((wbState.fontScale || 1) * 100) + '%';
       document.body.classList.toggle('wb-docked', isOpen && wbState.docked && !wbState.focusMode);
@@ -10410,12 +11246,15 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       const ov = document.getElementById('classWbOverlay');
       if (!ov) return;
       wbLoadSavedState();
+      wbState.docked = true;
+      wbState.focusMode = false;
       ov.classList.add('open');
       const inp = document.getElementById('classWbInput');
       if (inp && inp.value !== wbState.text) inp.value = wbState.text;
       wbSyncChromeUI();
       renderClassWbPinyin();
       if (!wbBound) bindClassWbCanvas();
+      ensureWbResizeListener();
       requestAnimationFrame(() => {
         resizeClassWbCanvas();
         if (!wbState.docked) document.getElementById('classWbInput')?.focus();
@@ -11571,6 +12410,18 @@ ${wordMeta}
       }, 350);
     }
 
+    let wbResizeListenerBound = false;
+    function ensureWbResizeListener() {
+      if (wbResizeListenerBound) return;
+      wbResizeListenerBound = true;
+      window.addEventListener('resize', () => {
+        const ov = document.getElementById('classWbOverlay');
+        if (ov && ov.classList.contains('open')) {
+          requestAnimationFrame(() => resizeClassWbCanvas());
+        }
+      });
+    }
+
     function resizeClassWbCanvas() {
       const canvas = document.getElementById('classWbCanvas');
       const stage = document.getElementById('classWbCanvasStage');
@@ -11816,7 +12667,8 @@ ${wordMeta}
       const b1 = document.getElementById('btn-gh-sync-top');
       const b2 = document.getElementById('td-sync-btn');
       if (b1) {
-        b1.textContent = text;
+        b1.textContent = '⟳';
+        if (text) b1.title = text;
         b1.classList.toggle('syncing', !!busy);
         b1.disabled = !!busy;
       }
@@ -15042,7 +15894,18 @@ ${wordMeta}
       ['取消', 'Cancel'],
       ['保存', 'Save'],
       ['清空缓存', 'Clear Cache'],
-      ['删除', 'Remove']
+      ['删除', 'Remove'],
+      ['自动滚动', 'Auto Scroll'],
+      ['暂停滚动', 'Pause Scroll'],
+      ['回到顶部', 'Top'],
+      ['0.5× 慢速', '0.5× Slow'],
+      ['1× 适中', '1× Normal'],
+      ['1.5× 较快', '1.5× Fast'],
+      ['2× 快速', '2× Faster'],
+      ['编辑当前课', 'Edit Lesson'],
+      ['导出新 HTML', 'Export HTML'],
+      ['恢复本课默认', 'Reset Lesson'],
+      ['关闭编辑', 'Done Editing']
     ];
 
     const UI_ZH_TO_EN = new Map(UI_I18N_PAIRS);
@@ -15131,7 +15994,790 @@ ${wordMeta}
     } else {
       setTimeout(() => applyUiLang(getUiLang()), 0);
     }
-  </script>
+  
+    /* =====================================================================
+       v66 GLOBAL LIVE COURSE EDITOR & CROSS-MODULE REAL-TIME SYNC
+       - Single source of truth: courses[] / cur()
+       - Saves overrides cleanly in localStorage key 'hsk_studio_course_edits_v1'
+       - Supports vocab, dialogue, title/scene/grammar edits + add/delete rows
+       - One-click offline auto pinyin/English refresh (zero hardcoded keys)
+       - Clears stale audio URLs on edited entries so TTS speaks updated text
+       - Export standalone baked HTML, export/import JSON backup, reset lesson
+       ===================================================================== */
+    const STORE_COURSE_EDITS = 'hsk_studio_course_edits_v1';
+    const editModeState = {
+      on: false,
+      tab: 'vocab',
+      draft: null,
+      origSnapshots: {}
+    };
+
+    function deepCloneCourseObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function snapshotOriginalCoursesOnce() {
+      (courses || []).forEach(c => {
+        if (c && c.id && !editModeState.origSnapshots[c.id]) {
+          editModeState.origSnapshots[c.id] = deepCloneCourseObj(c);
+        }
+      });
+    }
+
+    function loadCourseOverridesMap() {
+      const merged = {};
+      if (window.__BAKED_COURSE_OVERRIDES__ && typeof window.__BAKED_COURSE_OVERRIDES__ === 'object') {
+        Object.keys(window.__BAKED_COURSE_OVERRIDES__).forEach(id => {
+          merged[id] = deepCloneCourseObj(window.__BAKED_COURSE_OVERRIDES__[id]);
+        });
+      }
+      try {
+        const raw = safeStorageGet(STORE_COURSE_EDITS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach(id => {
+              merged[id] = parsed[id];
+            });
+          }
+        }
+      } catch (e) {}
+      return merged;
+    }
+
+    function saveCourseOverridesMap(map) {
+      try {
+        safeStorageSet(STORE_COURSE_EDITS, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function applyCourseOverrideObj(target, ov) {
+      if (!target || !ov || typeof ov !== 'object') return false;
+      if (typeof ov.title === 'string') target.title = ov.title;
+      if (ov.sceneContext && typeof ov.sceneContext === 'object') {
+        target.sceneContext = Object.assign({}, target.sceneContext || {}, ov.sceneContext);
+      }
+      if (Array.isArray(ov.vocab)) target.vocab = deepCloneCourseObj(ov.vocab);
+      if (Array.isArray(ov.dialogue)) target.dialogue = deepCloneCourseObj(ov.dialogue);
+      if (Array.isArray(ov.grammar)) target.grammar = deepCloneCourseObj(ov.grammar);
+      if (Array.isArray(ov.hanziList)) target.hanziList = deepCloneCourseObj(ov.hanziList);
+      target._hasLocalEdits = true;
+      return true;
+    }
+
+    function applyAllCourseOverrides() {
+      const map = loadCourseOverridesMap();
+      (courses || []).forEach(c => {
+        if (c && c.id && map[c.id]) {
+          if (!editModeState.origSnapshots[c.id]) {
+            editModeState.origSnapshots[c.id] = deepCloneCourseObj(c);
+          }
+          applyCourseOverrideObj(c, map[c.id]);
+        }
+      });
+    }
+
+    function toggleEditMode(force) {
+      const next = (typeof force === 'boolean') ? force : !editModeState.on;
+      editModeState.on = next;
+      document.body.classList.toggle('edit-mode-on', next);
+      syncEditToolbarUI();
+      if (typeof toast === 'function') {
+        toast(next ? '已开启编辑模式：点击「编辑当前课」即可修改并同步所有模块' : '已关闭编辑模式');
+      }
+    }
+
+    function syncEditToolbarUI() {
+      const btn = document.getElementById('btn-edit-mode');
+      const bar = document.getElementById('edit-toolbar');
+      const lbl = document.getElementById('et-course-label');
+      const badge = document.getElementById('et-dirty-badge');
+      const c = (typeof cur === 'function') ? cur() : null;
+      if (btn) {
+        btn.classList.toggle('edit-on', !!editModeState.on);
+        btn.textContent = editModeState.on ? '✏️ 编辑: ON' : '✏️ 编辑: OFF';
+      }
+      if (bar) bar.classList.toggle('hidden', !editModeState.on);
+      if (lbl && c) lbl.textContent = c.title || c.id || '';
+      if (badge) {
+        const map = loadCourseOverridesMap();
+        const cnt = Object.keys(map).length;
+        const hasCur = !!(c && map[c.id]);
+        if (hasCur) {
+          badge.textContent = `本课已自定义`;
+          badge.classList.remove('hidden');
+        } else if (cnt > 0) {
+          badge.textContent = `已改 ${cnt} 课`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    }
+
+    function openCourseEditorModal(tab, appendNew, focusIdx) {
+      const c = cur();
+      if (!c) return;
+      if (!editModeState.origSnapshots[c.id]) {
+        editModeState.origSnapshots[c.id] = deepCloneCourseObj(c);
+      }
+      editModeState.draft = deepCloneCourseObj(c);
+      if (!Array.isArray(editModeState.draft.vocab)) editModeState.draft.vocab = [];
+      if (!Array.isArray(editModeState.draft.dialogue)) editModeState.draft.dialogue = [];
+      if (!Array.isArray(editModeState.draft.grammar)) editModeState.draft.grammar = [];
+      if (!editModeState.draft.sceneContext) editModeState.draft.sceneContext = { zh: '', en: '' };
+      editModeState.tab = tab || 'dialogue';
+      editModeState.focusIdx = (typeof focusIdx === 'number' && focusIdx >= 0) ? focusIdx : -1;
+      if (appendNew) {
+        if (editModeState.tab === 'vocab') {
+          editModeState.draft.vocab.push({ word: '', pinyin: '', pos: 'n.', tr: { en: '' }, note: '', _edited: true });
+          editModeState.focusIdx = editModeState.draft.vocab.length - 1;
+        } else if (editModeState.tab === 'dialogue') {
+          editModeState.draft.dialogue.push({ speaker: '', avatar: '', chunks: '', pinyinDict: '', pinyinSandhi: '', sandhiNotes: [], tr: { en: '' }, _edited: true });
+          editModeState.focusIdx = editModeState.draft.dialogue.length - 1;
+        }
+      }
+      let modal = document.getElementById('edit-course-modal');
+      if (modal && modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+      }
+      if (modal) modal.classList.remove('hidden');
+      renderCourseEditorBody();
+      if (editModeState.focusIdx >= 0) {
+        setTimeout(() => {
+          const card = document.getElementById(`edit-row-${editModeState.tab}-${editModeState.focusIdx}`);
+          if (card) {
+            card.classList.add('edit-row-focus');
+            if (typeof card.scrollIntoView === 'function') card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const firstInp = card.querySelector('input, textarea');
+            if (firstInp && typeof firstInp.focus === 'function') firstInp.focus();
+          }
+        }, 40);
+      }
+    }
+
+    function closeCourseEditorModal() {
+      const modal = document.getElementById('edit-course-modal');
+      if (modal) modal.classList.add('hidden');
+      editModeState.draft = null;
+    }
+
+    function switchEditorTab(tab) {
+      editModeState.tab = tab || 'vocab';
+      document.querySelectorAll('#edit-modal-tabs .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-edittab') === editModeState.tab);
+      });
+      renderCourseEditorBody();
+    }
+
+    function editDraftField(section, idx, field, val) {
+      const d = editModeState.draft;
+      if (!d) return;
+      if (section === 'meta') {
+        if (field === 'title') d.title = val;
+        else if (field === 'sceneZh') { d.sceneContext = d.sceneContext || {}; d.sceneContext.zh = val; }
+        else if (field === 'sceneEn') { d.sceneContext = d.sceneContext || {}; d.sceneContext.en = val; }
+        return;
+      }
+      const arr = d[section];
+      if (!Array.isArray(arr) || !arr[idx]) return;
+      const item = arr[idx];
+      if (field === 'en') {
+        if (!item.tr || typeof item.tr !== 'object') item.tr = {};
+        item.tr.en = val;
+      } else if (field === 'pinyinDict') {
+        item.pinyinDict = val;
+        item.pinyinSandhi = val;
+      } else if (field === 'chunks') {
+        item.chunks = val;
+        delete item.audio;
+        delete item.audioUrl;
+        delete item.mp3;
+      } else if (field === 'word') {
+        item.word = val;
+        delete item.audio;
+        delete item.audioUrl;
+        delete item.mp3;
+      } else {
+        item[field] = val;
+      }
+      item._edited = true;
+    }
+
+    function addEditorRow(section) {
+      const d = editModeState.draft;
+      if (!d) return;
+      if (section === 'vocab') {
+        d.vocab.push({ word: '', pinyin: '', pos: 'n.', tr: { en: '' }, note: '', _edited: true });
+      } else if (section === 'dialogue') {
+        d.dialogue.push({ speaker: '', avatar: '', chunks: '', pinyinDict: '', pinyinSandhi: '', sandhiNotes: [], tr: { en: '' }, _edited: true });
+      } else if (section === 'grammar') {
+        d.grammar.push({ title: '', pattern: '', exp: { en: '' }, example: '' });
+      }
+      renderCourseEditorBody();
+    }
+
+    function removeEditorRow(section, idx) {
+      const d = editModeState.draft;
+      if (!d || !Array.isArray(d[section])) return;
+      d[section].splice(idx, 1);
+      renderCourseEditorBody();
+    }
+
+    function autoFillEditorRowPinyinEn(section, idx) {
+      const d = editModeState.draft;
+      if (!d || !Array.isArray(d[section]) || !d[section][idx]) return;
+      const item = d[section][idx];
+      if (section === 'vocab') {
+        const zh = String(item.word || '').trim();
+        if (!zh) return;
+        if (typeof buildDialoguePinyin === 'function') {
+          const built = buildDialoguePinyin(zh, d.vocab || [], d.extraLex || {});
+          if (built && built.pinyinDict) item.pinyin = built.pinyinDict.replace(/\s*\|\s*/g, ' ').trim();
+        }
+        if (typeof getEnHint === 'function') {
+          const en = getEnHint(zh, d.vocab || [], d.extraLex || {});
+          if (en && (!item.tr || !item.tr.en)) {
+            item.tr = Object.assign({}, item.tr || {}, { en });
+          }
+        }
+        item._edited = true;
+      } else if (section === 'dialogue') {
+        const zh = String(item.chunks || '').trim();
+        if (!zh) return;
+        if (typeof buildDialoguePinyin === 'function') {
+          const built = buildDialoguePinyin(zh, d.vocab || [], d.extraLex || {});
+          if (built) {
+            item.pinyinDict = built.pinyinDict || item.pinyinDict || '';
+            item.pinyinSandhi = built.pinyinSandhi || item.pinyinDict || '';
+            item.sandhiNotes = built.sandhiNotes || [];
+          }
+        }
+        if (typeof autoSentenceEn === 'function') {
+          const en = autoSentenceEn(zh);
+          if (en && (!item.tr || !item.tr.en)) {
+            item.tr = Object.assign({}, item.tr || {}, { en });
+          }
+        }
+        delete item.audio;
+        delete item.audioUrl;
+        delete item.mp3;
+        item._edited = true;
+      }
+      renderCourseEditorBody();
+      if (typeof toast === 'function') toast('已自动更新拼音与英文提示');
+    }
+
+    function renderCourseEditorBody() {
+      const body = document.getElementById('edit-modal-body');
+      const d = editModeState.draft;
+      if (!body || !d) return;
+      document.querySelectorAll('#edit-modal-tabs .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-edittab') === editModeState.tab);
+      });
+
+      if (editModeState.tab === 'vocab') {
+        const rows = d.vocab.map((v, i) => {
+          const enVal = (v.tr && typeof v.tr === 'object') ? (v.tr.en || '') : (v.tr || '');
+          return `
+            <div id="edit-row-vocab-${i}" class="edit-row-card">
+              <div class="edit-grid-vocab">
+                <input value="${esc(v.word || '')}" placeholder="汉字" oninput="editDraftField('vocab',${i},'word',this.value)" />
+                <input value="${esc(v.pinyin || '')}" placeholder="拼音" oninput="editDraftField('vocab',${i},'pinyin',this.value)" />
+                <input value="${esc(v.pos || '')}" placeholder="词性" oninput="editDraftField('vocab',${i},'pos',this.value)" />
+                <input value="${esc(enVal)}" placeholder="英文释义" oninput="editDraftField('vocab',${i},'en',this.value)" />
+                <input value="${esc(v.note || '')}" placeholder="备注/提示" oninput="editDraftField('vocab',${i},'note',this.value)" />
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-sm" onclick="autoFillEditorRowPinyinEn('vocab',${i})" title="按离线词库重算拼音与释义">拼音/EN</button>
+                  <button type="button" class="btn btn-sm" style="color:#9B3228" onclick="removeEditorRow('vocab',${i})">删</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+        body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="small muted">共 ${d.vocab.length} 个生词，修改保存后立即同步课文高亮、生词卡、练习与白板。</span><button type="button" class="btn btn-sm btn-primary" onclick="addEditorRow('vocab')">+ 新增生词</button></div>${rows || '<div class="muted small">暂无生词</div>'}`;
+      } else if (editModeState.tab === 'dialogue') {
+        const rows = d.dialogue.map((line, i) => {
+          const enVal = (line.tr && typeof line.tr === 'object') ? (line.tr.en || '') : (line.tr || '');
+          return `
+            <div id="edit-row-dialogue-${i}" class="edit-row-card">
+              <div class="edit-grid-dlg">
+                <input value="${esc(line.speaker || '')}" placeholder="说话人" oninput="editDraftField('dialogue',${i},'speaker',this.value)" />
+                <textarea placeholder="中文句子（可用 | 分词）" oninput="editDraftField('dialogue',${i},'chunks',this.value)">${esc(line.chunks || '')}</textarea>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <input value="${esc(line.pinyinDict || '')}" placeholder="拼音" oninput="editDraftField('dialogue',${i},'pinyinDict',this.value)" />
+                  <input value="${esc(enVal)}" placeholder="英文翻译" oninput="editDraftField('dialogue',${i},'en',this.value)" />
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <button type="button" class="btn btn-sm" onclick="autoFillEditorRowPinyinEn('dialogue',${i})" title="按离线词库重算拼音与英文提示">拼音/EN</button>
+                  <button type="button" class="btn btn-sm" style="color:#9B3228" onclick="removeEditorRow('dialogue',${i})">删</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+        body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="small muted">共 ${d.dialogue.length} 句课文，修改后跳过旧音频并自动使用实时中文 TTS 朗读。</span><button type="button" class="btn btn-sm btn-primary" onclick="addEditorRow('dialogue')">+ 新增句子</button></div>${rows || '<div class="muted small">暂无课文句子</div>'}`;
+      } else {
+        const gRows = (d.grammar || []).map((g, i) => {
+          const gEn = (g.exp && typeof g.exp === 'object') ? (g.exp.en || '') : (g.explanation || '');
+          return `
+            <div class="edit-row-card">
+              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
+                <input value="${esc(g.title || g.pattern || '')}" placeholder="语法点/句型" oninput="editDraftField('grammar',${i},'title',this.value)" />
+                <input value="${esc(gEn)}" placeholder="英文说明" oninput="if(editModeState.draft.grammar[${i}]){editModeState.draft.grammar[${i}].exp={en:this.value};}" />
+                <button type="button" class="btn btn-sm" style="color:#9B3228" onclick="removeEditorRow('grammar',${i})">删</button>
+              </div>
+            </div>`;
+        }).join('');
+        body.innerHTML = `
+          <div class="edit-row-card">
+            <label class="small muted" style="font-weight:700">课程标题</label>
+            <input value="${esc(d.title || '')}" placeholder="课程标题" oninput="editDraftField('meta',0,'title',this.value)" />
+            <label class="small muted" style="font-weight:700;margin-top:4px">场景说明（中文）</label>
+            <input value="${esc((d.sceneContext && d.sceneContext.zh) || '')}" placeholder="场景中文说明" oninput="editDraftField('meta',0,'sceneZh',this.value)" />
+            <label class="small muted" style="font-weight:700;margin-top:4px">场景说明（英文）</label>
+            <input value="${esc((d.sceneContext && d.sceneContext.en) || '')}" placeholder="Scene description (EN)" oninput="editDraftField('meta',0,'sceneEn',this.value)" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+            <strong class="small">语法要点（${(d.grammar || []).length}）</strong>
+            <button type="button" class="btn btn-sm" onclick="addEditorRow('grammar')">+ 新增语法</button>
+          </div>
+          ${gRows || '<div class="muted small">本课暂无独立语法数组（保存时不影响自动提取的语法点）</div>'}
+        `;
+      }
+    }
+
+    function commitCourseOverride(courseId, updatedFields) {
+      const target = (courses || []).find(x => x && x.id === courseId);
+      if (!target) return false;
+      if (!editModeState.origSnapshots[courseId]) {
+        editModeState.origSnapshots[courseId] = deepCloneCourseObj(target);
+      }
+      applyCourseOverrideObj(target, updatedFields);
+      const map = loadCourseOverridesMap();
+      map[courseId] = {
+        title: target.title,
+        sceneContext: target.sceneContext ? deepCloneCourseObj(target.sceneContext) : undefined,
+        vocab: deepCloneCourseObj(target.vocab || []),
+        dialogue: deepCloneCourseObj(target.dialogue || []),
+        grammar: Array.isArray(target.grammar) ? deepCloneCourseObj(target.grammar) : undefined
+      };
+      saveCourseOverridesMap(map);
+      if (typeof saveCourses === 'function') saveCourses();
+      if (typeof syncCourseSelect === 'function') syncCourseSelect();
+      if (typeof renderLessonPicker === 'function') renderLessonPicker();
+      if (typeof renderCurrentTab === 'function') renderCurrentTab();
+      syncEditToolbarUI();
+      return true;
+    }
+
+    function saveCourseEditorDraft() {
+      const d = editModeState.draft;
+      if (!d || !d.id) return;
+      d.vocab = (d.vocab || []).filter(v => String(v.word || '').trim() || String(v.pinyin || '').trim());
+      d.dialogue = (d.dialogue || []).filter(l => String(l.chunks || '').trim());
+      commitCourseOverride(d.id, d);
+      closeCourseEditorModal();
+      if (typeof toast === 'function') toast('已保存并同步全部模块');
+    }
+
+    function resetCurrentCourseEdits() {
+      const c = cur();
+      if (!c || !c.id) return;
+      const map = loadCourseOverridesMap();
+      if (!map[c.id] && !editModeState.origSnapshots[c.id]) {
+        if (typeof toast === 'function') toast('当前课程没有可恢复的本地编辑记录');
+        return;
+      }
+      const ok = (typeof confirm === 'function')
+        ? confirm(`确定恢复「${c.title || c.id}」为默认内容吗？\n仅清除本课的编辑覆盖，不会影响其他课程、白板或 API Key。`)
+        : true;
+      if (!ok) return;
+      delete map[c.id];
+      saveCourseOverridesMap(map);
+      if (editModeState.origSnapshots[c.id]) {
+        const orig = deepCloneCourseObj(editModeState.origSnapshots[c.id]);
+        const idx = courses.findIndex(x => x && x.id === c.id);
+        if (idx >= 0) courses[idx] = orig;
+      }
+      if (typeof syncCourseSelect === 'function') syncCourseSelect();
+      if (typeof renderLessonPicker === 'function') renderLessonPicker();
+      if (typeof renderCurrentTab === 'function') renderCurrentTab();
+      syncEditToolbarUI();
+      if (typeof toast === 'function') toast('已恢复本课默认内容');
+    }
+
+    function exportCourseEditsJson() {
+      const map = loadCourseOverridesMap();
+      const payload = { __courses: map, __hanzi: loadHanziOverridesMap() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hsk_studio_course_edits.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (typeof toast === 'function') toast('已导出编辑 JSON 备份');
+    }
+
+    function triggerImportCourseEditsJson() {
+      document.getElementById('edit-json-file-input')?.click();
+    }
+
+    function handleImportCourseEditsFile(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          const curMap = loadCourseOverridesMap();
+          if (parsed.__courses && typeof parsed.__courses === 'object') {
+            Object.assign(curMap, parsed.__courses);
+          } else {
+            Object.assign(curMap, parsed);
+          }
+          saveCourseOverridesMap(curMap);
+          applyAllCourseOverrides();
+          if (parsed.__hanzi && typeof parsed.__hanzi === 'object') {
+            const hzMap = loadHanziOverridesMap();
+            Object.assign(hzMap, parsed.__hanzi);
+            saveHanziOverridesMap(hzMap);
+            applyAllHanziOverrides();
+          }
+          if (typeof syncCourseSelect === 'function') syncCourseSelect();
+          if (typeof renderLessonPicker === 'function') renderLessonPicker();
+          if (typeof renderCurrentTab === 'function') renderCurrentTab();
+          syncEditToolbarUI();
+          if (typeof toast === 'function') toast('已导入编辑 JSON 并同步所有模块');
+        } catch (e) {
+          if (typeof toast === 'function') toast('JSON 格式无效，未能导入');
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function buildBakedHtmlString(rawDocHtml, overridesMap) {
+      const safeJson = JSON.stringify(overridesMap || {}).replace(/<\/script/gi, '<\\/script');
+      const tag = `<script id="baked-course-overrides">window.__BAKED_COURSE_OVERRIDES__=${safeJson};<\/script>`;
+      const cleanHtml = String(rawDocHtml || '').replace(/<script id="baked-course-overrides">[\s\S]*?<\/script>\s*/i, '');
+      if (/<\/head>/i.test(cleanHtml)) {
+        return cleanHtml.replace(/<\/head>/i, tag + '\n</head>');
+      }
+      return tag + '\n' + cleanHtml;
+    }
+
+    function exportEditedHtmlFile() {
+      const map = loadCourseOverridesMap();
+      const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const finalHtml = buildBakedHtmlString(rawHtml, map);
+      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hsk_smart_studio_edited.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (typeof toast === 'function') toast('已导出含最新修改的独立 HTML 文件');
+    }
+
+    /* =====================================================================
+       v67 HANZI BREAKDOWN LIVE EDITOR & CROSS-MODULE SYNC
+       - Persists character overrides in localStorage 'hsk_studio_hanzi_edits_v1'
+       - Mutates HANZI_DB & RADICAL_HINTS live so Breakdown, Same radical,
+         Common Words, Quizzes, Flashcards, and Quick Practice all stay in sync
+       - Baked into Exported HTML (window.__BAKED_HANZI_OVERRIDES__) & JSON backup
+       ===================================================================== */
+    const STORE_HANZI_EDITS = 'hsk_studio_hanzi_edits_v1';
+    editModeState.origHanziSnapshots = editModeState.origHanziSnapshots || {};
+    editModeState.hzChar = '';
+    editModeState.hzDraft = null;
+
+    function loadHanziOverridesMap() {
+      const merged = {};
+      if (window.__BAKED_HANZI_OVERRIDES__ && typeof window.__BAKED_HANZI_OVERRIDES__ === 'object') {
+        Object.keys(window.__BAKED_HANZI_OVERRIDES__).forEach(ch => {
+          merged[ch] = JSON.parse(JSON.stringify(window.__BAKED_HANZI_OVERRIDES__[ch]));
+        });
+      }
+      try {
+        const raw = safeStorageGet(STORE_HANZI_EDITS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach(ch => { merged[ch] = parsed[ch]; });
+          }
+        }
+      } catch (e) {}
+      return merged;
+    }
+
+    function saveHanziOverridesMap(map) {
+      try { safeStorageSet(STORE_HANZI_EDITS, JSON.stringify(map || {})); } catch (e) {}
+    }
+
+    function applyHanziOverride(ch, entry) {
+      if (!ch || !entry || typeof entry !== 'object') return false;
+      if (typeof HANZI_DB !== 'undefined' && HANZI_DB) {
+        if (!editModeState.origHanziSnapshots[ch] && HANZI_DB[ch]) {
+          editModeState.origHanziSnapshots[ch] = JSON.parse(JSON.stringify(HANZI_DB[ch]));
+        }
+        const cleanEntry = JSON.parse(JSON.stringify(entry));
+        const radEn = cleanEntry.radicalEn;
+        delete cleanEntry.radicalEn;
+        HANZI_DB[ch] = cleanEntry;
+        if (cleanEntry.radical && typeof radEn === 'string' && radEn.trim() && typeof RADICAL_HINTS !== 'undefined' && RADICAL_HINTS) {
+          RADICAL_HINTS[cleanEntry.radical] = Object.assign({}, RADICAL_HINTS[cleanEntry.radical] || {}, { en: radEn.trim() });
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function applyAllHanziOverrides() {
+      const map = loadHanziOverridesMap();
+      Object.keys(map).forEach(ch => applyHanziOverride(ch, map[ch]));
+    }
+
+    function openHanziEditorFor(ch) {
+      if (!editModeState.on) toggleEditMode(true);
+      const chars = (typeof getHanziChars === 'function') ? getHanziChars() : [];
+      editModeState.hzChar = ch || chars[state.hzIdx || 0] || chars[0] || '期';
+      loadHanziDraft(editModeState.hzChar);
+      openCourseEditorModal('hanzi', false);
+    }
+
+    function loadHanziDraft(ch) {
+      const target = String(ch || '').trim();
+      if (!target) return;
+      editModeState.hzChar = target;
+      const base = (typeof getHanziInfo === 'function')
+        ? getHanziInfo(target)
+        : ((typeof HANZI_DB !== 'undefined' && HANZI_DB[target]) ? Object.assign({ char: target }, HANZI_DB[target]) : { char: target, py: '', radical: '', struct: 'Left-Right', type: 'Pictophonetic', parts: [], mem: '', words: [] });
+      const radEn = (base.radical && typeof RADICAL_HINTS !== 'undefined' && RADICAL_HINTS[base.radical]) ? (RADICAL_HINTS[base.radical].en || '') : '';
+      editModeState.hzDraft = {
+        char: target,
+        py: base.py || '',
+        radical: base.radical || '',
+        radicalEn: radEn,
+        struct: base.struct || 'Left-Right',
+        type: base.type || 'Pictophonetic',
+        mem: base.mem || '',
+        parts: Array.isArray(base.parts) ? JSON.parse(JSON.stringify(base.parts)) : [],
+        words: Array.isArray(base.words) ? JSON.parse(JSON.stringify(base.words)) : [],
+        look: base.look ? JSON.parse(JSON.stringify(base.look)) : null,
+        oracle: base.oracle || undefined
+      };
+    }
+
+    function editHzField(field, val) {
+      if (!editModeState.hzDraft) return;
+      editModeState.hzDraft[field] = val;
+    }
+
+    function editHzPart(idx, field, val) {
+      if (!editModeState.hzDraft || !Array.isArray(editModeState.hzDraft.parts) || !editModeState.hzDraft.parts[idx]) return;
+      editModeState.hzDraft.parts[idx][field] = val;
+    }
+
+    function addHzPartRow() {
+      if (!editModeState.hzDraft) return;
+      if (!Array.isArray(editModeState.hzDraft.parts)) editModeState.hzDraft.parts = [];
+      editModeState.hzDraft.parts.push({ g: '', r: 'radical', lbl: '' });
+      renderCourseEditorBody();
+    }
+
+    function removeHzPartRow(idx) {
+      if (!editModeState.hzDraft || !Array.isArray(editModeState.hzDraft.parts)) return;
+      editModeState.hzDraft.parts.splice(idx, 1);
+      renderCourseEditorBody();
+    }
+
+    function editHzWordsText(val) {
+      if (!editModeState.hzDraft) return;
+      editModeState.hzDraft.words = String(val || '').split(/[，,、；;\n]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function saveHanziDraftNow() {
+      const hd = editModeState.hzDraft;
+      if (!hd || !hd.char) return false;
+      const ch = String(hd.char).trim();
+      const entry = {
+        radical: String(hd.radical || '').trim(),
+        radicalEn: String(hd.radicalEn || '').trim(),
+        py: String(hd.py || '').trim(),
+        struct: String(hd.struct || '').trim() || 'Character',
+        type: String(hd.type || '').trim() || 'Lesson Character',
+        parts: (hd.parts || []).filter(p => String(p.g || '').trim() || String(p.lbl || '').trim()).map(p => ({
+          g: String(p.g || '').trim(),
+          r: ['radical', 'phonetic', 'picto'].includes(p.r) ? p.r : 'radical',
+          lbl: String(p.lbl || '').trim()
+        })),
+        mem: String(hd.mem || '').trim(),
+        words: (hd.words || []).map(w => String(w || '').trim()).filter(Boolean)
+      };
+      if (hd.look) entry.look = hd.look;
+      if (hd.oracle) entry.oracle = hd.oracle;
+
+      const map = loadHanziOverridesMap();
+      map[ch] = entry;
+      saveHanziOverridesMap(map);
+      applyHanziOverride(ch, entry);
+
+      if (typeof renderHanzi === 'function') renderHanzi();
+      if (typeof renderCurrentTab === 'function') renderCurrentTab();
+      syncEditToolbarUI();
+      if (typeof toast === 'function') toast(`已保存汉字「${ch}」并同步所有练习与拆解模块`);
+      return true;
+    }
+
+    function resetHanziDraftToDefault() {
+      const ch = editModeState.hzChar || (editModeState.hzDraft && editModeState.hzDraft.char);
+      if (!ch) return false;
+      const map = loadHanziOverridesMap();
+      if (!map[ch] && !editModeState.origHanziSnapshots[ch]) {
+        if (typeof toast === 'function') toast(`汉字「${ch}」没有可恢复的本地编辑记录`);
+        return false;
+      }
+      const ok = (typeof confirm === 'function')
+        ? confirm(`确定恢复汉字「${ch}」为默认拆解吗？\n仅清除此字的本地编辑覆盖。`)
+        : true;
+      if (!ok) return false;
+      delete map[ch];
+      saveHanziOverridesMap(map);
+      if (editModeState.origHanziSnapshots[ch] && typeof HANZI_DB !== 'undefined') {
+        HANZI_DB[ch] = JSON.parse(JSON.stringify(editModeState.origHanziSnapshots[ch]));
+      } else if (typeof HANZI_DB !== 'undefined' && HANZI_DB[ch]) {
+        delete HANZI_DB[ch];
+      }
+      loadHanziDraft(ch);
+      if (typeof renderHanzi === 'function') renderHanzi();
+      if (typeof renderCurrentTab === 'function') renderCurrentTab();
+      renderCourseEditorBody();
+      syncEditToolbarUI();
+      if (typeof toast === 'function') toast(`已恢复汉字「${ch}」默认拆解`);
+      return true;
+    }
+
+    function renderHanziEditorSection(body) {
+      const chars = (typeof getHanziChars === 'function') ? getHanziChars() : Object.keys((typeof HANZI_DB !== 'undefined' && HANZI_DB) || {});
+      if (!editModeState.hzChar) editModeState.hzChar = chars[state.hzIdx || 0] || chars[0] || '期';
+      if (!editModeState.hzDraft || editModeState.hzDraft.char !== editModeState.hzChar) {
+        loadHanziDraft(editModeState.hzChar);
+      }
+      const hd = editModeState.hzDraft;
+      const chips = chars.map(sc =>
+        `<button type="button" class="btn btn-sm${sc === hd.char ? ' btn-primary' : ''}" onclick="loadHanziDraft('${esc(sc)}');renderCourseEditorBody()">${esc(sc)}</button>`
+      ).join('');
+      const partsHtml = (hd.parts || []).map((pt, i) => `
+        <div class="edit-hz-part-row">
+          <input value="${esc(pt.g || '')}" placeholder="部件字" oninput="editHzPart(${i},'g',this.value)" />
+          <select onchange="editHzPart(${i},'r',this.value)">
+            <option value="radical" ${pt.r === 'radical' ? 'selected' : ''}>Meaning (形旁)</option>
+            <option value="phonetic" ${pt.r === 'phonetic' ? 'selected' : ''}>Sound (声旁)</option>
+            <option value="picto" ${pt.r === 'picto' ? 'selected' : ''}>Form (象形/构件)</option>
+          </select>
+          <input value="${esc(pt.lbl || '')}" placeholder="音/义提示，如 sound: qī" oninput="editHzPart(${i},'lbl',this.value)" />
+          <button type="button" class="btn btn-sm" style="color:#9B3228" onclick="removeHzPartRow(${i})">删</button>
+        </div>
+      `).join('');
+      body.innerHTML = `
+        <div class="edit-row-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <strong class="small">选择本课汉字：</strong>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">${chips}</div>
+          </div>
+          <div class="edit-hz-grid" style="margin-top:6px;">
+            <div><label class="small muted">汉字</label><input value="${esc(hd.char)}" readonly style="background:#F3ECE2;font-weight:800" /></div>
+            <div><label class="small muted">拼音 (py)</label><input value="${esc(hd.py)}" placeholder="如 qī" oninput="editHzField('py',this.value)" /></div>
+            <div><label class="small muted">部首 (radical)</label><input value="${esc(hd.radical)}" placeholder="如 月" oninput="editHzField('radical',this.value)" /></div>
+            <div><label class="small muted">部首释义</label><input value="${esc(hd.radicalEn)}" placeholder="如 moon / body / time" oninput="editHzField('radicalEn',this.value)" /></div>
+            <div><label class="small muted">结构类型</label><input value="${esc(hd.struct)}" placeholder="Left-Right / Top-Bottom" oninput="editHzField('struct',this.value)" /></div>
+            <div><label class="small muted">造字法</label><input value="${esc(hd.type)}" placeholder="Pictophonetic / Ideogrammic" oninput="editHzField('type',this.value)" /></div>
+          </div>
+        </div>
+        <div class="edit-row-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong class="small">部件拆解（Components）</strong>
+            <button type="button" class="btn btn-sm" onclick="addHzPartRow()">+ 新增部件</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">${partsHtml || '<div class="muted small">暂无部件</div>'}</div>
+        </div>
+        <div class="edit-row-card">
+          <label class="small muted" style="font-weight:700">记忆提示（Memory Tip）</label>
+          <textarea placeholder="输入帮助学生记忆的提示…" oninput="editHzField('mem',this.value)">${esc(hd.mem)}</textarea>
+          <label class="small muted" style="font-weight:700;margin-top:4px">常用词（Common Words，用逗号分隔）</label>
+          <input value="${esc((hd.words || []).join('，'))}" placeholder="如：假期，星期，期待" oninput="editHzWordsText(this.value)" />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" style="border-color:#E5B8B2;color:#9B3228" onclick="resetHanziDraftToDefault()">恢复此字默认</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="saveHanziDraftNow()">保存此字并同步</button>
+        </div>
+      `;
+    }
+
+    // Wrap renderCourseEditorBody to handle 'hanzi' tab
+    const _origRenderCourseEditorBody = renderCourseEditorBody;
+    renderCourseEditorBody = function () {
+      const body = document.getElementById('edit-modal-body');
+      if (editModeState.tab === 'hanzi' && body) {
+        document.querySelectorAll('#edit-modal-tabs .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-edittab') === 'hanzi');
+        });
+        renderHanziEditorSection(body);
+        return;
+      }
+      return _origRenderCourseEditorBody();
+    };
+
+    // Wrap saveCourseEditorDraft so saving from Hanzi tab saves the character too
+    const _origSaveCourseEditorDraft = saveCourseEditorDraft;
+    saveCourseEditorDraft = function () {
+      if (editModeState.tab === 'hanzi' && editModeState.hzDraft) {
+        saveHanziDraftNow();
+        closeCourseEditorModal();
+        return;
+      }
+      return _origSaveCourseEditorDraft();
+    };
+
+    // Upgrade buildBakedHtmlString & JSON backup to also include hanzi overrides
+    const _origBuildBakedHtmlString = buildBakedHtmlString;
+    buildBakedHtmlString = function (rawDocHtml, courseOverridesMap, hanziOverridesMap) {
+      const hzMap = hanziOverridesMap || loadHanziOverridesMap();
+      let html = _origBuildBakedHtmlString(rawDocHtml, courseOverridesMap);
+      const safeHzJson = JSON.stringify(hzMap || {}).replace(/<\/script/gi, '<\\/script');
+      const hzTag = `<script id="baked-hanzi-overrides">window.__BAKED_HANZI_OVERRIDES__=${safeHzJson};<\/script>`;
+      html = html.replace(/<script id="baked-hanzi-overrides">[\s\S]*?<\/script>\s*/i, '');
+      if (/<\/head>/i.test(html)) {
+        return html.replace(/<\/head>/i, hzTag + '\n</head>');
+      }
+      return hzTag + '\n' + html;
+    };
+
+    // Ensure toolbar reflects initial state
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => syncEditToolbarUI());
+    } else {
+      setTimeout(() => syncEditToolbarUI(), 0);
+    }
+
+    function toggleTeachDockCollapse() {
+      const dock = document.getElementById('teach-dock');
+      const btn = document.getElementById('td-btn-collapse');
+      if (!dock) return;
+      const collapsed = dock.classList.toggle('td-collapsed');
+      if (btn) {
+        btn.textContent = collapsed ? '▴' : '▾';
+        btn.title = collapsed ? '展开教学工具栏' : '折叠教学工具栏';
+      }
+    }
+</script>
 
   <!-- Teaching Mode Overlay & Floating Teacher Dock -->
   <canvas id="teach-draw-cv"></canvas>
@@ -15176,26 +16822,27 @@ ${wordMeta}
     <textarea id="teach-notes-area" placeholder="Jot down student errors, new words, tones, or homework sentences here…" oninput="saveTeachNotes(this.value)"></textarea>
   </div>
 
-  <div id="teach-dock" role="toolbar" aria-label="Teacher Dock">
-    <button id="td-btn-py" class="td-btn" onclick="toggleTeachPinyin()" title="Toggle Pinyin (P)">Pinyin (P)</button>
-    <button id="td-btn-en" class="td-btn" onclick="toggleTeachEnglish()" title="Toggle English (E)">English (E)</button>
-    <button id="td-btn-mask" class="td-btn" onclick="toggleTeachMask()" title="Blur / Hide Answers">Mask</button>
+  <div id="teach-dock" role="toolbar" aria-label="教学工具栏">
+    <button id="td-btn-py" class="td-btn" onclick="toggleTeachPinyin()" title="拼音 (P)" aria-label="拼音 (P)">P</button>
+    <button id="td-btn-en" class="td-btn" onclick="toggleTeachEnglish()" title="英文 (E)" aria-label="英文 (E)">EN</button>
+    <button id="td-btn-mask" class="td-btn td-ico" onclick="toggleTeachMask()" title="遮罩" aria-label="遮罩">🙈</button>
     <span class="td-sep"></span>
-    <button id="td-btn-draw" class="td-btn" onclick="toggleTeachDraw()" title="Annotation Pen">Draw</button>
-    <button id="td-btn-laser" class="td-btn" data-ptool="laser" onclick="toggleTeachLaser()" title="Laser Pointer (L)">Laser (L)</button>
+    <button id="td-btn-draw" class="td-btn td-ico" onclick="toggleTeachDraw()" title="手写" aria-label="手写">✍️</button>
+    <button id="td-btn-laser" class="td-btn td-ico" data-ptool="laser" onclick="toggleTeachLaser()" title="激光笔 (L)" aria-label="激光笔 (L)">🔴</button>
     <span id="td-ptr-sub" role="group" aria-label="Pointer tools">
-      <button type="button" class="td-btn" data-ptool="red" onclick="setPointerTool('red')" title="Red Pen">Red</button>
-      <button type="button" class="td-btn" data-ptool="hilite" onclick="setPointerTool('hilite')" title="Highlighter">Highlight</button>
-      <button type="button" class="td-btn" data-ptool="teal" onclick="setPointerTool('teal')" title="Teal Pen">Teal</button>
-      <button type="button" class="td-btn" onclick="undoStroke()" title="Undo Stroke">Undo</button>
-      <button type="button" class="td-btn" onclick="clearStrokes()" title="Clear Annotations (C)">Clear</button>
-      <button type="button" class="td-btn" data-ptool="off" onclick="setPointerTool('off')" title="Back to Cursor">Cursor</button>
+      <button type="button" class="td-btn td-ico" data-ptool="red" onclick="setPointerTool('red')" title="红笔" aria-label="红笔">🖊</button>
+      <button type="button" class="td-btn td-ico" data-ptool="hilite" onclick="setPointerTool('hilite')" title="荧光笔" aria-label="荧光笔">🖍</button>
+      <button type="button" class="td-btn td-ico" data-ptool="teal" onclick="setPointerTool('teal')" title="青笔" aria-label="青笔">✒</button>
+      <button type="button" class="td-btn td-ico" onclick="undoStroke()" title="撤销" aria-label="撤销">↩</button>
+      <button type="button" class="td-btn td-ico" onclick="clearStrokes()" title="清屏 (C)" aria-label="清屏">🗑</button>
+      <button type="button" class="td-btn td-ico" data-ptool="off" onclick="setPointerTool('off')" title="光标" aria-label="光标">↖</button>
     </span>
     <span class="td-sep"></span>
-    <button id="td-btn-timer" class="td-btn" onclick="toggleTeachPop('timer')" title="Class Countdown Timer">Timer <span id="td-timer-mini" class="td-timer-badge">02:00</span></button>
-    <button id="td-btn-notes" class="td-btn" onclick="toggleTeachPop('notes')" title="Live Blackboard Notes">Notes</button>
+    <button id="td-btn-timer" class="td-btn" onclick="toggleTeachPop('timer')" title="计时器" aria-label="计时器">⏱ <span id="td-timer-mini" class="td-timer-badge">02:00</span></button>
+    <button id="td-btn-notes" class="td-btn td-ico" onclick="toggleTeachPop('notes')" title="板书 / 白板" aria-label="板书 / 白板">📝</button>
     <span class="td-sep"></span>
-    <button class="td-btn td-exit" onclick="toggleTeachMode(false)" title="Exit Teaching Mode (T)">Exit Teach</button>
+    <button class="td-btn td-ico td-exit" onclick="toggleTeachMode(false)" title="退出教学 (T)" aria-label="退出教学">×</button>
+    <button type="button" id="td-btn-collapse" class="td-btn td-ico" onclick="toggleTeachDockCollapse()" title="折叠 / 展开工具栏" aria-label="折叠工具栏">▾</button>
   </div>
 
 
@@ -15220,7 +16867,7 @@ ${wordMeta}
           </div>
           <button type="button" id="wb-focus-btn" class="btn btn-sm" onclick="wbToggleFocus()" title="上网课专注演示：隐藏编辑栏，放大板书与画布">专注演示</button>
           <button type="button" id="wb-dock-btn" class="btn btn-sm" onclick="wbToggleDock()" title="切换右侧分屏面板 / 居中弹窗">右侧分屏</button>
-          <button type="button" class="btn btn-sm btn-primary" onclick="closeClassWhiteboard()">关闭</button>
+          <button type="button" class="btn btn-sm btn-primary icon-btn-sm" onclick="closeClassWhiteboard()" title="关闭白板" aria-label="关闭白板">×</button>
         </div>
       </div>
 
@@ -15234,11 +16881,11 @@ ${wordMeta}
             <button type="button" id="wb-py-toggle-btn" class="btn btn-sm btn-soft" onclick="wbTogglePinyin()">拼音：开</button>
             <button type="button" id="wb-en-toggle-btn" class="btn btn-sm btn-soft" onclick="wbToggleTranslation()">翻译：开</button>
             <button type="button" id="wb-translate-btn" class="btn btn-sm btn-primary" onclick="wbTranslateAll()">翻译</button>
-            <button type="button" class="btn btn-sm" onclick="wbSpeak()">朗读</button>
-            <button type="button" class="btn btn-sm" onclick="wbCopyNotes()">复制</button>
-            <button type="button" class="btn btn-sm" onclick="wbClearText()">清空文字</button>
-            <button type="button" id="wb-export-btn" class="btn btn-sm" style="border-color:var(--vermilion);color:var(--vermilion);font-weight:700;" onclick="openWbExportModal()" title="自动整理词汇、语法、例句并导出 Word / PDF">下载笔记</button>
-            <button type="button" id="wb-ds-btn" class="btn btn-sm" onclick="openWbDsModal()" title="配置 DeepSeek API Key（用于白板与笔记导出翻译，仅存本机浏览器）">🔑 API</button>
+            <button type="button" class="btn btn-sm icon-btn-sm" onclick="wbSpeak()" title="朗读白板文字" aria-label="朗读">🔊</button>
+            <button type="button" class="btn btn-sm icon-btn-sm" onclick="wbCopyNotes()" title="复制板书文字" aria-label="复制">📋</button>
+            <button type="button" class="btn btn-sm icon-btn-sm" onclick="wbClearText()" title="清空板书文字" aria-label="清空文字">🗑</button>
+            <button type="button" id="wb-export-btn" class="btn btn-sm icon-btn-sm" style="border-color:var(--vermilion);color:var(--vermilion);font-weight:700;" onclick="openWbExportModal()" title="整理并下载笔记（Word / PDF）" aria-label="下载笔记">⬇</button>
+            <button type="button" id="wb-ds-btn" class="btn btn-sm icon-btn-sm" onclick="openWbDsModal()" title="配置 DeepSeek API Key" aria-label="DeepSeek API 设置">🔑</button>
           </div>
           <div id="wbPreviewStatus" class="small muted" style="font-size:0.74rem"></div>
           <div id="wbPreview" class="wb-preview">
@@ -15264,9 +16911,9 @@ ${wordMeta}
               <option value="tian">田字格</option>
               <option value="mi">米字格</option>
             </select>
-            <button type="button" id="wb-eraser-btn" class="btn btn-sm" onclick="wbToggleEraser()">橡皮擦</button>
-            <button type="button" class="btn btn-sm" onclick="wbUndo()">撤销</button>
-            <button type="button" class="btn btn-sm" onclick="wbClearCanvas()">清空画布</button>
+            <button type="button" id="wb-eraser-btn" class="btn btn-sm icon-btn-sm" onclick="wbToggleEraser()" title="橡皮擦" aria-label="橡皮擦">🧹</button>
+            <button type="button" class="btn btn-sm icon-btn-sm" onclick="wbUndo()" title="撤销上一笔" aria-label="撤销">↩</button>
+            <button type="button" class="btn btn-sm icon-btn-sm" onclick="wbClearCanvas()" title="清空手写画布" aria-label="清空画布">🗑</button>
           </div>
           <div id="classWbCanvasStage" class="wb-canvas-wrap">
             <div id="wbGridBg" class="wb-grid-bg"></div>
@@ -15322,5 +16969,31 @@ ${wordMeta}
       </div>
     </div>
   </div>
+
+  <div id="edit-course-modal" class="edit-modal-backdrop hidden" onclick="if(event.target===this)closeCourseEditorModal()">
+    <div class="edit-modal-card" role="dialog" aria-label="编辑当前课程">
+      <div class="edit-modal-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:1rem;color:var(--ink,#1B3B4B)">✏️ 编辑当前课程</strong>
+          <div class="seg-group" id="edit-modal-tabs">
+            <button type="button" class="seg-btn active" data-edittab="vocab" onclick="switchEditorTab('vocab')">生词 Vocab</button>
+            <button type="button" class="seg-btn" data-edittab="dialogue" onclick="switchEditorTab('dialogue')">课文 Dialogue</button>
+            <button type="button" class="seg-btn" data-edittab="meta" onclick="switchEditorTab('meta')">标题与语法</button>
+            <button type="button" class="seg-btn" data-edittab="hanzi" onclick="switchEditorTab('hanzi')">汉字拆解 (Hanzi)</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeCourseEditorModal()">关闭</button>
+      </div>
+      <div id="edit-modal-body" class="edit-modal-body"></div>
+      <div class="edit-modal-foot">
+        <div class="small muted">改动会自动保存到本机浏览器并实时同步所有模块（不影响白板、滚动速度与 API Key）。</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="closeCourseEditorModal()">取消</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="saveCourseEditorDraft()">保存并同步全部模块</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
