@@ -4046,6 +4046,107 @@
       background: #fff;
       border-top: 1px solid #E7E1D8;
     }
+
+    /* === v74: JWB Online Whiteboard Split Integration === */
+    .wb-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong, #CFC7BA);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #F4EFE6;
+    }
+    .wb-mode-btn {
+      border: 0;
+      background: transparent;
+      padding: 2px 9px;
+      height: 26px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #57534E;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1;
+      transition: background .15s, color .15s;
+    }
+    .wb-mode-btn.active {
+      background: #C84B31;
+      color: #fff;
+    }
+    .wb-jwb-actions {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .wb-panel.wb-mode-jwb .wb-jwb-actions {
+      display: inline-flex;
+    }
+    .wb-panel.wb-mode-jwb #wb-view-tabs,
+    .wb-panel.wb-mode-jwb #wb-scale-group,
+    .wb-panel.wb-mode-jwb #wb-focus-btn,
+    .wb-panel.wb-mode-jwb .wb-body {
+      display: none !important;
+    }
+    .wb-icon-btn-26 {
+      width: 26px !important;
+      height: 26px !important;
+      min-width: 26px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+      border-radius: 7px !important;
+    }
+    #jwb-embed-wrap {
+      display: none;
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      background: #FAF8F5;
+      overflow: hidden;
+    }
+    .wb-panel.wb-mode-jwb #jwb-embed-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+    #jwb-embed-frame {
+      flex: 1 1 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+      display: block;
+    }
+    #jwb-status-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #FFF7ED;
+      border-bottom: 1px solid #FED7AA;
+      color: #9A3412;
+      font-size: 12px;
+      flex: 0 0 auto;
+    }
+    #jwb-status-banner.show {
+      display: flex;
+    }
+    .wb-panel.wb-mode-jwb .wb-header {
+      padding: 6px 10px !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    body.wb-docked #teach-dock {
+      z-index: 960 !important;
+    }
+    .wb-overlay {
+      z-index: 260;
+    }
 </style>
 </head>
 <body>
@@ -11548,8 +11649,11 @@ The coordinate complex sentence “又……又……” is used before adjectiv
       const inp = document.getElementById('classWbInput');
       if (inp && inp.value !== wbState.text) inp.value = wbState.text;
       wbSyncChromeUI();
-      renderClassWbPinyin();
-      if (!wbBound) bindClassWbCanvas();
+      if (typeof wbApplyModeUI === 'function') wbApplyModeUI(wbGetSavedMode(), true);
+      if (wbGetSavedMode() !== 'jwb') {
+        renderClassWbPinyin();
+        if (!wbBound) bindClassWbCanvas();
+      }
       ensureWbResizeListener();
       requestAnimationFrame(() => {
         resizeClassWbCanvas();
@@ -17614,6 +17718,168 @@ ${wordMeta}
         }
       }
     }
+
+    /* === v74: JWB Online Whiteboard Integration (hsk_studio_wb_mode_v1) === */
+    const STORE_WB_MODE = 'hsk_studio_wb_mode_v1';
+    const JWB_URL = 'https://chaulede.github.io/JWB/';
+    const JWB_ORIGIN = 'https://chaulede.github.io';
+    const jwbRuntime = {
+      loadedOnce: false,
+      isReady: false,
+      slowTimer: null
+    };
+
+    function wbGetSavedMode() {
+      try {
+        const v = safeStorageGet(STORE_WB_MODE);
+        return (v === 'builtin' || v === 'jwb') ? v : 'jwb';
+      } catch (e) {
+        return 'jwb';
+      }
+    }
+
+    function wbSaveMode(mode) {
+      try { safeStorageSet(STORE_WB_MODE, mode === 'builtin' ? 'builtin' : 'jwb'); } catch (e) {}
+    }
+
+    function jwbSetBanner(show, msg) {
+      const bar = document.getElementById('jwb-status-banner');
+      const txt = document.getElementById('jwb-status-text');
+      if (txt && msg) txt.textContent = msg;
+      if (bar) bar.classList.toggle('show', !!show);
+    }
+
+    function jwbEnsureIframeLoaded(forceReload) {
+      const frame = document.getElementById('jwb-embed-frame');
+      if (!frame) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        jwbSetBanner(true, '当前似乎处于离线状态，无法加载 JWB。可点击右侧切回内置白板。');
+        return;
+      }
+      if (!frame.onload) {
+        frame.onload = () => {
+          jwbRuntime.isReady = true;
+          if (jwbRuntime.slowTimer) { clearTimeout(jwbRuntime.slowTimer); jwbRuntime.slowTimer = null; }
+          jwbSetBanner(false, '');
+        };
+        frame.onerror = () => {
+          if (jwbRuntime.slowTimer) { clearTimeout(jwbRuntime.slowTimer); jwbRuntime.slowTimer = null; }
+          jwbSetBanner(true, 'JWB 白板加载失败，请重试或切回内置白板。');
+        };
+      }
+      if (!jwbRuntime.loadedOnce || !frame.getAttribute('src') || forceReload) {
+        jwbRuntime.loadedOnce = true;
+        jwbRuntime.isReady = false;
+        jwbSetBanner(true, '正在加载 JWB 在线白板…');
+        if (jwbRuntime.slowTimer) clearTimeout(jwbRuntime.slowTimer);
+        jwbRuntime.slowTimer = setTimeout(() => {
+          if (!jwbRuntime.isReady) {
+            jwbSetBanner(true, 'JWB 加载较慢（网络或跨域限制），可继续等待或切回内置白板。');
+          }
+        }, 8000);
+        const target = forceReload ? (JWB_URL + '?t=' + Date.now()) : JWB_URL;
+        frame.setAttribute('src', target);
+      }
+    }
+
+    function wbApplyModeUI(mode, ensureLoad) {
+      const m = (mode === 'builtin') ? 'builtin' : 'jwb';
+      const panel = document.getElementById('classWbPanel');
+      const btnJwb = document.getElementById('wb-mode-jwb');
+      const btnBi = document.getElementById('wb-mode-builtin');
+      if (panel) panel.classList.toggle('wb-mode-jwb', m === 'jwb');
+      if (btnJwb) btnJwb.classList.toggle('active', m === 'jwb');
+      if (btnBi) btnBi.classList.toggle('active', m === 'builtin');
+      if (m === 'jwb') {
+        if (ensureLoad) jwbEnsureIframeLoaded(false);
+      } else {
+        if (typeof renderClassWbPinyin === 'function') renderClassWbPinyin();
+        if (typeof wbBound !== 'undefined' && !wbBound && typeof bindClassWbCanvas === 'function') bindClassWbCanvas();
+        if (typeof requestAnimationFrame === 'function' && typeof resizeClassWbCanvas === 'function') {
+          requestAnimationFrame(() => resizeClassWbCanvas());
+        }
+      }
+    }
+
+    function wbSwitchMode(mode) {
+      const m = (mode === 'builtin') ? 'builtin' : 'jwb';
+      wbSaveMode(m);
+      wbApplyModeUI(m, true);
+      if (typeof toast === 'function') toast(m === 'jwb' ? '已切换到 JWB 在线白板' : '已切换到内置轻量白板（离线可用）');
+    }
+
+    function jwbReloadIframe() {
+      jwbEnsureIframeLoaded(true);
+    }
+
+    function jwbBuildInsertPayload(kind) {
+      const c = (typeof cur === 'function') ? cur() : null;
+      if (!c) return null;
+      if (kind === 'word') {
+        const chars = (typeof getHanziChars === 'function') ? getHanziChars(c) : [];
+        const ch = chars[(typeof state !== 'undefined' && state.hzIdx) || 0] || '';
+        const vHit = (c.vocab || []).find(v => (v.word || '').includes(ch)) || (c.vocab || [])[0];
+        if (vHit && vHit.word) {
+          return {
+            type: 'HSK_STUDIO_INSERT',
+            text: String(vHit.word).trim(),
+            pinyin: String(vHit.pinyin || '').trim(),
+            en: String(vHit.en || vHit.meaning || '').trim()
+          };
+        }
+        if (ch) return { type: 'HSK_STUDIO_INSERT', text: ch, pinyin: '', en: '' };
+      } else {
+        const dlg = Array.isArray(c.dialogue) ? c.dialogue : [];
+        const line = dlg[(typeof state !== 'undefined' && state.dlgFocusIdx) || 0] || dlg[0];
+        const zh = line ? String(line.chunks || line.zh || '').replace(/\s*\|\s*/g, '').trim() : '';
+        if (zh) {
+          return {
+            type: 'HSK_STUDIO_INSERT',
+            text: zh,
+            pinyin: String(line.pinyin || '').trim(),
+            en: String(line.en || '').trim()
+          };
+        }
+        if (c.speaking && c.speaking.sample) {
+          return { type: 'HSK_STUDIO_INSERT', text: String(c.speaking.sample).trim(), pinyin: '', en: String(c.speaking.sampleEn || '').trim() };
+        }
+      }
+      return null;
+    }
+
+    async function jwbInsertCurrentItem(kind) {
+      const payload = jwbBuildInsertPayload(kind);
+      if (!payload || !payload.text) {
+        if (typeof toast === 'function') toast('当前课程暂无可发送内容');
+        return false;
+      }
+      const frame = document.getElementById('jwb-embed-frame');
+      let sentMsg = false;
+      if (frame && frame.contentWindow) {
+        try {
+          frame.contentWindow.postMessage(payload, JWB_ORIGIN);
+          sentMsg = true;
+        } catch (e) {}
+      }
+      const copyText = [payload.text, payload.pinyin, payload.en].filter(Boolean).join('\n');
+      let copied = false;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(copyText);
+          copied = true;
+        }
+      } catch (e) {}
+      if (typeof toast === 'function') {
+        if (copied) {
+          toast(`已复制到剪贴板（可直接粘贴到 JWB）：${payload.text}`);
+        } else if (sentMsg) {
+          toast(`已发送给 JWB：${payload.text}`);
+        } else {
+          toast(`请手动复制：${payload.text}`);
+        }
+      }
+      return true;
+    }
 </script>
 
   <!-- Teaching Mode Overlay & Floating Teacher Dock -->
@@ -17687,17 +17953,27 @@ ${wordMeta}
   <div id="classWbOverlay" class="wb-overlay" onclick="if(event.target===this && !wbState.docked)closeClassWhiteboard()">
     <div id="classWbPanel" class="wb-panel">
       <div class="wb-header">
-        <div style="font-weight:800;font-size:0.98rem;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span>课堂白板 · 书写板书</span>
-          <span class="badge badge-ink" style="font-size:0.7rem">W</span>
+        <div style="font-weight:800;font-size:0.92rem;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;">
+          <span style="white-space:nowrap;">白板</span>
+          <span class="badge badge-ink" style="font-size:0.68rem">W</span>
+          <span class="wb-mode-switch" role="group" aria-label="切换白板模式">
+            <button type="button" id="wb-mode-jwb" class="wb-mode-btn" onclick="wbSwitchMode('jwb')" title="切换到 GitHub 在线白板 JWB">JWB</button>
+            <button type="button" id="wb-mode-builtin" class="wb-mode-btn" onclick="wbSwitchMode('builtin')" title="切换到内置轻量白板（离线可用）">内置</button>
+          </span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end;">
+          <div class="wb-jwb-actions">
+            <button type="button" id="jwb-send-word-btn" class="btn btn-sm wb-icon-btn-26" onclick="jwbInsertCurrentItem('word')" title="发送/复制当前生词到 JWB" aria-label="发送当前生词到 JWB">词</button>
+            <button type="button" id="jwb-send-sent-btn" class="btn btn-sm wb-icon-btn-26" onclick="jwbInsertCurrentItem('sentence')" title="发送/复制当前句子到 JWB" aria-label="发送当前句子到 JWB">句</button>
+            <button type="button" id="jwb-reload-btn" class="btn btn-sm wb-icon-btn-26" onclick="jwbReloadIframe()" title="重载 JWB 白板" aria-label="重载 JWB 白板">↻</button>
+            <a id="jwb-external-btn" class="btn btn-sm wb-icon-btn-26" href="https://chaulede.github.io/JWB/" target="_blank" rel="noopener noreferrer" title="在新窗口打开 JWB" aria-label="在新窗口打开 JWB" style="text-decoration:none;">↗</a>
+          </div>
           <div class="seg-group" id="wb-view-tabs">
             <button type="button" class="seg-btn active" data-wbview="both" onclick="wbSetView('both')">双栏</button>
             <button type="button" class="seg-btn" data-wbview="notes" onclick="wbSetView('notes')">板书</button>
             <button type="button" class="seg-btn" data-wbview="canvas" onclick="wbSetView('canvas')">手写</button>
           </div>
-          <div class="seg-group" title="缩放板书字号">
+          <div class="seg-group" id="wb-scale-group" title="缩放板书字号">
             <button type="button" class="seg-btn" onclick="wbAdjustScale(-0.15)" title="缩小字号">A-</button>
             <button type="button" class="seg-btn" onclick="wbAdjustScale(0)" id="wb-scale-label" title="重置默认字号" style="min-width:44px;font-variant-numeric:tabular-nums;">100%</button>
             <button type="button" class="seg-btn" onclick="wbAdjustScale(0.15)" title="放大字号">A+</button>
@@ -17706,6 +17982,17 @@ ${wordMeta}
           <button type="button" id="wb-dock-btn" class="btn btn-sm" onclick="wbToggleDock()" title="切换右侧分屏面板 / 居中弹窗">右侧分屏</button>
           <button type="button" class="btn btn-sm btn-primary icon-btn-sm" onclick="closeClassWhiteboard()" title="关闭白板" aria-label="关闭白板">×</button>
         </div>
+      </div>
+
+      <div id="jwb-embed-wrap" aria-label="JWB 在线白板">
+        <div id="jwb-status-banner">
+          <span id="jwb-status-text">正在加载 JWB 在线白板…</span>
+          <span style="display:inline-flex;gap:4px;flex-shrink:0;">
+            <button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:11px;" onclick="jwbReloadIframe()">重试</button>
+            <button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:11px;" onclick="wbSwitchMode('builtin')">切回内置白板</button>
+          </span>
+        </div>
+        <iframe id="jwb-embed-frame" title="JWB 在线中文白板" allow="clipboard-read; clipboard-write; fullscreen; microphone" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
 
       <div class="wb-body">
